@@ -15,12 +15,86 @@ const scriptJs = fs.readFileSync(path.join(SRC_DIR, 'script.js'), 'utf8');
 const cat3dMiniJs = fs.readFileSync(path.join(SRC_DIR, 'cat3d-mini.js'), 'utf8');
 const asciifyJs = fs.readFileSync(path.join(SRC_DIR, 'vendor', 'asciify-vanilla.js'), 'utf8');
 
-let distHtml = indexHtml;
+/**
+ * Strip CSS block comments (outside quoted strings) and collapse blank lines /
+ * edge whitespace without altering selectors, properties, or quoted values.
+ */
+function optimizeInlineCss(css) {
+  let out = '';
+  let i = 0;
+  const len = css.length;
+  while (i < len) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      let j = i + 1;
+      while (j < len) {
+        if (css[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (css[j] === quote) {
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += css.slice(i, j);
+      i = j;
+      continue;
+    }
+    if (ch === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      if (end === -1) break;
+      const prev = out.length > 0 ? out[out.length - 1] : '';
+      const next = end + 2 < len ? css[end + 2] : '';
+      if (prev && !/\s/.test(prev) && next && !/\s/.test(next)) {
+        out += ' ';
+      }
+      i = end + 2;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+
+  return out
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * Restore 'unsafe-inline' inside the single-file bundle CSP script-src directive
+ * so inlined <script> tags and the E2E harness remain valid.
+ */
+function restoreBundleScriptUnsafeInline(html) {
+  return html.replace(
+    /(<meta\b[^>]*\bhttp-equiv=(["'])Content-Security-Policy\2[^>]*\bcontent=(["']))([\s\S]*?)(\3[^>]*>)/i,
+    (match, prefix, _q1, _q2, cspValue, suffix) => {
+      const updatedCsp = cspValue.replace(
+        /(\bscript-src\s+)([^;]*)/i,
+        (dirMatch, dirPrefix, sources) => {
+          if (sources.includes("'unsafe-inline'")) return dirMatch;
+          const nextSources = sources.includes("'self'")
+            ? sources.replace(/'self'/, "'self' 'unsafe-inline'")
+            : `'unsafe-inline' ${sources}`;
+          return `${dirPrefix}${nextSources}`;
+        }
+      );
+      return `${prefix}${updatedCsp}${suffix}`;
+    }
+  );
+}
+
+let distHtml = restoreBundleScriptUnsafeInline(indexHtml);
+const optimizedStylesCss = optimizeInlineCss(stylesCss);
 
 // Replace styles.css link with inline <style>
 distHtml = distHtml.replace(
   /<link rel="stylesheet" href="styles\.css"\s*\/?>/i,
-  () => `<style>\n${stylesCss}\n  </style>`
+  () => `<style>\n${optimizedStylesCss}\n  </style>`
 );
 // Inline vendor glyph.css (glyphcat) if present — after main styles
 try {

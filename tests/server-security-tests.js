@@ -64,6 +64,8 @@ async function run() {
     assert.strictEqual(missingFileResponse.statusCode, 404, 'Missing files should remain 404');
     assert.match(missingFileResponse.headers['content-type'], /^text\/html/, 'Missing files should return the custom HTML page');
     assert(missingFileResponse.body.includes('Ruta no'), 'Missing files should render the custom 404 page');
+    assert(missingFileResponse.body.includes('"/favicon.svg"'), '404 HTML must reference root-relative "/favicon.svg"');
+    assert(missingFileResponse.body.includes('"/styles.css"'), '404 HTML must reference root-relative "/styles.css"');
 
     for (const requestPath of [
       `/${fixtureName}`,

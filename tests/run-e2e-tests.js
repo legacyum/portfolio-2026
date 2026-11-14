@@ -419,6 +419,17 @@ class SimpleElement {
     return child;
   }
 
+  removeChild(child) {
+    const idx = this.childNodes.indexOf(child);
+    if (idx !== -1) {
+      this.childNodes.splice(idx, 1);
+      if (child && typeof child !== 'string') {
+        child.parentNode = null;
+      }
+    }
+    return child;
+  }
+
   append(...children) {
     children.forEach(c => this.appendChild(c));
   }
@@ -2743,6 +2754,166 @@ async function runAllTests() {
     assert(env.win.getPendingFrameCount() >= 1, 'Render loop operates smoothly in reduced motion mode');
     logPass('Tier 4', 'T4-SCN-10', 'Accessibility prefers-reduced-motion Support (15% Velocity Deceleration & No Visual Shaking)');
   } catch (err) { logFail('Tier 4', 'T4-SCN-10', 'Accessibility prefers-reduced-motion Support', err); }
+
+  // 4.11 Source Index Strict CSP & Zero Executable Inline Scripts
+  try {
+    assert(indexHtmlContent, 'src/index.html must exist');
+    const srcDoc = parseFullDocument(indexHtmlContent);
+    const cspMeta = srcDoc.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    assert(cspMeta, 'src/index.html must include Content-Security-Policy meta tag');
+    const cspContent = cspMeta.getAttribute('content') || '';
+    const scriptSrcMatch = cspContent.match(/(?:^|;)\s*script-src\s+([^;]+)/i);
+    assert(scriptSrcMatch, 'CSP meta must define script-src directive');
+    const scriptSrc = scriptSrcMatch[1];
+    assert(scriptSrc.includes('https://cdn.vercel-insights.com'), 'CSP script-src must contain https://cdn.vercel-insights.com');
+    assert(!scriptSrc.includes("'unsafe-inline'"), "CSP script-src must NOT contain 'unsafe-inline'");
+
+    const scripts = srcDoc.querySelectorAll('script');
+    assert(scripts.length > 0, 'src/index.html must contain script elements');
+    scripts.forEach((scriptEl, idx) => {
+      const type = (scriptEl.getAttribute('type') || '').trim().toLowerCase();
+      const src = (scriptEl.getAttribute('src') || '').trim();
+      const isJsonLd = type === 'application/ld+json';
+      const isExternal = src.length > 0 && scriptEl.textContent.trim() === '';
+      assert(
+        isJsonLd || isExternal,
+        `Script #${idx} in src/index.html must be type="application/ld+json" or external src=... without inline body`
+      );
+    });
+    logPass('Tier 4', 'T4-SCN-11', 'Source HTML Strict CSP (No unsafe-inline script-src) & Zero Executable Inline Scripts');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-11', 'Source HTML Strict CSP & Zero Executable Inline Scripts', err); }
+
+  // 4.12 Analytics & Speed Insights Queues Exposed by script.js
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    assert.strictEqual(typeof env.win.va, 'function', 'env.win.va must be a function exposed by script.js');
+    assert.strictEqual(typeof env.win.si, 'function', 'env.win.si must be a function exposed by script.js');
+    env.win.va('pageview');
+    env.win.si('init');
+
+    if (indexHtmlContent) {
+      const modEnv = executeModularScript(indexHtmlContent);
+      assert.strictEqual(typeof modEnv.win.va, 'function', 'src/script.js must expose window.va function');
+      assert.strictEqual(typeof modEnv.win.si, 'function', 'src/script.js must expose window.si function');
+    }
+    logPass('Tier 4', 'T4-SCN-12', 'Vercel Analytics (va) & Speed Insights (si) Functions Exposed by script.js');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-12', 'Vercel Analytics & Speed Insights Functions Exposed', err); }
+
+  // 4.13 Cosmos Orbits Toggle Preserves Child <svg> Icon
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const orbitsBtn = env.doc.querySelector('#cosmosOrbitsBtn');
+    const orbitsText = env.doc.querySelector('#cosmosOrbitsText');
+    assert(orbitsBtn, '#cosmosOrbitsBtn must exist');
+    assert(orbitsText, '#cosmosOrbitsText must exist');
+
+    const iconSvg = orbitsBtn.querySelector('svg');
+    assert(iconSvg, '#cosmosOrbitsBtn must contain a child <svg> icon');
+    assert.strictEqual(orbitsText.textContent.trim(), 'ÓRBITAS: ON', 'Initial #cosmosOrbitsText must be ÓRBITAS: ON');
+
+    let showOrbits = true;
+    env.win.CosmicAtlas = {
+      toggleOrbits: () => {
+        showOrbits = !showOrbits;
+        return showOrbits;
+      }
+    };
+
+    orbitsBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(orbitsText.textContent.trim(), 'ÓRBITAS: OFF', 'First click must toggle #cosmosOrbitsText to ÓRBITAS: OFF');
+    assert(orbitsBtn.querySelector('svg') === iconSvg, 'Child <svg> icon must remain intact after toggling orbits off');
+    assert(orbitsBtn.classList.contains('active'), '#cosmosOrbitsBtn must gain .active when orbits are hidden');
+
+    orbitsBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(orbitsText.textContent.trim(), 'ÓRBITAS: ON', 'Second click must toggle #cosmosOrbitsText back to ÓRBITAS: ON');
+    assert(orbitsBtn.querySelector('svg') === iconSvg, 'Child <svg> icon must remain intact after toggling orbits back on');
+    assert(!orbitsBtn.classList.contains('active'), '#cosmosOrbitsBtn must remove .active when orbits are shown');
+
+    logPass('Tier 4', 'T4-SCN-13', 'Cosmos Orbits Button (#cosmosOrbitsBtn) Toggles #cosmosOrbitsText While Preserving <svg> Icon');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-13', 'Cosmos Orbits Button & SVG Icon Preservation', err); }
+
+  // 4.14 CRT Hardware Power Button & __toggleCrt State Synchronization
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const powerBtn = env.doc.querySelector('#crtPowerBtn');
+    const crtStatus = env.doc.querySelector('#crtStatus');
+    const casing = env.doc.querySelector('#crtMonitorCasing');
+    assert(powerBtn, '#crtPowerBtn must exist');
+    assert(crtStatus, '#crtStatus must exist');
+    assert(casing, '#crtMonitorCasing must exist');
+    assert.strictEqual(typeof env.win.__toggleCrt, 'function', 'window.__toggleCrt must be exposed');
+
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', 'Initial #crtPowerBtn aria-pressed must be true');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', 'Initial #crtStatus must stay OFF on load');
+
+    powerBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '#crtPowerBtn click 1 must set aria-pressed to false');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 1 must set #crtStatus to OFF');
+    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must gain crt-powered-off class');
+
+    powerBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 2 must set aria-pressed to true');
+    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 2 must set #crtStatus to ON');
+    assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class');
+
+    powerBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF');
+
+    const crtOn = env.win.__toggleCrt();
+    assert.strictEqual(crtOn, true, '__toggleCrt() from false must return true');
+    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '__toggleCrt() ON must update #crtStatus to ON');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '__toggleCrt() ON must sync #crtPowerBtn aria-pressed to true');
+    assert(env.doc.body.classList.contains('crt-active'), '__toggleCrt() ON must add crt-active class on body');
+
+    const crtOff = env.win.__toggleCrt();
+    assert.strictEqual(crtOff, false, '__toggleCrt() from true must return false');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '__toggleCrt() OFF must update #crtStatus to OFF');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '__toggleCrt() OFF must sync #crtPowerBtn aria-pressed to false');
+    assert(!env.doc.body.classList.contains('crt-active'), '__toggleCrt() OFF must remove crt-active class on body');
+
+    logPass('Tier 4', 'T4-SCN-14', 'CRT Power Switch (#crtPowerBtn) & __toggleCrt Bidirectional Status/ARIA Sync');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-14', 'CRT Power Switch & __toggleCrt Sync', err); }
+
+  // 4.15 Cat 3D Roaming Toggle & Hardware-Accelerated translate3d Transform Lifecycle
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const stage = env.doc.querySelector('#cat3DStage');
+    assert(stage, '#cat3DStage must exist');
+    assert.strictEqual(typeof env.win.__toggleCatRoaming, 'function', 'window.__toggleCatRoaming must be exposed');
+    assert.strictEqual(typeof env.win.__isCatRoaming, 'function', 'window.__isCatRoaming must be exposed');
+
+    await new Promise(resolve => setTimeout(resolve, 280));
+
+    const waitUntilCatDocked = async () => {
+      for (let i = 0; i < 25; i++) {
+        if (!env.win.__isCatRoaming()) return;
+        await new Promise(resolve => setTimeout(resolve, 40));
+      }
+    };
+
+    if (env.win.__isCatRoaming()) {
+      assert(/translate3d\([^)]+\)/.test(stage.style.transform || ''), 'Active roaming on load must apply translate3d(...) to #cat3DStage');
+      const toggledOff = env.win.__toggleCatRoaming();
+      assert.strictEqual(toggledOff, false, 'First __toggleCatRoaming() while roaming must return false');
+      await waitUntilCatDocked();
+      assert.strictEqual(env.win.__isCatRoaming(), false, 'Cat must finish docking when roaming stops');
+      assert.strictEqual(stage.style.transform, '', 'Stopping roaming must clear #cat3DStage.style.transform');
+    }
+
+    const started = env.win.__toggleCatRoaming();
+    assert.strictEqual(started, true, '__toggleCatRoaming() from docked state must return true');
+    assert.strictEqual(env.win.__isCatRoaming(), true, '__isCatRoaming() must be true after toggling roaming on');
+    assert(/translate3d\([^)]+\)/.test(stage.style.transform || ''), '#cat3DStage.style.transform must include translate3d(...) while roaming');
+
+    const stopped = env.win.__toggleCatRoaming();
+    assert.strictEqual(stopped, false, 'Toggling __toggleCatRoaming() again must return false');
+    await waitUntilCatDocked();
+    assert.strictEqual(env.win.__isCatRoaming(), false, '__isCatRoaming() must be false after toggling roaming off');
+    assert.strictEqual(stage.style.transform, '', 'Toggling roaming off must clear #cat3DStage.style.transform');
+
+    logPass('Tier 4', 'T4-SCN-15', 'Cat 3D __toggleCatRoaming() Toggle & translate3d Transform Lifecycle');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-15', 'Cat 3D __toggleCatRoaming() & translate3d Transform Lifecycle', err); }
 
   // =========================================================================
   // TEST REPORT SUMMARY

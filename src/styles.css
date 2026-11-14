@@ -6021,7 +6021,7 @@ footer p {
   transform: none;
   transform-origin: 85% 95%;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-  will-change: transform, opacity, left, top;
+  will-change: transform, opacity;
 }
 
 body.crt-active #cat3DStage {
@@ -6030,14 +6030,20 @@ body.crt-active #cat3DStage {
 
 #cat3DStage.cat-visible {
   opacity: 1 !important;
-  transform: none !important;
+  transform: none;
   pointer-events: auto !important;
 }
 
 #cat3DStage.cat-roaming {
   filter: none;
   transition: opacity 0.3s ease;
-  will-change: left, top;
+  will-change: transform, opacity;
+  touch-action: none;
+}
+
+#cat3DStage.cat-roaming #cat3DCanvas,
+#cat3DStage.cat-roaming .cat3d-fallback {
+  touch-action: none;
 }
 
 #cat3DStage.cat-peeking {

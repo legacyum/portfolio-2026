@@ -2,6 +2,11 @@
    Alessandro Altamirano — Portfolio Interactive Script
    CLI Engine, View Toggling, i18n Translation, Theme Switcher & Contact Handler
    ========================================================================== */
+if (typeof window !== 'undefined') {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+}
+
 // --- Translation Dictionary (i18n) ---
 const T = {
   es: {
@@ -3201,6 +3206,7 @@ function initCrtMonitorHardware() {
   const casing = document.querySelector('#crtMonitorCasing');
   const powerBtn = document.querySelector('#crtPowerBtn');
   const powerLed = document.querySelector('#crtPowerLed');
+  const statusEl = document.querySelector('#crtStatus');
   const fullscreenBtn = document.querySelector('#crtFullscreenBtn');
   const fullscreenIcon = document.querySelector('#crtFullscreenIcon');
   const fullscreenLabel = document.querySelector('#crtFullscreenLabel');
@@ -3210,6 +3216,9 @@ function initCrtMonitorHardware() {
     powerBtn.addEventListener('click', () => {
       const isOff = casing.classList.toggle('crt-powered-off');
       powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
+      if (statusEl) {
+        statusEl.textContent = isOff ? 'OFF' : 'ON';
+      }
       if (typeof playKeySound === 'function') playKeySound('enter');
       if (powerLed) {
         powerLed.classList.toggle('standby', isOff);
@@ -4846,6 +4855,7 @@ function initAsciifyBackground() {
 function initThreeUiCrtSystem() {
   const overlay = document.getElementById('crtScreenOverlay');
   const toggleBtn = document.getElementById('crtToggle');
+  const powerBtn = document.getElementById('crtPowerBtn');
   const statusEl = document.getElementById('crtStatus');
   const host = document.getElementById('threeuiCrtBackground');
   const canvas = document.getElementById('threeuiCrtCanvas');
@@ -4856,7 +4866,9 @@ function initThreeUiCrtSystem() {
 
   try {
     const saved = localStorage.getItem('portfolio_crt_enabled');
-    if (saved === 'false') {
+    if (saved === 'true') {
+      isEnabled = true;
+    } else if (saved === 'false') {
       isEnabled = false;
     }
   } catch (_) {}
@@ -4936,7 +4948,7 @@ function initThreeUiCrtSystem() {
         toggleBtn.setAttribute('aria-pressed', 'true');
         toggleBtn.title = lang === 'es' ? 'Desactivar monitor CRT (Vista moderna)' : 'Disable CRT monitor (Modern view)';
       }
-      if (statusEl) statusEl.textContent = 'ON';
+      if (toggleBtn && statusEl) statusEl.textContent = 'ON';
     } else {
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.remove('crt-active');
@@ -4952,7 +4964,7 @@ function initThreeUiCrtSystem() {
         toggleBtn.setAttribute('aria-pressed', 'false');
         toggleBtn.title = lang === 'es' ? 'Activar monitor CRT (Efecto retro)' : 'Enable CRT monitor (Retro effect)';
       }
-      if (statusEl) statusEl.textContent = 'OFF';
+      if (toggleBtn && statusEl) statusEl.textContent = 'OFF';
     }
   }
 
@@ -4962,6 +4974,12 @@ function initThreeUiCrtSystem() {
       localStorage.setItem('portfolio_crt_enabled', isEnabled ? 'true' : 'false');
     } catch (_) {}
     updateUiState();
+    if (statusEl) {
+      statusEl.textContent = isEnabled ? 'ON' : 'OFF';
+    }
+    if (powerBtn) {
+      powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
+    }
     if (isEnabled) {
       triggerCrtBoot();
     }
@@ -5237,6 +5255,7 @@ function initCat3D() {
     let isRoaming = false;
     let isReturningHome = false;
     let roamFrameId = null;
+    let arrivalIntervalId = null;
     let roamState = 'idle'; // 'idle' | 'walking'
     let idleWaitTimer = 0;
 
@@ -5251,6 +5270,14 @@ function initCat3D() {
 
     function clampVal(v, min, max) {
       return Math.max(min, Math.min(max, v));
+    }
+
+    function setStageRoamPosition(x, y) {
+      stage.style.left = '0px';
+      stage.style.top = '0px';
+      stage.style.right = 'auto';
+      stage.style.bottom = 'auto';
+      stage.style.transform = 'translate3d(' + Math.round(x) + 'px, ' + Math.round(y) + 'px, 0)';
     }
 
     function getParentBounds() {
@@ -5797,10 +5824,7 @@ function initCat3D() {
             arcOffset = -Math.sin(progress * Math.PI) * maxArc;
           }
 
-          stage.style.left = Math.round(currentX) + 'px';
-          stage.style.top = Math.round(currentY + arcOffset) + 'px';
-          stage.style.right = 'auto';
-          stage.style.bottom = 'auto';
+          setStageRoamPosition(currentX, currentY + arcOffset);
 
           // Orientación cinemática 3D según vector real de avance
           const headingAngle = Math.atan2(dx, dy * 0.5);
@@ -5814,8 +5838,7 @@ function initCat3D() {
           // Llegada al destino / cornisa
           currentX = targetX;
           currentY = targetY;
-          stage.style.left = Math.round(currentX) + 'px';
-          stage.style.top = Math.round(currentY) + 'px';
+          setStageRoamPosition(currentX, currentY);
           roamState = 'idle';
           idleWaitTimer = 2.8 + Math.random() * 3.8;
           if (mini) {
@@ -5860,6 +5883,10 @@ function initCat3D() {
 
     function startRoaming() {
       if (isRoaming) return;
+      if (arrivalIntervalId) {
+        clearInterval(arrivalIntervalId);
+        arrivalIntervalId = null;
+      }
       isRoaming = true;
       isReturningHome = false;
       clearTimeout(timeoutId); // El paseo activo anula el auto-cierre
@@ -5875,10 +5902,7 @@ function initCat3D() {
       const stageH = stage.offsetHeight || 196;
       currentX = clampVal(rect.left - pb.left, 12, pb.width - stageW - 12);
       currentY = clampVal(rect.top - pb.top, 12, pb.height - stageH - 12);
-      stage.style.left = Math.round(currentX) + 'px';
-      stage.style.top = Math.round(currentY) + 'px';
-      stage.style.right = 'auto';
-      stage.style.bottom = 'auto';
+      setStageRoamPosition(currentX, currentY);
 
       if (walkBtn) {
         walkBtn.textContent = 'BASE 🏠';
@@ -5908,6 +5932,10 @@ function initCat3D() {
 
     function stopRoaming(andDock = true) {
       if (!isRoaming) return;
+      if (arrivalIntervalId) {
+        clearInterval(arrivalIntervalId);
+        arrivalIntervalId = null;
+      }
       if (andDock) {
         isReturningHome = true;
         say('Volviendo a casa...');
@@ -5923,36 +5951,48 @@ function initCat3D() {
         if (mini) mini.setPose('walk');
         updateFallbackPose('walk', 0);
 
-        const checkArrival = setInterval(() => {
-          if (Math.hypot(targetX - currentX, targetY - currentY) <= 14 || !isRoaming) {
-            clearInterval(checkArrival);
-            isReturningHome = false;
-            isRoaming = false;
-            if (roamFrameId) {
-              cancelAnimationFrame(roamFrameId);
-              roamFrameId = null;
-            }
-            stage.classList.remove('cat-roaming');
-            stage.style.left = 'auto';
-            stage.style.right = '50px';
-            stage.style.top = 'auto';
-            stage.style.bottom = '38px';
-
-            if (walkBtn) {
-              walkBtn.textContent = 'PASEAR 🐾';
-              walkBtn.classList.remove('is-active-btn');
-              walkBtn.title = 'Hacer que camine libremente por la página';
-            }
-            if (mini) {
-              mini.setRoaming(false);
-              mini.setHeading(0);
-              mini.setPose('play');
-            }
-            updateFallbackPose('sit');
-            if (glyphStatus) glyphStatus.textContent = 'PLAY // 3D';
-            say('¡En casa!');
+        const finishDocking = () => {
+          if (arrivalIntervalId) {
+            clearInterval(arrivalIntervalId);
+            arrivalIntervalId = null;
           }
-        }, 120);
+          isReturningHome = false;
+          isRoaming = false;
+          if (roamFrameId) {
+            cancelAnimationFrame(roamFrameId);
+            roamFrameId = null;
+          }
+          stage.classList.remove('cat-roaming');
+          stage.style.left = 'auto';
+          stage.style.right = '50px';
+          stage.style.top = 'auto';
+          stage.style.bottom = '38px';
+          stage.style.transform = '';
+
+          if (walkBtn) {
+            walkBtn.textContent = 'PASEAR 🐾';
+            walkBtn.classList.remove('is-active-btn');
+            walkBtn.title = 'Hacer que camine libremente por la página';
+          }
+          if (mini) {
+            mini.setRoaming(false);
+            mini.setHeading(0);
+            mini.setPose('play');
+          }
+          updateFallbackPose('sit');
+          if (glyphStatus) glyphStatus.textContent = 'PLAY // 3D';
+          say('¡En casa!');
+        };
+
+        if (initialDist <= 14) {
+          finishDocking();
+        } else {
+          arrivalIntervalId = setInterval(() => {
+            if (Math.hypot(targetX - currentX, targetY - currentY) <= 14 || !isRoaming) {
+              finishDocking();
+            }
+          }, 120);
+        }
       } else {
         isReturningHome = false;
         isRoaming = false;
@@ -5961,6 +6001,7 @@ function initCat3D() {
           roamFrameId = null;
         }
         stage.classList.remove('cat-roaming');
+        stage.style.transform = '';
         if (walkBtn) {
           walkBtn.textContent = 'PASEAR 🐾';
           walkBtn.classList.remove('is-active-btn');
@@ -6013,6 +6054,7 @@ function initCat3D() {
       stage.style.right = '24px';
       stage.style.top = 'auto';
       stage.style.bottom = '22px';
+      stage.style.transform = '';
       isVisible = true;
       stage.classList.add('cat-visible');
       stage.setAttribute('aria-hidden', 'false');
@@ -6097,45 +6139,75 @@ function initCat3D() {
       say('Modo ASCII activo 🐾');
     };
 
-    // Drag & Drop interaction for repositioning the cat
+    // Drag & Drop interaction for repositioning the cat (Pointer + Touch + Mouse)
     let isDraggingCat = false;
     let didDragCatMove = false;
+    let activeDragPointerId = null;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
 
-    stage.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.cat3d-btn')) return;
+    function getDragPoint(e) {
+      if (e && e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      if (e && e.changedTouches && e.changedTouches.length > 0) {
+        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      }
+      return {
+        x: e && typeof e.clientX === 'number' ? e.clientX : 0,
+        y: e && typeof e.clientY === 'number' ? e.clientY : 0
+      };
+    }
+
+    function onDragStart(e) {
+      if (isDraggingCat) return;
+      if (e && e.type !== 'touchstart' && e.button !== undefined && e.button !== 0) return;
+      if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('.cat3d-btn, button')) return;
       isDraggingCat = true;
       didDragCatMove = false;
+      activeDragPointerId = e && e.pointerId !== undefined ? e.pointerId : null;
+      const pt = getDragPoint(e);
       const pb = getParentBounds();
       const rect = stage.getBoundingClientRect();
-      dragOffsetX = e.clientX - rect.left;
-      dragOffsetY = e.clientY - rect.top;
+      dragOffsetX = pt.x - rect.left;
+      dragOffsetY = pt.y - rect.top;
       currentX = rect.left - pb.left;
       currentY = rect.top - pb.top;
       stage.style.cursor = 'grabbing';
-    });
+      if (e && e.type === 'pointerdown' && activeDragPointerId !== null && typeof stage.setPointerCapture === 'function') {
+        try { stage.setPointerCapture(activeDragPointerId); } catch (_) {}
+      }
+    }
 
-    window.addEventListener('mousemove', (e) => {
+    function onDragMove(e) {
       if (!isDraggingCat) return;
+      if (activeDragPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activeDragPointerId) return;
       didDragCatMove = true;
+      const pt = getDragPoint(e);
       const pb = getParentBounds();
       const stageW = stage.offsetWidth || 252;
       const stageH = stage.offsetHeight || 196;
-      currentX = clampVal(e.clientX - pb.left - dragOffsetX, 12, pb.width - stageW - 12);
-      currentY = clampVal(e.clientY - pb.top - dragOffsetY, 12, pb.height - stageH - 12);
+      currentX = clampVal(pt.x - pb.left - dragOffsetX, 12, pb.width - stageW - 12);
+      currentY = clampVal(pt.y - pb.top - dragOffsetY, 12, pb.height - stageH - 12);
       targetX = currentX;
       targetY = currentY;
-      stage.style.left = Math.round(currentX) + 'px';
-      stage.style.top = Math.round(currentY) + 'px';
-      stage.style.right = 'auto';
-      stage.style.bottom = 'auto';
-    });
+      setStageRoamPosition(currentX, currentY);
+    }
 
-    window.addEventListener('mouseup', () => {
+    function onDragEnd(e) {
       if (!isDraggingCat) return;
+      if (activeDragPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activeDragPointerId) return;
+      const pointerIdToRelease = activeDragPointerId;
       isDraggingCat = false;
+      activeDragPointerId = null;
       stage.style.cursor = '';
+      if (pointerIdToRelease !== null && typeof stage.releasePointerCapture === 'function') {
+        try {
+          if (typeof stage.hasPointerCapture !== 'function' || stage.hasPointerCapture(pointerIdToRelease)) {
+            stage.releasePointerCapture(pointerIdToRelease);
+          }
+        } catch (_) {}
+      }
       if (didDragCatMove) {
         if (mini && typeof mini.playMeow === 'function') mini.playMeow();
         else if (window.Cat3DMini && typeof window.Cat3DMini.playMeow === 'function') window.Cat3DMini.playMeow();
@@ -6146,7 +6218,21 @@ function initCat3D() {
         if (mini) mini.setPose('sit');
         updateFallbackPose('sit');
       }
-    });
+    }
+
+    stage.addEventListener('pointerdown', onDragStart);
+    stage.addEventListener('touchstart', onDragStart, { passive: true });
+    stage.addEventListener('mousedown', onDragStart);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pointermove', onDragMove);
+      window.addEventListener('pointerup', onDragEnd);
+      window.addEventListener('pointercancel', onDragEnd);
+      window.addEventListener('touchmove', onDragMove, { passive: true });
+      window.addEventListener('touchend', onDragEnd, { passive: true });
+      window.addEventListener('touchcancel', onDragEnd, { passive: true });
+      window.addEventListener('mousemove', onDragMove);
+      window.addEventListener('mouseup', onDragEnd);
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
