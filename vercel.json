@@ -31,14 +31,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "portfolio-alessandro-2026.vercel.app"
         }
       ],
-      "destination": "https://alessandroaltamirano.dev/:path*",
+      "destination": "https://alessandroaltamirano.dev/$1",
       "permanent": true
     }
   ],
