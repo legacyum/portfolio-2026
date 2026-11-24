@@ -752,6 +752,7 @@ async function runAdversarialTests() {
       'case etl',
       'case ml',
       'case vasmad',
+      'case cosmos',
       'case non_existent_case',
       'ai "¿Cómo automatizar 48,000 documentos con Python y OCR?"',
       'ai ' + 'A'.repeat(5000),
@@ -780,9 +781,9 @@ async function runAdversarialTests() {
     }
 
     assert(terminalOutput.childNodes.length > 0, 'Terminal output must contain responses');
-    pass('ADV-CLI-01', 'CLI parser fuzzing with 34 adversarial payloads without unhandled exceptions');
+    pass('ADV-CLI-01', 'CLI parser fuzzing with 35 adversarial payloads without unhandled exceptions');
   } catch (err) {
-    fail('ADV-CLI-01', 'CLI parser fuzzing with 34 adversarial payloads without unhandled exceptions', err);
+    fail('ADV-CLI-01', 'CLI parser fuzzing with 35 adversarial payloads without unhandled exceptions', err);
   }
 
   // Test ADV-CLI-02: Tab completion & History cycling boundaries
@@ -842,38 +843,44 @@ async function runAdversarialTests() {
   // =========================================================================
   console.log(`\n${COLORS.yellow}${COLORS.bright}--- DIMENSION 4: STAR Modals & i18n Translation Concurrency ---${COLORS.reset}`);
 
-  // Test ADV-MOD-01: Rapid cycling across all 4 STAR case studies
+  // Test ADV-MOD-01: Rapid cycling across all 5 STAR case studies
   try {
     const { win, doc } = buildAdversarialEnvironment(htmlPath, jsPath);
     const caseModal = doc.getElementById('caseModal');
+    const modalTitle = doc.getElementById('caseModalTitle');
     assert(caseModal, '#caseModal exists in DOM');
 
-    const starCases = ['primax', 'etl', 'ml', 'vasmad'];
+    const starCases = ['primax', 'etl', 'ml', 'vasmad', 'cosmos'];
+    const tabs = ['context', 'action', 'results', 'bpmn', 'arch'];
     for (const caseId of starCases) {
-      // Find button for case
       const btn = doc.querySelector(`[data-case="${caseId}"]`);
-      if (btn) {
-        btn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-        assert.strictEqual(caseModal.hasAttribute('open'), true, `Case modal must open for ${caseId}`);
+      assert(btn, `[data-case="${caseId}"] button must exist`);
+      btn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+      assert.strictEqual(caseModal.hasAttribute('open'), true, `Case modal must open for ${caseId}`);
+      assert(modalTitle && modalTitle.textContent.includes(`${caseId}_star.md`), `#caseModalTitle must reflect ${caseId}`);
 
-        // Switch tabs inside modal
-        const tabs = ['context', 'action', 'results', 'bpmn', 'arch'];
-        for (const tab of tabs) {
-          const tabBtn = caseModal.querySelector(`[data-star-tab="${tab}"]`);
-          if (tabBtn) {
-            tabBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-          }
-        }
+      for (const tab of tabs) {
+        const tabBtn = caseModal.querySelector(`[data-star-tab="${tab}"]`);
+        assert(tabBtn, `[data-star-tab="${tab}"] must exist for ${caseId}`);
+        tabBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+        assert(doc.getElementById('caseTabPanel'), `#caseTabPanel must stay rendered on ${caseId}/${tab}`);
       }
+    }
+
+    // Also cycle via .star-case-switcher next arrow across all 5 cases
+    for (let step = 0; step < starCases.length; step++) {
+      const nextBtn = caseModal.querySelector('[data-switch-case="next"]');
+      assert(nextBtn, '[data-switch-case="next"] must exist');
+      nextBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     }
 
     // Close modal via backdrop click
     caseModal.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     assert.strictEqual(caseModal.hasAttribute('open'), false, 'Modal must close on backdrop click');
 
-    pass('ADV-MOD-01', 'Full cycle of STAR deep-dive modals (4 cases x 5 tabs) and backdrop dismiss');
+    pass('ADV-MOD-01', 'Full cycle of STAR deep-dive modals (5 cases x 5 tabs) and backdrop dismiss');
   } catch (err) {
-    fail('ADV-MOD-01', 'Full cycle of STAR deep-dive modals (4 cases x 5 tabs) and backdrop dismiss', err);
+    fail('ADV-MOD-01', 'Full cycle of STAR deep-dive modals (5 cases x 5 tabs) and backdrop dismiss', err);
   }
 
   // Test ADV-MOD-02: 50-cycle rapid i18n switcher while animating background
@@ -894,6 +901,44 @@ async function runAdversarialTests() {
     pass('ADV-MOD-02', '50-cycle rapid i18n toggling concurrent with active animation frames');
   } catch (err) {
     fail('ADV-MOD-02', '50-cycle rapid i18n toggling concurrent with active animation frames', err);
+  }
+
+  // Test ADV-MOD-03: Concurrent STAR switcher, tablist keyboard nav, code copy, i18n & Cosmos handoff
+  try {
+    const { win, doc } = buildAdversarialEnvironment(htmlPath, jsPath);
+    const caseModal = doc.getElementById('caseModal');
+    const cosmosModal = doc.getElementById('cosmosModal');
+    const langBtn = doc.getElementById('language');
+    let lastCopied = '';
+    win.navigator.clipboard.writeText = (txt) => { lastCopied = String(txt); return Promise.resolve(); };
+
+    doc.querySelector('[data-case="primax"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    langBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); // -> en
+    win.stepFrames(2, 16.67);
+
+    // Keyboard tab cycling + code copy in EN
+    const tabBtns = caseModal.querySelectorAll('.case-tab-btn');
+    assert.strictEqual(tabBtns.length, 5, 'Must render 5 tab buttons');
+    tabBtns[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    assert(caseModal.querySelector('.bpmn-svg'), 'ArrowRight must render BPMN SVG');
+    caseModal.querySelector('[data-tab-target="code"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    const copyBtn = caseModal.querySelector('[data-copy-case-code]');
+    assert(copyBtn, '[data-copy-case-code] must render on Tab 04');
+    copyBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    assert(lastCopied.length > 20 && copyBtn.classList.contains('copied'), 'Code copy must write rawCode and mark .copied');
+
+    // Switch to cosmos & hand off to #cosmosModal
+    caseModal.querySelector('[data-switch-case="cosmos"]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    assert(doc.getElementById('caseModalTitle').textContent.includes('cosmos_star.md'), 'Switcher must update title to cosmos_star.md');
+    const launchBtn = caseModal.querySelector('[data-launch-cosmos]');
+    assert(launchBtn, '[data-launch-cosmos] must exist for cosmos');
+    launchBtn.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    assert.strictEqual(caseModal.hasAttribute('open'), false, '#caseModal must close on [data-launch-cosmos]');
+    assert.strictEqual(cosmosModal.hasAttribute('open'), true, '#cosmosModal must open on [data-launch-cosmos]');
+
+    pass('ADV-MOD-03', 'STAR switcher, keyboard tablist, code copy, live i18n & Cosmic Atlas handoff under RAF stress');
+  } catch (err) {
+    fail('ADV-MOD-03', 'STAR switcher, keyboard tablist, code copy, live i18n & Cosmic Atlas handoff under RAF stress', err);
   }
 
   // =========================================================================

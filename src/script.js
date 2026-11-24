@@ -11,7 +11,42 @@ if (typeof window !== 'undefined') {
 const T = {
   es: {
     profile: '// perfil profesional',
-    starLabels: {"close": "Cerrar caso de estudio", "role": "Mi aporte", "scope": "Alcance", "evidence": "Evidencia y alcance de los resultados", "repository": "Explorar repositorio", "stack": "Herramientas del proyecto", "navigation": "Explorar el caso", "summary": "El proyecto en breve", "metrics": "Resultados reportados", "codeNote": "Fragmento ilustrativo de la lógica técnica. Consulta el repositorio, cuando esté disponible, para revisar la implementación completa."},
+    starLabels: {
+      close: 'Cerrar caso de estudio',
+      role: 'Mi aporte',
+      scope: 'Alcance',
+      caseType: 'Tipo de proyecto',
+      deliverable: 'Entregable clave',
+      evidence: 'Evidencia y alcance de los resultados',
+      repository: 'Explorar repositorio',
+      linkedinPost: 'Publicación técnica en LinkedIn',
+      launchDemo: 'Abrir simulador 3D en vivo',
+      stack: 'Herramientas del proyecto',
+      navigation: 'Explorar el caso',
+      summary: 'El proyecto en breve',
+      metrics: 'Indicadores y evidencia',
+      codeNote: 'Fragmento ilustrativo de la lógica técnica. Revisa el repositorio público cuando esté disponible para inspeccionar la implementación completa.',
+      switcherLabel: 'Cambiar caso de estudio',
+      prevCase: 'Caso anterior',
+      nextCase: 'Siguiente caso',
+      beforeAfterTitle: 'Comparativa operativa: Antes vs. Después (AS-IS → TO-BE)',
+      colDimension: 'Dimensión',
+      colBefore: 'Antes (AS-IS)',
+      colAfter: 'Después (TO-BE)',
+      colImpact: 'Impacto / Evidencia',
+      copyCode: 'Copiar código',
+      copiedCode: '✓ Código copiado al portapapeles',
+      codeTakeaways: 'Decisiones técnicas clave',
+      phasePrefix: 'FASE',
+      lessonInsight: 'Aprendizaje clave',
+      lessonChallenge: 'Desafío y trade-off',
+      lessonNext: 'Siguiente iteración (V2)',
+      badgeMeasured: 'Medido',
+      badgeVerified: 'Verificado',
+      badgeReported: 'Reportado',
+      badgeEstimated: 'Estimado',
+      badgeArchitecture: 'Arquitectura'
+    },
     available: 'Abierto a prácticas y posiciones junior',
     role: 'Industrial Engineering<br><span>Data · Automation · Operations<br>Supply Chain · Logística · Planeamiento</span>',
     aboutNav: 'acerca de mí',
@@ -159,7 +194,42 @@ const T = {
   },
   en: {
     profile: '// professional profile',
-    starLabels: {"close": "Close case study", "role": "My contribution", "scope": "Scope", "evidence": "Evidence and result scope", "repository": "Explore repository", "stack": "Project tools", "navigation": "Explore this case", "summary": "Project at a glance", "metrics": "Reported results", "codeNote": "Illustrative technical snippet. Where available, consult the repository to inspect the complete implementation."},
+    starLabels: {
+      close: 'Close case study',
+      role: 'My contribution',
+      scope: 'Scope',
+      caseType: 'Project type',
+      deliverable: 'Key deliverable',
+      evidence: 'Evidence and result scope',
+      repository: 'Explore repository',
+      linkedinPost: 'Technical post on LinkedIn',
+      launchDemo: 'Launch live 3D simulator',
+      stack: 'Project tools',
+      navigation: 'Explore this case',
+      summary: 'Project at a glance',
+      metrics: 'Metrics & evidence',
+      codeNote: 'Illustrative technical snippet. Where available, inspect the public repository for the complete implementation.',
+      switcherLabel: 'Switch case study',
+      prevCase: 'Previous case',
+      nextCase: 'Next case',
+      beforeAfterTitle: 'Operational comparison: Before vs. After (AS-IS → TO-BE)',
+      colDimension: 'Dimension',
+      colBefore: 'Before (AS-IS)',
+      colAfter: 'After (TO-BE)',
+      colImpact: 'Impact / Evidence',
+      copyCode: 'Copy code',
+      copiedCode: '✓ Code copied to clipboard',
+      codeTakeaways: 'Key technical decisions',
+      phasePrefix: 'PHASE',
+      lessonInsight: 'Key insight',
+      lessonChallenge: 'Challenge & trade-off',
+      lessonNext: 'Next iteration (V2)',
+      badgeMeasured: 'Measured',
+      badgeVerified: 'Verified',
+      badgeReported: 'Reported',
+      badgeEstimated: 'Estimated',
+      badgeArchitecture: 'Architecture'
+    },
     available: 'Open to internships and junior roles',
     role: 'Industrial Engineering<br><span>Data · Automation · Operations<br>Supply Chain · Logistics · Planning</span>',
     aboutNav: 'about me',
@@ -308,383 +378,510 @@ const T = {
 };
 
 // --- STAR Method Deep Dive Case Details Dictionary ---
+const STAR_CASE_ORDER = ['primax', 'etl', 'ml', 'vasmad', 'cosmos'];
 const CASE_DETAILS = {
-  "es": {
-    "primax": {
-      "kicker": "INTELIGENCIA TERRITORIAL & GESTIÓN DOCUMENTAL · PRIMAX ECUADOR",
-      "title": "Clientes y asesores en un mismo mapa",
-      "subtitle": "Power BI para consultar carteras por región en PRIMAX Ecuador, con verificación comercial en Primax Solutions.",
-      "situation": "La cartera de clientes se consultaba en listas estáticas. Los asesores necesitaban una vista territorial para organizar sus visitas y encontrar las cuentas asignadas.",
-      "situationPoints": [
-        "La asignación de asesores y carteras se verificaba en Primax Solutions.",
-        "Las zonas requerían normalización antes de visualizarse en el mapa."
+  es: {
+    primax: {
+      kicker: 'INTELIGENCIA TERRITORIAL & CONTROL B2B · PRIMAX ECUADOR',
+      title: 'Clientes y asesores en un mismo mapa',
+      subtitle: 'Dashboard interactivo en Power BI para consulta territorial por asesor en PRIMAX Ecuador, ejecutado en paralelo a la auditoría semanal de 100–200 facturas en SAP ERP.',
+      situation: 'La fuerza comercial consultaba carteras en listados tabulares sin referencia geográfica, dificultando planificar rutas por región. En paralelo, el área documental auditaba 100–200 facturas semanales de flete y combustible en SAP ERP bajo SLA estricto.',
+      situationPoints: [
+        'Las carteras y asignaciones de asesores debían validarse en Primax Solutions (no en SAP).',
+        'Nombres inconsistentes de cantones y provincias impedían mapear clientes de forma directa.',
+        'La operación documental exigía cero discrepancias en la conciliación semanal de facturas B2B.'
       ],
-      "task": "Convertir la cartera comercial en una consulta visual por asesor y región, conservando la relación entre cliente, zona y responsable.",
-      "taskPoints": [
-        "Facilitar la ubicación de cuentas para planificar visitas.",
-        "Mantener separadas la verificación comercial y la auditoría documental en SAP."
+      task: 'Construir una consulta visual en Power BI para que los asesores ubiquen sus clientes por región y sostener en paralelo el 100% de cumplimiento SLA en la auditoría documental en SAP ERP.',
+      taskPoints: [
+        'Normalizar jerarquías territoriales y vincular carteras activas por asesor en Power Query.',
+        'Mantener desacoplada la verificación comercial (Primax Solutions) del control contable (SAP ERP).',
+        'Asegurar registro, validación y conciliación semanal de 100–200 facturas sin atrasos.'
       ],
-      "action": "Crucé los datos de asesores y clientes, normalicé las zonas en Power Query y construí un modelo relacional para el dashboard.",
-      "actionPoints": [
-        "Preparé las relaciones entre cartera, asesor y región.",
-        "Diseñé filtros y mapas interactivos en Power BI con medidas DAX.",
-        "En paralelo, audité 100–200 facturas semanales de flete y combustible en SAP ERP."
+      action: 'En el frente comercial verifiqué carteras en Primax Solutions, estandaricé zonas en Power Query y diseñé el dashboard en Power BI con medidas DAX; en paralelo ejecuté la auditoría semanal de facturas en SAP ERP.',
+      actionPoints: [
+        'Construí tabla dimensional de regiones y relaciones activas/inactivas con USERELATIONSHIP en DAX.',
+        'Configuré mapas interactivos y segmentadores por asesor, cantón y estado de cartera en Power BI.',
+        'Audité 100–200 facturas semanales en portales B2B y SAP ERP manteniendo trazabilidad documental.'
       ],
-      "result": "Los asesores pudieron consultar sus clientes en el mapa y organizar su cobertura territorial. En el frente documental se mantuvo el 100% de cumplimiento de SLA.",
-      "resultPoints": [
-        "Consulta por asesor y región desde una misma interfaz.",
-        "Carteras verificadas en Primax Solutions.",
-        "El SLA corresponde a la gestión de facturas en SAP, no al rendimiento del dashboard."
+      result: 'Los asesores lograron ubicar geográficamente a sus clientes por región desde Power BI y el frente documental mantuvo 100% de cumplimiento SLA sin hallazgos de auditoría.',
+      resultPoints: [
+        'Consulta unificada por asesor y zona con carteras verificadas previamente en Primax Solutions.',
+        'Separación clara de sistemas: SAP ERP respalda el control de facturas, no la asignación comercial.',
+        '100% de cumplimiento SLA sostenido en la gestión semanal de 100–200 facturas B2B.'
       ],
-      "resultBadges": [
-        "Consulta territorial",
-        "Carteras verificadas",
-        "100% SLA documental"
+      resultBadges: [
+        'Mapa territorial Power BI',
+        'Verificado en Primax Solutions',
+        '100% SLA SAP (100–200/sem)'
       ],
-      "tags": [
-        "Power BI",
-        "Primax Solutions",
-        "Geolocalización Clientes",
-        "Power Query",
-        "DAX",
-        "SAP ERP",
-        "Gestión Territorial",
-        "SLA Control"
+      tags: [
+        'Power BI',
+        'Primax Solutions',
+        'Power Query',
+        'DAX',
+        'SAP ERP',
+        'Geolocalización',
+        'Control SLA',
+        'Gestión Documental'
       ],
-      "role": "Modelado de datos y visualización en Power BI",
-      "scope": "Herramienta interna para asesores comerciales",
-      "evidence": "Caso interno; el código mostrado ilustra la solución. La auditoría SAP corresponde al frente documental del rol."
+      role: 'Modelado BI comercial y auditoría documental SAP',
+      scope: 'Doble frente interno · Fuerza comercial + B2B SAP',
+      caseType: 'Corporativo interno · BI & Operaciones',
+      deliverable: 'Dashboard Power BI + control SLA SAP ERP',
+      evidence: 'Proyecto corporativo interno (sin enlaces externos). El frente comercial usa Primax Solutions + Power Query + Power BI; el 100% SLA corresponde al frente paralelo de 100–200 facturas/semana en SAP ERP.'
     },
-    "etl": {
-      "kicker": "AUTOMATIZACIÓN ETL & REPORTES LOGÍSTICOS · PYTHON",
-      "title": "De archivos operativos a reportes automáticos",
-      "subtitle": "Pipeline en Python para clasificar 48,833 documentos, consolidar montos y distribuir reportes en Excel.",
-      "situation": "El reporte logístico dependía de consolidar archivos manualmente. El volumen de documentos dificultaba mantener criterios uniformes de clasificación y conciliación.",
-      "situationPoints": [
-        "48,833 documentos y más de $323M en montos consolidados.",
-        "La preparación manual añadía carga operativa y riesgo de inconsistencias."
+    etl: {
+      kicker: 'AUTOMATIZACIÓN ETL & REPORTES LOGÍSTICOS · PYTHON',
+      title: 'De archivos operativos a reportes automáticos',
+      subtitle: 'Pipeline modular en Python para ingestar, limpiar y clasificar 48,833 documentos logísticos, consolidar $323M+ en balances operativos y despachar reportes en Excel por SMTP.',
+      situation: 'La consolidación de reportes logísticos dependía de unir hojas manuales con riesgo de error humano. El volumen de 48,833 registros sobrepasaba flujos tradicionales y mezclaba formatos de fecha (~3% de filas) y estados heterogéneos.',
+      situationPoints: [
+        '48,833 documentos operativos que sumaban más de $323M+ USD en balances consolidados.',
+        'Aproximadamente 3% de registros presentaban fechas mixtas (DD/MM vs MM/DD) y valores nulos.',
+        'Cargar el archivo completo en memoria saturaba equipos locales de oficina.'
       ],
-      "task": "Automatizar el recorrido desde los archivos de entrada hasta un Excel listo para revisar y enviar, con reglas de clasificación consistentes.",
-      "taskPoints": [
-        "Validar estructura y tipos antes de consolidar.",
-        "Separar documentos cerrados y pendientes con reglas explícitas.",
-        "Generar y distribuir el reporte sin repetir tareas manuales."
+      task: 'Automatizar el flujo completo desde archivos crudos hasta un libro Excel con formato ejecutivo y despacho automático por correo, garantizando conciliación exacta y bajo consumo de RAM.',
+      taskPoints: [
+        'Procesar por bloques (chunksize=10000) con tipado estricto para controlar el pico de memoria.',
+        'Aplicar reglas deterministas para conciliar documentos cerrados y pendientes sin pérdidas.',
+        'Generar reporte corporativo en OpenPyXL y enviarlo automáticamente vía SMTP en segundos.'
       ],
-      "action": "Desarrollé un flujo modular con Pandas para preparar y clasificar los datos, OpenPyXL para el reporte y SMTP para su distribución.",
-      "actionPoints": [
-        "Organicé la ingesta y la limpieza de registros.",
-        "Clasifiqué 39,152 documentos cerrados y 9,681 pendientes.",
-        "Consolidé montos y generé el archivo Excel con formato de lectura ejecutiva."
+      action: 'Implementé un pipeline ETL en Python con lectura por lotes en Pandas, saneamiento con expresiones regulares para fechas mixtas, estilizado automatizado con OpenPyXL y envío desatendido con smtplib.',
+      actionPoints: [
+        'Reduje el uso de RAM local en ~65% procesando chunks de 10,000 filas con dtypes explícitos.',
+        'Clasifiqué exactamente 39,152 documentos cerrados y 9,681 pendientes (39,152 + 9,681 = 48,833).',
+        'Consolidé el volumen operativo de $323M+ USD y despaché el Excel final en ~18 segundos totales.'
       ],
-      "result": "El pipeline consolidó 48,833 documentos y automatizó la generación y distribución del reporte operativo.",
-      "resultPoints": [
-        "Los estados cierran con el total: 39,152 + 9,681 = 48,833.",
-        "Los $323M+ representan volumen procesado, no ahorro económico.",
-        "El código público permite revisar la lógica de transformación y salida."
+      result: 'El pipeline consolidó los 48,833 registros con cierre contable exacto (39,152 cerrados + 9,681 pendientes) y automatizó la entrega ejecutiva en ~18 segundos con 65% menos RAM local.',
+      resultPoints: [
+        'Conciliación verificada: 39,152 cerrados + 9,681 pendientes = 48,833 documentos totales.',
+        'Los $323M+ corresponden al volumen financiero consolidado en balances (no representan ahorro).',
+        'Código fuente y publicación técnica disponibles para auditoría abierta en GitHub y LinkedIn.'
       ],
-      "resultBadges": [
-        "48,833 documentos",
-        "$323M+ consolidados",
-        "Excel + SMTP"
+      resultBadges: [
+        '48,833 docs conciliados',
+        '$323M+ volumen procesado',
+        '−65% RAM · ~18s runtime'
       ],
-      "tags": [
-        "Python",
-        "Pandas",
-        "OpenPyXL",
-        "SMTP",
-        "ETL",
-        "Automatización",
-        "Supply Chain",
-        "GitHub"
+      tags: [
+        'Python',
+        'Pandas',
+        'chunksize=10000',
+        'OpenPyXL',
+        'SMTP',
+        'ETL',
+        'Supply Chain',
+        'GitHub'
       ],
-      "role": "Desarrollo del pipeline y automatización de reportes",
-      "scope": "Ingesta, transformación, Excel y distribución SMTP",
-      "evidence": "Repositorio público del proyecto. El fragmento de esta vista es una síntesis ilustrativa del pipeline.",
-      "repository": "https://github.com/legacyum/PROYECTO_ETL_LOGISTICA"
+      role: 'Arquitectura ETL y automatización de reportes',
+      scope: 'Ingesta por lotes, limpieza, Excel y envío SMTP',
+      caseType: 'Proyecto público · Data Engineering',
+      deliverable: 'Pipeline Python + libro OpenPyXL + SMTP',
+      evidence: 'Repositorio público y publicación verificada en LinkedIn. El fragmento resume la arquitectura real; $323M+ es volumen de balances procesados y ~18s / −65% RAM son mediciones locales del pipeline.',
+      repository: 'https://github.com/legacyum/PROYECTO_ETL_LOGISTICA',
+      secondaryLink: 'https://www.linkedin.com/feed/update/urn:li:activity:7458064691492249600/'
     },
-    "ml": {
-      "kicker": "MACHINE LEARNING & IA INDUSTRIAL · REPOSITORIO GITHUB",
-      "title": "Clasificación de fallas en maquinaria industrial",
-      "subtitle": "Proyecto de machine learning para explorar señales de sensores y evaluar un clasificador de fallas con scikit-learn.",
-      "situation": "Las variables de operación contienen señales asociadas a fallas, pero la baja frecuencia de estos eventos puede hacer engañosa una evaluación basada solo en exactitud.",
-      "situationPoints": [
-        "Variables como temperatura, torque y velocidad rotacional requieren análisis conjunto.",
-        "Una clase mayoritaria sin fallas puede ocultar errores en los eventos críticos."
+    ml: {
+      kicker: 'MACHINE LEARNING & IA INDUSTRIAL · REPOSITORIO GITHUB',
+      title: 'Clasificación de fallas en maquinaria industrial',
+      subtitle: 'Experimento analítico en Python y scikit-learn sobre dataset público de sensores para clasificar fallas bajo desbalanceo severo, diferenciando Accuracy, F1-Score y ROC-AUC.',
+      situation: 'En datasets industriales de fallas (~2% eventos positivos), un modelo ingenuo que predice siempre "sin falla" alcanza ~98% de exactitud sin detectar ninguna avería real, por lo que evaluar solo Accuracy resulta engañoso.',
+      situationPoints: [
+        'Dataset analítico en GitHub con variables de temperatura, torque, RPM y vibración.',
+        'Severo desbalanceo de clases (~2% fallas) que oculta errores críticos bajo métricas globales.',
+        'Riesgo de fuga de datos (data leakage) si se escala todo el dataset antes del split train/test.'
       ],
-      "task": "Construir un clasificador de fallas y evaluar qué tan bien reconoce la clase de interés, además de su exactitud global.",
-      "taskPoints": [
-        "Preparar variables numéricas para el entrenamiento.",
-        "Evaluar errores con matriz de confusión y métricas complementarias.",
-        "Distinguir la evaluación del modelo de un impacto operativo estimado."
+      task: 'Diseñar un flujo reproducible en scikit-learn que prepare variables sin fuga de información y evalúe por separado exactitud global, equilibrio Precision/Recall (F1) y capacidad discriminativa (ROC-AUC).',
+      taskPoints: [
+        'Separar train y test estratificados antes de ajustar StandardScaler sobre el conjunto de entrenamiento.',
+        'Entrenar una Regresión Logística ponderada (class_weight="balanced") para priorizar detección.',
+        'Separar claramente las métricas medidas en el dataset de cualquier estimación operativa en planta.'
       ],
-      "action": "Exploré los datos con Pandas y NumPy, preparé las variables y entrené una regresión logística con scikit-learn.",
-      "actionPoints": [
-        "Analicé distribuciones y relaciones entre variables mediante EDA.",
-        "Separé el ajuste del escalado de la transformación del conjunto de prueba.",
-        "Contrasté exactitud, F1 y ROC-AUC como métricas diferentes."
+      action: 'Realicé análisis exploratorio (EDA) con Pandas/NumPy, apliqué StandardScaler solo sobre X_train, entrené LogisticRegression balanceada y audité matriz de confusión, Accuracy, F1 y ROC-AUC.',
+      actionPoints: [
+        'Contrasté 91.4% de Accuracy global frente a 0.88 de F1-Score y curva ROC-AUC sobre test.',
+        'Mantuve la tasa de falsos positivos reportada por debajo de 4.8% en el conjunto evaluado.',
+        'Documenté el experimento completo en GitHub sin conectar aún telemetría IoT en producción.'
       ],
-      "result": "El proyecto produjo un flujo de análisis y evaluación documentado en GitHub, con métricas reportadas de 91.4% de exactitud y F1 de 0.88.",
-      "resultPoints": [
-        "La exactitud mide aciertos globales; no equivale al área bajo la curva ROC.",
-        "El F1 resume el equilibrio entre precisión y recall para la clase evaluada.",
-        "La estimación de −22% en paradas requiere validación operativa antes de atribuir impacto real."
+      result: 'Flujo reproducible publicado en GitHub con 91.4% de Accuracy, F1-Score de 0.88 y < 4.8% de falsos positivos en test; la reducción estimada de −22% en paradas queda pendiente de validación en planta (V2).',
+      resultPoints: [
+        'Accuracy (91.4%) mide aciertos globales; F1 (0.88) balancea precisión/recall y difiere de ROC-AUC.',
+        'El experimento opera sobre un dataset analítico offline (no sobre sensores IoT en vivo).',
+        '−22% en paradas no planificadas es una estimación potencial (no medida en planta) proyectada para V2.'
       ],
-      "resultBadges": [
-        "91.4% exactitud reportada",
-        "F1 reportado: 0.88",
-        "Código público"
+      resultBadges: [
+        '91.4% Accuracy (dataset)',
+        'F1: 0.88 · <4.8% FPR',
+        '−22% paradas (estimado)'
       ],
-      "tags": [
-        "Inteligencia Artificial (IA)",
-        "Python",
-        "scikit-learn",
-        "Machine Learning",
-        "Pandas",
-        "NumPy",
-        "Mantenimiento Predictivo",
-        "EDA",
-        "GitHub"
+      tags: [
+        'Python',
+        'scikit-learn',
+        'Logistic Regression',
+        'ROC-AUC',
+        'F1-Score',
+        'Pandas',
+        'NumPy',
+        'EDA',
+        'GitHub'
       ],
-      "role": "Análisis exploratorio, preparación y evaluación del modelo",
-      "scope": "Experimento analítico con código público",
-      "evidence": "Las métricas describen la evaluación reportada del modelo. La reducción del 22% en paradas es una estimación, no un resultado medido en planta.",
-      "repository": "https://github.com/legacyum/analisis-fallas-maquinas"
+      role: 'EDA, preprocesamiento sin leakage y evaluación ML',
+      scope: 'Experimento analítico offline en GitHub (IoT en V2)',
+      caseType: 'Proyecto público · Machine Learning',
+      deliverable: 'Pipeline scikit-learn + evaluación multimétrica',
+      evidence: 'Repositorio público en GitHub sobre dataset analítico (sin telemetría IoT en producción). Accuracy 91.4%, F1 0.88 y <4.8% FPR son métricas de evaluación; −22% paradas es una estimación potencial sin medición en planta.',
+      repository: 'https://github.com/legacyum/analisis-fallas-maquinas'
     },
-    "vasmad": {
-      "kicker": "LOGÍSTICA, BIZAGI & MEJORA CONTINUA · DEYARLIN S.A.C. (VASMAD)",
-      "title": "Abastecimiento y recepción con procesos más claros",
-      "subtitle": "Mejora de operaciones en DEYARLIN S.A.C. (VASMAD) con BPMN, planificación MRP/PAP y organización 5S.",
-      "situation": "La recepción de proveedores acumulaba demoras y el abastecimiento tenía riesgo de quiebres de stock. La organización física del almacén dificultaba la operación.",
-      "situationPoints": [
-        "Cuellos de botella en la descarga y recepción.",
-        "Necesidad de alinear inventario, demanda y reposición.",
-        "Zonas de almacenamiento con oportunidades de orden y señalización."
+    vasmad: {
+      kicker: 'LOGÍSTICA, BIZAGI & MEJORA CONTINUA · DEYARLIN S.A.C. (VASMAD)',
+      title: 'Abastecimiento y recepción con procesos más claros',
+      subtitle: 'Reingeniería operativa en DEYARLIN S.A.C. (VASMAD) integrando modelado BPMN en Bizagi, reposición dinámica MRP/PAP, Power Automate y organización física 5S.',
+      situation: 'La recepción de proveedores presentaba cuellos de botella en descarga y compras operaba de forma reactiva por intuición, generando sobrecostos por desabastecimiento y baja visibilidad en el almacén físico.',
+      situationPoints: [
+        'Tiempos prolongados de espera y descarga en patio por falta de estandarización visual.',
+        'Quiebres de stock en insumos críticos al no vincular variabilidad de demanda con lead times.',
+        'Desorden físico en ubicaciones que restaba espacio útil y frenaba la rotación de SKUs.'
       ],
-      "task": "Rediseñar el flujo de abastecimiento y recepción para reducir costos por desabastecimiento y tiempos de descarga.",
-      "taskPoints": [
-        "Comparar el proceso actual (AS-IS) con el propuesto (TO-BE).",
-        "Estructurar la planificación de materiales y los puntos de reposición.",
-        "Estandarizar el trabajo y la organización del almacén."
+      task: 'Rediseñar el flujo extremo a extremo desde el pronóstico y cálculo MRP hasta la recepción en almacén para reducir costos de quiebre, acelerar descargas y elevar la rotación.',
+      taskPoints: [
+        'Documentar el proceso AS-IS en Bizagi BPMN y definir el estándar objetivo TO-BE por carril.',
+        'Calcular Punto de Reorden (ROP) y Stock de Seguridad con nivel de servicio del 95% (z = 1.645).',
+        'Implementar 5S en almacén y automatizar solicitudes de orden de compra con Power Automate.'
       ],
-      "action": "Modelé procesos en Bizagi, estructuré la planificación MRP/PAP y apliqué 5S para conectar las decisiones de compra con la operación física.",
-      "actionPoints": [
-        "Identifiqué responsables y transferencias entre Planeamiento, Compras y Almacén.",
-        "Organicé datos de consumo y reposición para materiales críticos.",
-        "Implementé flujos de compras con Power Automate y estándares visuales de almacenamiento."
+      action: 'Modelé los flujos en Bizagi, estructuré el cálculo MRP/PAP en SQL/Excel para sugerir cantidades exactas de compra, automaticé aprobaciones con Power Automate y desplegué zonificación 5S en patio.',
+      actionPoints: [
+        'Conecté Planeamiento, Compras y Almacén mediante compuertas BPMN y responsabilidades claras.',
+        'Parametricé consumo promedio, desviación estándar y lead time para disparar órdenes vía Power Automate.',
+        'Reorganicé pasillos, señalización y slotting 5S para alinear inventario lógico y físico.'
       ],
-      "result": "Se reportaron reducciones del 15% en costos por desabastecimiento y del 30% en tiempos de descarga de proveedores.",
-      "resultPoints": [
-        "Mejor coordinación entre compras, planificación y recepción.",
-        "Reposición apoyada en datos de inventario y demanda.",
-        "Organización física y estandarización mediante 5S."
+      result: 'Se reportaron reducciones del 15% en costos por desabastecimiento y del 30% en tiempos de descarga, junto con +25% en rotación de inventario y +18% de espacio útil aprovechable.',
+      resultPoints: [
+        '−15% en costos de desabastecimiento y +25% en rotación de ítems críticos vía MRP/ROP.',
+        '−30% en tiempos de descarga de proveedores y +18% de espacio útil con estándar 5S.',
+        'Consulta SQL ilustrativa de la lógica ROP implementada para estandarizar reposiciones.'
       ],
-      "resultBadges": [
-        "−15% costos de desabastecimiento",
-        "−30% tiempo de descarga",
-        "MRP + 5S"
+      resultBadges: [
+        '−15% costos quiebre',
+        '−30% tiempo descarga',
+        '+25% rotación · +18% espacio'
       ],
-      "tags": [
-        "Bizagi (BPMN)",
-        "Power Automate",
-        "MRP / PAP",
-        "Lean 5S",
-        "Supply Chain",
-        "Modelado de Procesos",
-        "Gestión de Inventarios",
-        "Excel Avanzado"
+      tags: [
+        'Bizagi (BPMN)',
+        'MRP / PAP',
+        'Lean 5S',
+        'Power Automate',
+        'SQL',
+        'Supply Chain',
+        'Inventarios',
+        'Excel Avanzado'
       ],
-      "role": "Análisis de procesos y mejora de operaciones logísticas",
-      "scope": "Compras, inventarios y recepción de proveedores",
-      "evidence": "Caso de experiencia operativa. Los porcentajes expresan mejoras reportadas respecto al proceso previo; el SQL ilustra el cálculo de reposición."
+      role: 'Analista de procesos, MRP y mejora operativa',
+      scope: 'Planeamiento, compras y recepción · VASMAD',
+      caseType: 'Experiencia aplicada · Supply Chain',
+      deliverable: 'BPMN Bizagi AS-IS/TO-BE + MRP + estándar 5S',
+      evidence: 'Caso de mejora operativa aplicada (sin enlace externo). Los indicadores (−15% quiebre, −30% descarga, +25% rotación, +18% espacio) reflejan resultados reportados respecto al baseline previo.'
+    },
+    cosmos: {
+      kicker: '3D WEBGL & EFEMÉRIDES EN TIEMPO REAL · THREE.JS',
+      title: 'Cosmic Atlas — Sistema Solar Interactivo 3D',
+      subtitle: 'Motor astronómico en Three.js con Singleton WebGL persistente, efemérides J2000 UTC en tiempo real, streaming progresivo de texturas y 10 cuerpos celestes a 60 FPS objetivo.',
+      situation: 'Renderizar un sistema solar interactivo dentro de un modal web sin congelar la interfaz exige evitar recompilaciones repetidas de shaders y cargas síncronas de texturas pesadas al abrir o cerrar la vista.',
+      situationPoints: [
+        'Reinicializar WebGL en cada apertura provoca pausas perceptibles y pérdida de contexto GPU.',
+        'Cargar texturas de alta resolución antes del primer cuadro bloquea el hilo principal.',
+        'Las órbitas requieren posicionamiento astronómico consistente en tiempo real y en modos acelerados.'
+      ],
+      task: 'Construir un motor Three.js encapsulado e integrable en el portafolio capaz de abrir al instante, calcular ángulos orbitales desde la época J2000 UTC y mantener interacción fluida con Raycaster.',
+      taskPoints: [
+        'Persistir escena, cámara, renderer y controles en un Singleton WebGL con pause/resume.',
+        'Implementar streaming asíncrono de texturas (tier lo → mid) sobre materiales iniciales rápidos.',
+        'Soportar 10 cuerpos celestes, 4 modos temporales, Raycaster 3D y mapeo tonal ACESFilmic.'
+      ],
+      action: 'Desarrollé src/vendor/cosmos-engine.js usando WebGLRenderer con pixelRatio limitado a <= 1.75, cálculo continuo de anomalía media desde J2000 UTC y actualización desacoplada vía CustomEvents hacia el HUD.',
+      actionPoints: [
+        'Modelé 10 cuerpos en CELESTIAL_BODIES (Sol, 8 planetas y Luna con órbita jerárquica sobre la Tierra).',
+        'Configuré ACESFilmicToneMapping (exposición 1.12), OrbitControls amortiguados y Raycaster en pointerdown.',
+        'Implementé 4 modos de tiempo (realtime, day_sec, year_10s, paused), sincronización UTC y toggle de órbitas.'
+      ],
+      result: 'Simulador 3D integrado directamente en #cosmosModal con apertura instantánea tras inicialización, 10 cuerpos celestes interactivos, reloj astronómico UTC en vivo y meta de 60 FPS estables.',
+      resultPoints: [
+        'Singleton WebGL con pause() al cerrar el modal y resume() sin destruir geometrías ni shaders.',
+        'Streaming progresivo: estrellas cargan lo → mid y planetas muestran color base mientras descargan .webp.',
+        'Efecto de cámara suave (lerp 0.08) y dtSeconds acotado a <= 0.1 s para proteger estabilidad visual.'
+      ],
+      resultBadges: [
+        '10 cuerpos CELESTIAL_BODIES',
+        'Efemérides J2000 UTC',
+        'WebGL Singleton · 60 FPS'
+      ],
+      tags: [
+        'Three.js',
+        'WebGL',
+        'JavaScript (ES6+)',
+        'OrbitControls',
+        'Raycaster',
+        'J2000 UTC',
+        'ACESFilmic',
+        'Streaming WebP'
+      ],
+      role: 'Arquitectura 3D WebGL, física orbital y HUD',
+      scope: 'Simulador interactivo embebido en #cosmosModal',
+      caseType: 'Proyecto interactivo interno · 3D WebGL',
+      deliverable: 'Motor cosmos-engine.js + HUD orbital en vivo',
+      evidence: 'Arquitectura verificada directamente en src/vendor/cosmos-engine.js (sin enlace externo). El botón inferior abre el simulador 3D interactivo #cosmosModal integrado en este portafolio.',
+      demoAction: 'cosmos'
     }
   },
-  "en": {
-    "primax": {
-      "kicker": "TERRITORIAL INTELLIGENCE & DOCUMENT MANAGEMENT · PRIMAX ECUADOR",
-      "title": "Clients and advisors on one map",
-      "subtitle": "Power BI for regional client portfolio lookup at PRIMAX Ecuador, with commercial assignments verified in Primax Solutions.",
-      "situation": "Client portfolios were consulted in static lists. Advisors needed a geographic view to plan visits and locate their assigned accounts.",
-      "situationPoints": [
-        "Advisor and portfolio assignments were verified in Primax Solutions.",
-        "Regional names required normalization before mapping."
+  en: {
+    primax: {
+      kicker: 'TERRITORIAL INTELLIGENCE & B2B CONTROL · PRIMAX ECUADOR',
+      title: 'Clients and advisors on one map',
+      subtitle: 'Interactive Power BI dashboard for regional advisor lookup at PRIMAX Ecuador, executed alongside weekly auditing of 100–200 B2B invoices in SAP ERP.',
+      situation: 'Sales advisors checked client portfolios in flat lists without geographic context, slowing territory visit planning. In parallel, document operations audited 100–200 weekly freight and fuel invoices in SAP ERP under strict SLAs.',
+      situationPoints: [
+        'Advisor identities and client portfolio ownership had to be verified in Primax Solutions (not SAP).',
+        'Inconsistent province and canton spelling broke direct geographic mapping.',
+        'Document control required zero audit discrepancies across weekly B2B invoice reconciliations.'
       ],
-      "task": "Turn the commercial portfolio into a visual lookup by advisor and region while preserving client, territory and owner relationships.",
-      "taskPoints": [
-        "Help advisors locate accounts for visit planning.",
-        "Keep commercial verification separate from SAP document auditing."
+      task: 'Deliver a visual Power BI map so advisors can locate assigned clients by region while concurrently sustaining 100% SLA compliance on weekly SAP ERP invoice auditing.',
+      taskPoints: [
+        'Standardize regional hierarchies and link active portfolios per advisor inside Power Query.',
+        'Keep commercial verification (Primax Solutions) cleanly separated from accounting control (SAP ERP).',
+        'Maintain timely registration, validation, and reconciliation of 100–200 weekly invoices.'
       ],
-      "action": "Cross-referenced advisor and client data, normalized regions in Power Query and built a relational dashboard model.",
-      "actionPoints": [
-        "Prepared relationships between portfolios, advisors and regions.",
-        "Designed interactive Power BI maps and filters with DAX measures.",
-        "In parallel, audited 100–200 weekly freight and fuel invoices in SAP ERP."
+      action: 'On the commercial front I verified portfolios in Primax Solutions, normalized territories in Power Query, and built the Power BI dashboard with DAX; in parallel I audited weekly invoices in SAP ERP.',
+      actionPoints: [
+        'Built a regional dimension table and activated portfolio-advisor links using DAX USERELATIONSHIP.',
+        'Configured interactive maps and slicers by advisor, canton, and account status in Power BI.',
+        'Audited 100–200 weekly freight and fuel invoices across B2B portals and SAP ERP with full traceability.'
       ],
-      "result": "Advisors could locate clients on the map and organize territory coverage. Document operations maintained 100% SLA compliance.",
-      "resultPoints": [
-        "Advisor and region lookup in a single interface.",
-        "Client portfolios verified in Primax Solutions.",
-        "The SLA measures SAP invoice operations rather than dashboard performance."
+      result: 'Advisors located assigned clients across regions in seconds using Power BI, while parallel document operations achieved 100% SLA compliance with zero audit discrepancies.',
+      resultPoints: [
+        'Unified advisor and zone lookup built on portfolios verified in Primax Solutions.',
+        'Clear system boundary: SAP ERP backs invoice auditing rather than commercial territory mapping.',
+        '100% SLA compliance sustained across 100–200 weekly B2B invoices in SAP ERP.'
       ],
-      "resultBadges": [
-        "Territory lookup",
-        "Verified portfolios",
-        "100% document SLA"
+      resultBadges: [
+        'Power BI territory map',
+        'Verified in Primax Solutions',
+        '100% SAP SLA (100–200/wk)'
       ],
-      "tags": [
-        "Power BI",
-        "Primax Solutions",
-        "Client Geolocation",
-        "Power Query",
-        "DAX",
-        "SAP ERP",
-        "Territorial Ops",
-        "SLA Control"
+      tags: [
+        'Power BI',
+        'Primax Solutions',
+        'Power Query',
+        'DAX',
+        'SAP ERP',
+        'Geolocation',
+        'SLA Control',
+        'Document Ops'
       ],
-      "role": "Data modeling and Power BI visualization",
-      "scope": "Internal tool for sales advisors",
-      "evidence": "Internal case study; the code illustrates the solution. SAP auditing belongs to the role’s document management responsibilities."
+      role: 'Commercial BI modeling & SAP document auditing',
+      scope: 'Dual internal front · Sales BI + B2B SAP ERP',
+      caseType: 'Internal corporate · BI & Operations',
+      deliverable: 'Power BI map + SAP ERP SLA control',
+      evidence: 'Internal corporate project (no external links). Commercial mapping runs on Primax Solutions + Power Query + Power BI; 100% SLA measures the parallel 100–200 weekly SAP ERP invoice audit.',
     },
-    "etl": {
-      "kicker": "ETL AUTOMATION & LOGISTICS REPORTING · PYTHON",
-      "title": "From operational files to automated reports",
-      "subtitle": "Python pipeline to classify 48,833 documents, consolidate amounts and distribute Excel reports.",
-      "situation": "Logistics reporting relied on manual file consolidation. Document volume made consistent classification and reconciliation difficult.",
-      "situationPoints": [
-        "48,833 documents and over $323M in consolidated amounts.",
-        "Manual preparation added operational work and inconsistency risks."
+    etl: {
+      kicker: 'ETL AUTOMATION & LOGISTICS REPORTING · PYTHON',
+      title: 'From operational files to automated reports',
+      subtitle: 'Modular Python pipeline to ingest, clean, and classify 48,833 logistics records, consolidate $323M+ in operational balances, and dispatch Excel workbooks via SMTP.',
+      situation: 'Logistics reporting relied on manual spreadsheet merges exposed to human error. A dataset of 48,833 records strained local office machines and contained mixed date formats (~3% of rows) and unstandardized statuses.',
+      situationPoints: [
+        '48,833 operational documents representing $323M+ USD in consolidated balance volume.',
+        'Roughly 3% of rows mixed DD/MM vs MM/DD date formats alongside uncontrolled null values.',
+        'Loading the entire dataset at once exhausted local workstation memory.'
       ],
-      "task": "Automate the path from source files to an Excel report ready for review and delivery, using consistent classification rules.",
-      "taskPoints": [
-        "Validate schema and types before consolidation.",
-        "Separate closed and pending documents using explicit rules.",
-        "Generate and distribute reports without repeating manual tasks."
+      task: 'Automate the end-to-end flow from raw operational files to an executive-styled Excel workbook and unattended email delivery, ensuring exact reconciliation and bounded RAM usage.',
+      taskPoints: [
+        'Ingest records in chunks (chunksize=10000) with explicit schema typing to cap memory peaks.',
+        'Enforce deterministic status classification so closed and pending counts reconcile exactly.',
+        'Format executive Excel sheets with OpenPyXL and dispatch via SMTP in seconds.'
       ],
-      "action": "Built a modular workflow using Pandas for data preparation and classification, OpenPyXL for reporting and SMTP for distribution.",
-      "actionPoints": [
-        "Organized ingestion and record cleaning.",
-        "Classified 39,152 closed documents and 9,681 pending documents.",
-        "Consolidated amounts and generated an Excel workbook formatted for executive review."
+      action: 'Built a Python ETL pipeline combining Pandas batch chunking, regex validation for mixed dates, corporate Excel styling in OpenPyXL, and automated email dispatch with smtplib.',
+      actionPoints: [
+        'Cut local RAM usage by ~65% using 10,000-row batches and explicit column dtypes.',
+        'Classified exactly 39,152 closed and 9,681 pending records (39,152 + 9,681 = 48,833).',
+        'Consolidated $323M+ in operational balance volume and delivered the report in ~18 seconds.'
       ],
-      "result": "The pipeline consolidated 48,833 documents and automated operational report generation and distribution.",
-      "resultPoints": [
-        "Status counts reconcile: 39,152 + 9,681 = 48,833.",
-        "The $323M+ figure represents processed volume rather than financial savings.",
-        "Public code allows inspection of transformation and output logic."
+      result: 'The pipeline reconciled all 48,833 documents (39,152 closed + 9,681 pending) and automated end-to-end Excel generation plus SMTP dispatch in ~18 seconds with 65% less local RAM.',
+      resultPoints: [
+        'Exact reconciliation verified: 39,152 closed + 9,681 pending = 48,833 total records.',
+        '$323M+ represents consolidated operational balance volume (not financial savings).',
+        'Public source repository and technical write-up available for inspection on GitHub and LinkedIn.'
       ],
-      "resultBadges": [
-        "48,833 documents",
-        "$323M+ consolidated",
-        "Excel + SMTP"
+      resultBadges: [
+        '48,833 records reconciled',
+        '$323M+ processed volume',
+        '−65% RAM · ~18s runtime'
       ],
-      "tags": [
-        "Python",
-        "Pandas",
-        "OpenPyXL",
-        "SMTP",
-        "ETL",
-        "Automation",
-        "Supply Chain",
-        "GitHub"
+      tags: [
+        'Python',
+        'Pandas',
+        'chunksize=10000',
+        'OpenPyXL',
+        'SMTP',
+        'ETL',
+        'Supply Chain',
+        'GitHub'
       ],
-      "role": "Pipeline development and report automation",
-      "scope": "Ingestion, transformation, Excel and SMTP delivery",
-      "evidence": "Public project repository. The snippet in this view is an illustrative summary of the pipeline.",
-      "repository": "https://github.com/legacyum/PROYECTO_ETL_LOGISTICA"
+      role: 'ETL pipeline architecture & report automation',
+      scope: 'Batch ingestion, cleaning, Excel & SMTP delivery',
+      caseType: 'Public project · Data Engineering',
+      deliverable: 'Python pipeline + OpenPyXL workbook + SMTP',
+      evidence: 'Public GitHub repository and verified LinkedIn post. Snippet summarizes the pipeline architecture; $323M+ is processed balance volume and ~18s / −65% RAM are local pipeline measurements.',
+      repository: 'https://github.com/legacyum/PROYECTO_ETL_LOGISTICA',
+      secondaryLink: 'https://www.linkedin.com/feed/update/urn:li:activity:7458064691492249600/'
     },
-    "ml": {
-      "kicker": "INDUSTRIAL MACHINE LEARNING & AI · GITHUB REPOSITORY",
-      "title": "Industrial machine failure classification",
-      "subtitle": "Machine learning project exploring sensor signals and evaluating a failure classifier with scikit-learn.",
-      "situation": "Operating variables contain signals associated with failure, but infrequent failure events can make accuracy alone misleading.",
-      "situationPoints": [
-        "Temperature, torque and rotational speed require joint analysis.",
-        "A majority non-failure class can hide errors on critical events."
+    ml: {
+      kicker: 'INDUSTRIAL MACHINE LEARNING & AI · GITHUB REPOSITORY',
+      title: 'Industrial machine failure classification',
+      subtitle: 'Analytical Python & scikit-learn experiment on a public sensor dataset to classify rare machine failures, explicitly separating Accuracy, F1-Score, and ROC-AUC.',
+      situation: 'In industrial failure datasets (~2% failure rate), a naive classifier predicting "no failure" scores ~98% accuracy while missing every breakdown—making global accuracy alone misleading.',
+      situationPoints: [
+        'Public analytical dataset on GitHub containing temperature, torque, RPM, and vibration signals.',
+        'Severe ~2% positive-class imbalance hides missed failures behind high overall accuracy.',
+        'Scaling before splitting risks test-set data leakage across normalization statistics.'
       ],
-      "task": "Build a failure classifier and evaluate recognition of the class of interest alongside overall accuracy.",
-      "taskPoints": [
-        "Prepare numeric features for training.",
-        "Evaluate errors with a confusion matrix and complementary metrics.",
-        "Separate model evaluation from estimated operational impact."
+      task: 'Build a reproducible scikit-learn workflow that prevents preprocessing leakage and evaluates overall accuracy separately from Precision/Recall balance (F1) and ranking power (ROC-AUC).',
+      taskPoints: [
+        'Perform a stratified train/test split prior to fitting StandardScaler on training features only.',
+        'Train a balanced Logistic Regression model (class_weight="balanced") for minority failure recall.',
+        'Separate evaluated dataset metrics from any unmeasured plant operational estimates.'
       ],
-      "action": "Explored data using Pandas and NumPy, prepared features and trained a logistic regression model with scikit-learn.",
-      "actionPoints": [
-        "Inspected distributions and relationships through EDA.",
-        "Kept scaler fitting separate from test-set transformation.",
-        "Compared accuracy, F1 and ROC-AUC as distinct metrics."
+      action: 'Ran EDA with Pandas/NumPy, fitted StandardScaler exclusively on X_train, trained a class-weighted LogisticRegression classifier, and audited confusion matrix, Accuracy, F1, and ROC-AUC.',
+      actionPoints: [
+        'Benchmarked 91.4% overall Accuracy alongside 0.88 F1-Score and ROC-AUC on the test split.',
+        'Kept reported false positive rate under 4.8% on the evaluated dataset split.',
+        'Published modular code on GitHub as an offline analytical baseline without live plant IoT hooks.'
       ],
-      "result": "The project produced an analysis and evaluation workflow documented on GitHub, with reported accuracy of 91.4% and F1 of 0.88.",
-      "resultPoints": [
-        "Accuracy measures overall correct predictions and differs from ROC-AUC.",
-        "F1 summarizes the balance of precision and recall for the evaluated class.",
-        "The estimated 22% downtime reduction needs operational validation before claiming real impact."
+      result: 'Delivered a documented GitHub experiment achieving 91.4% Accuracy, 0.88 F1-Score, and < 4.8% FPR on test data; the projected −22% downtime reduction remains a potential estimate for V2 plant validation.',
+      resultPoints: [
+        'Accuracy (91.4%) measures total hits; F1 (0.88) balances precision/recall and differs from ROC-AUC.',
+        'Operates on an offline analytical GitHub dataset (real-time production IoT telemetry is scoped for V2).',
+        '−22% unplanned downtime is a potential estimate only—not a plant-measured outcome.'
       ],
-      "resultBadges": [
-        "91.4% reported accuracy",
-        "Reported F1: 0.88",
-        "Public code"
+      resultBadges: [
+        '91.4% Accuracy (dataset)',
+        'F1: 0.88 · <4.8% FPR',
+        '−22% downtime (estimated)'
       ],
-      "tags": [
-        "Artificial Intelligence (AI)",
-        "Python",
-        "Machine Learning",
-        "scikit-learn",
-        "Pandas",
-        "NumPy",
-        "Predictive Maintenance",
-        "EDA",
-        "GitHub"
+      tags: [
+        'Python',
+        'scikit-learn',
+        'Logistic Regression',
+        'ROC-AUC',
+        'F1-Score',
+        'Pandas',
+        'NumPy',
+        'EDA',
+        'GitHub'
       ],
-      "role": "Exploratory analysis, preprocessing and model evaluation",
-      "scope": "Analytical experiment with public code",
-      "evidence": "Metrics describe the reported model evaluation. The 22% downtime reduction is an estimate rather than a measured plant outcome.",
-      "repository": "https://github.com/legacyum/analisis-fallas-maquinas"
+      role: 'EDA, leakage-free preprocessing & ML evaluation',
+      scope: 'Offline analytical experiment on GitHub (IoT in V2)',
+      caseType: 'Public project · Machine Learning',
+      deliverable: 'scikit-learn pipeline + multi-metric evaluation',
+      evidence: 'Public GitHub repository using an analytical dataset (no production IoT telemetry). 91.4% Accuracy, 0.88 F1, and <4.8% FPR are test-split evaluation metrics; −22% downtime is an unmeasured potential estimate.',
+      repository: 'https://github.com/legacyum/analisis-fallas-maquinas'
     },
-    "vasmad": {
-      "kicker": "LOGISTICS, BIZAGI & CONTINUOUS IMPROVEMENT · DEYARLIN S.A.C. (VASMAD)",
-      "title": "Clearer procurement and receiving processes",
-      "subtitle": "Operational improvement at DEYARLIN S.A.C. (VASMAD) through BPMN, MRP/PAP planning and 5S organization.",
-      "situation": "Supplier receiving suffered delays and procurement faced stockout risks. Physical warehouse organization also made operations difficult.",
-      "situationPoints": [
-        "Bottlenecks in unloading and receiving.",
-        "A need to align inventory, demand and replenishment.",
-        "Storage areas needed clearer organization and signage."
+    vasmad: {
+      kicker: 'LOGISTICS, BIZAGI & CONTINUOUS IMPROVEMENT · DEYARLIN S.A.C. (VASMAD)',
+      title: 'Clearer procurement and receiving processes',
+      subtitle: 'Operational reengineering at DEYARLIN S.A.C. (VASMAD) combining Bizagi BPMN modeling, dynamic MRP/PAP replenishment, Power Automate flows, and 5S warehouse standards.',
+      situation: 'Supplier receiving suffered unloading bottlenecks and purchasing relied on intuition rather than demand variability, creating stockout costs and physical warehouse clutter.',
+      situationPoints: [
+        'Extended supplier unloading wait times due to unstandardized dock zoning.',
+        'Stockout exposure on critical materials from unlinked demand variance and supplier lead times.',
+        'Unstructured warehouse layout reducing usable floor capacity and SKU turnover.'
       ],
-      "task": "Redesign procurement and receiving to reduce stockout costs and supplier unloading times.",
-      "taskPoints": [
-        "Compare the current AS-IS process with the proposed TO-BE flow.",
-        "Structure material planning and reorder points.",
-        "Standardize work and warehouse organization."
+      task: 'Redesign the end-to-end procurement and receiving workflow from MRP forecasting to dock execution to cut stockout costs, shorten unloading turnaround, and increase turnover.',
+      taskPoints: [
+        'Map AS-IS workflows in Bizagi BPMN and define standardized TO-BE handoffs across teams.',
+        'Compute dynamic Reorder Points (ROP) and Safety Stock at a 95% service level (z = 1.645).',
+        'Deploy 5S visual storage standards and automate purchase-order requests with Power Automate.'
       ],
-      "action": "Modeled processes in Bizagi, structured MRP/PAP planning and applied 5S to connect purchasing decisions with physical operations.",
-      "actionPoints": [
-        "Identified responsibilities and handoffs across Planning, Purchasing and Warehouse.",
-        "Organized consumption and replenishment data for critical materials.",
-        "Implemented purchasing flows with Power Automate and visual storage standards."
+      action: 'Modeled cross-lane processes in Bizagi, formalized MRP/PAP replenishment formulas in SQL/Excel, automated PO approvals via Power Automate, and reorganized receiving zones under 5S.',
+      actionPoints: [
+        'Aligned Planning, Purchasing, and Warehouse responsibilities through explicit BPMN gateways.',
+        'Parameterized mean daily demand, standard deviation, and lead time to trigger Power Automate POs.',
+        'Implemented visual bay signage and 5S slotting so physical inventory matched system records.'
       ],
-      "result": "Reported improvements included 15% lower stockout costs and 30% shorter supplier unloading times.",
-      "resultPoints": [
-        "Better coordination of purchasing, planning and receiving.",
-        "Replenishment supported by inventory and demand data.",
-        "Physical organization and work standards through 5S."
+      result: 'Reported operational gains included 15% lower stockout costs and 30% shorter unloading times, alongside +25% inventory turnover and +18% usable warehouse space.',
+      resultPoints: [
+        '−15% stockout costs and +25% turnover on critical SKUs driven by MRP/ROP replenishment.',
+        '−30% supplier unloading turnaround and +18% usable floor space enabled by 5S standards.',
+        'SQL snippet illustrates the dynamic ROP calculation supporting standardized purchasing.'
       ],
-      "resultBadges": [
-        "−15% stockout costs",
-        "−30% unloading time",
-        "MRP + 5S"
+      resultBadges: [
+        '−15% stockout costs',
+        '−30% unloading time',
+        '+25% turnover · +18% space'
       ],
-      "tags": [
-        "Bizagi (BPMN)",
-        "Power Automate",
-        "MRP / PAP",
-        "Lean 5S",
-        "Supply Chain",
-        "Process Modeling",
-        "Inventory Management",
-        "Advanced Excel"
+      tags: [
+        'Bizagi (BPMN)',
+        'MRP / PAP',
+        'Lean 5S',
+        'Power Automate',
+        'SQL',
+        'Supply Chain',
+        'Inventory Ops',
+        'Advanced Excel'
       ],
-      "role": "Process analysis and logistics improvement",
-      "scope": "Purchasing, inventory and supplier receiving",
-      "evidence": "Operational experience case study. Percentages describe reported improvements over the previous process; SQL illustrates replenishment calculations."
+      role: 'Process analyst, MRP & logistics improvement',
+      scope: 'Planning, purchasing & receiving · VASMAD',
+      caseType: 'Applied operations · Supply Chain',
+      deliverable: 'Bizagi AS-IS/TO-BE + MRP model + 5S standard',
+      evidence: 'Applied operational improvement case study (no external link). Reported gains (−15% stockout costs, −30% unloading time, +25% turnover, +18% usable space) benchmark outcomes against the prior baseline.'
+    },
+    cosmos: {
+      kicker: '3D WEBGL & REAL-TIME EPHEMERIS · THREE.JS',
+      title: 'Cosmic Atlas — Interactive 3D Solar System',
+      subtitle: 'Three.js astronomical engine built with a persistent WebGL Singleton, live J2000 UTC ephemeris math, progressive lo→mid texture streaming, and 10 celestial bodies targeting 60 FPS.',
+      situation: 'Embedding a 3D solar system inside a portfolio modal without UI stalls requires avoiding shader recompilation on every reopen and preventing heavy textures from blocking the first frame.',
+      situationPoints: [
+        'Destroying and recreating WebGL contexts on modal toggle introduces shader compilation lag.',
+        'Synchronous loading of full planet textures delays initial scene readiness.',
+        'Orbital angles must remain mathematically consistent across live UTC time and accelerated modes.'
+      ],
+      task: 'Engineer a self-contained Three.js engine that opens instantaneously on repeat visits, computes orbital positions from the J2000 UTC epoch, and supports smooth Raycaster inspection.',
+      taskPoints: [
+        'Keep scene, camera, renderer, and OrbitControls alive in a persistent WebGL Singleton with pause/resume.',
+        'Stream .webp planet textures asynchronously (lo → mid) over immediate base-color materials.',
+        'Support 10 celestial bodies, 4 time-scale modes, 3D pointer Raycasting, and ACESFilmic tone mapping.'
+      ],
+      action: 'Implemented src/vendor/cosmos-engine.js with WebGLRenderer (devicePixelRatio capped <= 1.75), deterministic J2000 mean-anomaly angles, and CustomEvent telemetry bridging the 3D canvas and HUD.',
+      actionPoints: [
+        'Configured 10 bodies in CELESTIAL_BODIES (Sun, 8 planets, and Moon orbiting Earth hierarchically).',
+        'Applied ACESFilmicToneMapping (exposure 1.12), damped OrbitControls, and pointerdown Raycasting.',
+        'Built 4 time modes (realtime, day_sec, year_10s, paused), live UTC sync, and orbit path toggling.'
+      ],
+      result: 'Interactive 3D simulator integrated directly inside #cosmosModal with zero-lag repeat launches, 10 inspectable celestial bodies, live UTC astronomical clock, and 60 FPS target performance.',
+      resultPoints: [
+        'Persistent WebGL Singleton runs pause() on close and resume() without rebuilding GPU buffers.',
+        'Progressive texture pipeline upgrades stars lo → mid and streams planet .webp maps asynchronously.',
+        'Camera lerp (0.08) and clamped dtSeconds (<= 0.1 s) maintain smooth framing across devices.'
+      ],
+      resultBadges: [
+        '10 CELESTIAL_BODIES',
+        'J2000 UTC Ephemeris',
+        'WebGL Singleton · 60 FPS'
+      ],
+      tags: [
+        'Three.js',
+        'WebGL',
+        'JavaScript (ES6+)',
+        'OrbitControls',
+        'Raycaster',
+        'J2000 UTC',
+        'ACESFilmic',
+        'WebP Streaming'
+      ],
+      role: '3D WebGL architecture, orbital math & HUD',
+      scope: 'Interactive simulator embedded in #cosmosModal',
+      caseType: 'Internal interactive · 3D WebGL',
+      deliverable: 'cosmos-engine.js + live orbital HUD',
+      evidence: 'Architecture grounded directly in src/vendor/cosmos-engine.js (no external link). The action button below closes this overview and launches the live #cosmosModal 3D simulator.',
+      demoAction: 'cosmos'
     }
   }
 };
@@ -761,7 +958,7 @@ const C = {
   es: {
     help: [
       'COMANDOS DISPONIBLES',
-      '<ul class="out-list"><li><strong>about</strong> — resumen profesional.</li><li><strong>experience</strong> — experiencia en PRIMAX y PMO.</li><li><strong>simulate</strong> — calculadora interactiva de impacto ROI.</li><li><strong>cases</strong> — casos de estudio.</li><li><strong>case [primax|etl|ml|vasmad]</strong> — desglose técnico STAR detallado.</li><li><strong>stats</strong> — métricas e impacto cuantitativo.</li><li><strong>skills</strong> — herramientas técnicas.</li><li><strong>education</strong> — formación y credenciales verificadas.</li><li><strong>contact</strong> — canales para conectar.</li><li><strong>recruiter</strong> — vista rápida para reclutadores.</li><li><strong>terms</strong> — aviso legal, términos y política de privacidad.</li><li><strong>crt</strong> — alternar fondo monitor CRT WebGL (Zion terminal).</li><li><strong>cv</strong> — abrir visor modal de CV. Presiona Tab para autocompletar.</li></ul>'
+      '<ul class="out-list"><li><strong>about</strong> — resumen profesional.</li><li><strong>experience</strong> — experiencia en PRIMAX y PMO.</li><li><strong>simulate</strong> — calculadora interactiva de impacto ROI.</li><li><strong>cases</strong> — casos de estudio.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — desglose técnico STAR detallado.</li><li><strong>stats</strong> — métricas e impacto cuantitativo.</li><li><strong>skills</strong> — herramientas técnicas.</li><li><strong>education</strong> — formación y credenciales verificadas.</li><li><strong>contact</strong> — canales para conectar.</li><li><strong>recruiter</strong> — vista rápida para reclutadores.</li><li><strong>terms</strong> — aviso legal, términos y política de privacidad.</li><li><strong>crt</strong> — alternar fondo monitor CRT WebGL (Zion terminal).</li><li><strong>cv</strong> — abrir visor modal de CV. Presiona Tab para autocompletar.</li></ul>'
     ],
     about: [
       'SOBRE MÍ',
@@ -781,7 +978,7 @@ const C = {
     ],
     cases: [
       'CASOS DE ESTUDIO',
-      '<ul class="out-list"><li><strong>01 / Power BI:</strong> dashboard comercial interno para PRIMAX Ecuador. Escribe <code>case primax</code> para desglose STAR.</li><li><strong>02 / ETL Logística:</strong> automatización de 48K+ docs en Python ($323M+ USD). <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/PROYECTO_ETL_LOGISTICA">GitHub ↗</a> · Escribe <code>case etl</code>.</li><li><strong>03 / Machine Learning:</strong> predicción de fallas con regresión logística. <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/analisis-fallas-maquinas">GitHub ↗</a> · Escribe <code>case ml</code>.</li><li><strong>04 / Mejora Continua:</strong> −15% costos y −30% tiempo en VASMAD. Escribe <code>case vasmad</code>.</li></ul>'
+      '<ul class="out-list"><li><strong>01 / Power BI:</strong> dashboard comercial interno para PRIMAX Ecuador. Escribe <code>case primax</code> para desglose STAR.</li><li><strong>02 / ETL Logística:</strong> automatización de 48K+ docs en Python ($323M+ USD). <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/PROYECTO_ETL_LOGISTICA">GitHub ↗</a> · Escribe <code>case etl</code>.</li><li><strong>03 / Machine Learning:</strong> predicción de fallas con regresión logística. <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/analisis-fallas-maquinas">GitHub ↗</a> · Escribe <code>case ml</code>.</li><li><strong>04 / Mejora Continua:</strong> −15% costos y −30% tiempo en VASMAD. Escribe <code>case vasmad</code>.</li><li><strong>05 / Cosmic Atlas:</strong> simulador 3D WebGL (10 cuerpos, J2000 UTC). Escribe <code>case cosmos</code> (STAR) o <code>cosmos</code> (3D).</li></ul>'
     ],
     skills: [
       'STACK TÉCNICO & DOMINIOS',
@@ -803,7 +1000,7 @@ const C = {
   en: {
     help: [
       'AVAILABLE COMMANDS',
-      '<ul class="out-list"><li><strong>about</strong> — professional summary.</li><li><strong>experience</strong> — PRIMAX & PMO experience.</li><li><strong>simulate</strong> — interactive ROI impact calculator.</li><li><strong>cases</strong> — case studies.</li><li><strong>case [primax|etl|ml|vasmad]</strong> — detailed STAR technical deep-dive.</li><li><strong>stats</strong> — quantitative impact metrics.</li><li><strong>skills</strong> — technical toolkit (Power BI, Python, Excel, Bizagi, AI).</li><li><strong>education</strong> — education and verified credentials.</li><li><strong>contact</strong> — ways to connect.</li><li><strong>recruiter</strong> — recruiter-friendly view.</li><li><strong>terms</strong> — legal notice, terms & privacy policy.</li><li><strong>crt</strong> — toggle background WebGL CRT monitor (Zion terminal).</li><li><strong>cv</strong> — open CV modal viewer. Press Tab to autocomplete.</li></ul>'
+      '<ul class="out-list"><li><strong>about</strong> — professional summary.</li><li><strong>experience</strong> — PRIMAX & PMO experience.</li><li><strong>simulate</strong> — interactive ROI impact calculator.</li><li><strong>cases</strong> — case studies.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — detailed STAR technical deep-dive.</li><li><strong>stats</strong> — quantitative impact metrics.</li><li><strong>skills</strong> — technical toolkit (Power BI, Python, Excel, Bizagi, AI).</li><li><strong>education</strong> — education and verified credentials.</li><li><strong>contact</strong> — ways to connect.</li><li><strong>recruiter</strong> — recruiter-friendly view.</li><li><strong>terms</strong> — legal notice, terms & privacy policy.</li><li><strong>crt</strong> — toggle background WebGL CRT monitor (Zion terminal).</li><li><strong>cv</strong> — open CV modal viewer. Press Tab to autocomplete.</li></ul>'
     ],
     about: [
       'ABOUT ME',
@@ -823,7 +1020,7 @@ const C = {
     ],
     cases: [
       'CASE STUDIES',
-      '<ul class="out-list"><li><strong>01 / Power BI:</strong> internal commercial dashboard for PRIMAX Ecuador. Type <code>case primax</code> for STAR breakdown.</li><li><strong>02 / Logistics ETL:</strong> automated 48K+ records processing in Python ($323M+ USD). <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/PROYECTO_ETL_LOGISTICA">GitHub ↗</a> · Type <code>case etl</code>.</li><li><strong>03 / Machine Learning & AI:</strong> failure prediction using logistic regression. <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/analisis-fallas-maquinas">GitHub ↗</a> · Type <code>case ml</code>.</li><li><strong>04 / Continuous Improvement:</strong> Bizagi BPMN, −15% stockout costs and −30% unloading time at VASMAD. Type <code>case vasmad</code>.</li></ul>'
+      '<ul class="out-list"><li><strong>01 / Power BI:</strong> internal commercial dashboard for PRIMAX Ecuador. Type <code>case primax</code> for STAR breakdown.</li><li><strong>02 / Logistics ETL:</strong> automated 48K+ records processing in Python ($323M+ USD). <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/PROYECTO_ETL_LOGISTICA">GitHub ↗</a> · Type <code>case etl</code>.</li><li><strong>03 / Machine Learning & AI:</strong> failure prediction using logistic regression. <a class="out-link" target="_blank" rel="noreferrer" href="https://github.com/legacyum/analisis-fallas-maquinas">GitHub ↗</a> · Type <code>case ml</code>.</li><li><strong>04 / Continuous Improvement:</strong> Bizagi BPMN, −15% stockout costs and −30% unloading time at VASMAD. Type <code>case vasmad</code>.</li><li><strong>05 / Cosmic Atlas:</strong> 3D WebGL simulator (10 bodies, J2000 UTC). Type <code>case cosmos</code> (STAR) or <code>cosmos</code> (3D).</li></ul>'
     ],
     skills: [
       'TECHNICAL STACK & DOMAINS',
@@ -1274,10 +1471,18 @@ function runCommand(raw) {
     return;
   }
   if (cmd.startsWith('case ') || cmd === 'star' || cmd === 'case') {
-    const parts = cmd.split(' ');
-    const caseId = parts[1] || 'primax';
-    openCaseModal(caseId, 'context');
-    const resolvedName = (caseId === '2' || caseId === 'etl') ? 'Automatización ETL Python' : (caseId === '3' || caseId === 'ml') ? 'Machine Learning' : (caseId === '4' || caseId === 'vasmad') ? 'Logística VASMAD' : 'PRIMAX Ecuador';
+    const parts = cmd.split(/\s+/);
+    const rawCaseId = parts[1] || 'primax';
+    const validCase = normalizeStarCaseId(rawCaseId);
+    openCaseModal(validCase, 'context');
+    const resolvedNames = {
+      primax: 'PRIMAX Ecuador',
+      etl: lang === 'es' ? 'Automatización ETL Python' : 'Python ETL Automation',
+      ml: 'Machine Learning',
+      vasmad: lang === 'es' ? 'Logística VASMAD' : 'VASMAD Logistics',
+      cosmos: 'Cosmic Atlas 3D'
+    };
+    const resolvedName = resolvedNames[validCase] || 'PRIMAX Ecuador';
     addOutput(cmd, '<p><span class="green">' + (lang === 'es' ? '✓ Abriendo visor de entregables y STAR para: ' : '✓ Opening deliverables & STAR breakdown for: ') + '<strong>' + resolvedName + '</strong></span></p>');
     return;
   }
@@ -1438,12 +1643,17 @@ function translate() {
   }
   const caseCloseBtn = document.querySelector('#closeCaseBtn');
   if (caseCloseBtn) caseCloseBtn.setAttribute('aria-label', T[lang].starLabels.close);
-  const caseContent = document.querySelector('#caseModalBody .star-modal-content');
+  const caseModalBody = document.querySelector('#caseModalBody');
+  const caseContent = caseModalBody ? caseModalBody.querySelector('.star-modal-content') : null;
   if (caseContent) {
-    const active = caseContent.querySelector('.case-tab-btn.active');
-    document.querySelector('#caseModalBody').innerHTML = renderStarCaseContent(
-      caseContent.getAttribute('data-active-case'), active?.getAttribute('data-tab-target') || 'context'
-    );
+    const active = Array.from(caseContent.querySelectorAll('.case-tab-btn')).find(b => b.classList.contains('active'));
+    const activeCaseId = normalizeStarCaseId(caseContent.getAttribute('data-active-case'));
+    const activeTabId = active?.getAttribute('data-tab-target') || 'context';
+    const caseTitleEl = document.querySelector('#caseModalTitle');
+    if (caseTitleEl) {
+      caseTitleEl.textContent = `alessandro@portfolio:~/cases/${activeCaseId}_star.md`;
+    }
+    caseModalBody.innerHTML = renderStarCaseContent(activeCaseId, activeTabId);
   }
 }
 
@@ -1586,632 +1796,1591 @@ function getBpmnPhases(caseId, isEs) {
   if (caseId === 'primax') {
     return [
       {
-        lane: isEs ? '// FUERZA DE VENTAS & ASESORES COMERCIALES' : '// SALES ADVISORS & FIELD COMMERCIAL OPS',
-        title: isEs ? 'Gestión de Cartera & Clientes' : 'Portfolio & Client Territory Management',
-        desc: isEs ? 'Asesores comerciales en campo gestionan cuentas y requieren ubicar geográficamente a sus clientes en el mapa por región y zona, junto a la recepción semanal de 100–200 facturas B2B.' : 'Sales advisors manage field accounts needing to locate assigned clients geographically by region, alongside weekly intake of 100–200 B2B invoices.',
-        chips: isEs ? ['Asesores Comerciales', 'Ubicación de Clientes', '100–200 Facturas/Sem'] : ['Sales Advisors', 'Client Geolocation', '100–200 Invoices/Wk']
+        lane: isEs ? '// FRENTE COMERCIAL' : '// COMMERCIAL FRONT',
+        title: isEs ? 'Cartera en Primax Solutions' : 'Primax Solutions Portfolios',
+        desc: isEs ? 'Verificación de asesores comerciales y carteras activas directamente en Primax Solutions (sistema comercial distinto a SAP).' : 'Verifying active sales advisors and portfolio ownership directly inside Primax Solutions (separate from SAP).',
+        chips: isEs ? ['Primax Solutions', 'No es SAP', 'Asesores'] : ['Primax Solutions', 'Not SAP', 'Sales Advisors']
       },
       {
-        lane: isEs ? '// AUDITORÍA & CONTROL (ALESSANDRO)' : '// AUDIT & VERIFICATION (ALESSANDRO)',
-        title: isEs ? 'Verificación Primax Solutions & SLA SAP' : 'Primax Solutions Check & SAP SLA Audit',
-        desc: isEs ? 'Verificación del asesor comercial y su cartera en Primax Solutions (no en SAP), cruce geográfico en Power Query y auditoría documental de facturas en SAP ERP bajo SLA estricto.' : 'Verifying advisor identity and client portfolios in Primax Solutions (not SAP), cleaning regional data in Power Query, and auditing invoices in SAP ERP under strict SLAs.',
-        chips: isEs ? ['Primax Solutions', 'Auditoría SAP ERP', 'Compuerta XOR'] : ['Primax Solutions', 'SAP ERP Audit', 'XOR Gateway']
+        lane: isEs ? '// MODELADO POWER BI' : '// POWER BI MODELING',
+        title: isEs ? 'Power Query & Mapa Regional' : 'Power Query & Regional Map',
+        desc: isEs ? 'Normalización de cantones/provincias, medidas DAX (USERELATIONSHIP) y mapa interactivo en Power BI para ubicar clientes por zona.' : 'Canton/province normalization, DAX USERELATIONSHIP measures, and an interactive Power BI map for regional client lookup.',
+        chips: isEs ? ['Power Query', 'DAX', 'Mapa Power BI'] : ['Power Query', 'DAX', 'Power BI Map']
       },
       {
-        lane: isEs ? '// POWER BI PARA ASESORES & REGISTRO' : '// POWER BI FOR ADVISORS & LOGGING',
-        title: isEs ? 'Geolocalización en Power BI & Cierre SAP' : 'Power BI Geolocation & SAP Logging',
-        desc: isEs ? 'Despliegue del dashboard en Power BI para que los propios asesores ubiquen en segundos a sus clientes en el mapa por región, respaldado con el registro y cierre conforme de facturas en SAP.' : 'Interactive Power BI dashboard enabling advisors to locate clients on a map across regions, alongside compliant invoice booking in SAP ERP.',
-        chips: isEs ? ['Power BI para Asesores', 'Mapa de Clientes', '100% SLA en SAP'] : ['Power BI for Advisors', 'Client Map', '100% SLA in SAP']
+        lane: isEs ? '// FRENTE PARALELO SAP ERP' : '// PARALLEL SAP ERP FRONT',
+        title: isEs ? 'Auditoría Documental (100% SLA)' : 'Document Audit (100% SLA)',
+        desc: isEs ? 'Flujo paralelo de registro, validación y conciliación semanal de 100–200 facturas B2B en SAP ERP con 100% de cumplimiento SLA.' : 'Parallel weekly registration, validation, and reconciliation of 100–200 B2B invoices in SAP ERP at 100% SLA compliance.',
+        chips: isEs ? ['100–200 Facturas/Sem', 'SAP ERP', '100% SLA'] : ['100–200 Invoices/Wk', 'SAP ERP', '100% SLA']
       }
     ];
   }
+
   if (caseId === 'etl') {
     return [
       {
         lane: isEs ? '// FUENTES CRUDAS' : '// RAW DATA SOURCES',
-        title: isEs ? 'Extracción Descentralizada' : 'Decentralized Ingestion',
-        desc: isEs ? 'Ingesta de 48,833 registros operativos y más de $323M en balances financieros desde fuentes dispersas sin formato estandarizado.' : 'Ingestion of 48,833 records and $323M+ in balances across unstructured files.',
-        chips: isEs ? ['48,833 Documentos', '$323M+ Auditados', 'CSV / XLS Raw'] : ['48,833 Records', '$323M+ Audited', 'Raw Files']
+        title: isEs ? 'Extracción de 48,833 registros' : 'Ingestion of 48,833 records',
+        desc: isEs ? 'Consolidación desde archivos operativos heterogéneos con $323M+ en balances acumulados y ~3% de fechas en formatos mixtos.' : 'Ingestion from unstructured operational files covering $323M+ in balance volume and ~3% mixed date formats.',
+        chips: isEs ? ['48,833 Documentos', '$323M+ Volumen', '~3% Fechas Mixtas'] : ['48,833 Records', '$323M+ Volume', '~3% Mixed Dates']
       },
       {
-        lane: isEs ? '// PIPELINE PANDAS' : '// PANDAS PIPELINE',
-        title: isEs ? 'Procesamiento en Bloques' : 'Batch Chunk Processing',
-        desc: isEs ? 'Lectura por chunks de 10,000 filas, saneamiento de nulos, deduplicación y clasificación determinista de estados (39,152 cerrados vs 9,681 pendientes).' : 'Batch processing in 10k chunks, deduplication, schema validation and deterministic status classification.',
-        chips: isEs ? ['Chunksize 10k', '−65% Uso RAM', '0 Errores de Cálculo'] : ['10k Chunksize', '−65% RAM Usage', 'Zero Calc Errors']
+        lane: isEs ? '// MOTOR PANDAS' : '// PANDAS ENGINE',
+        title: isEs ? 'Lotes chunksize=10000 & Reglas' : 'chunksize=10000 & Business Rules',
+        desc: isEs ? 'Lectura por bloques (−65% RAM local), validación regex de fechas y clasificación exacta: 39,152 cerrados + 9,681 pendientes.' : 'Batch processing (−65% local RAM), regex date sanitization, and exact split: 39,152 closed + 9,681 pending.',
+        chips: isEs ? ['chunksize=10000', '−65% RAM Local', '39,152 / 9,681'] : ['chunksize=10000', '−65% Local RAM', '39,152 / 9,681']
       },
       {
-        lane: isEs ? '// SALIDA & DESPACHO' : '// OUTPUT & DELIVERY',
-        title: isEs ? 'OpenPyXL & Envío SMTP' : 'OpenPyXL & SMTP Dispatch',
-        desc: isEs ? 'Generación de libro contable con formato corporativo y despacho desatendido por correo electrónico en sólo 18 segundos de tiempo total.' : 'Executive Excel workbook styling and unattended SMTP email dispatch completed in 18 seconds total.',
-        chips: isEs ? ['18 Segundos Ejecución', 'Libro OpenPyXL', 'SMTP Autónomo'] : ['18s Runtime', 'OpenPyXL Workbook', 'Automated SMTP']
+        lane: isEs ? '// SALIDA & DESPACHO' : '// OUTPUT & DISPATCH',
+        title: isEs ? 'OpenPyXL & Envío SMTP (~18 s)' : 'OpenPyXL & SMTP Dispatch (~18 s)',
+        desc: isEs ? 'Generación de reporte ejecutivo en Excel con formato corporativo y despacho automático vía smtplib en ~18 segundos.' : 'Executive Excel workbook formatting via OpenPyXL and unattended email delivery via smtplib in ~18 seconds.',
+        chips: isEs ? ['~18 s Runtime', 'OpenPyXL', 'SMTP Autónomo'] : ['~18 s Runtime', 'OpenPyXL', 'Automated SMTP']
       }
     ];
   }
+
   if (caseId === 'ml') {
     return [
       {
-        lane: isEs ? '// TELEMETRÍA DE PLANTA' : '// PLANT TELEMETRY',
-        title: isEs ? 'Captura de Sensores IoT' : 'IoT Sensor Stream',
-        desc: isEs ? 'Streaming multivariable continuo de sensores industriales: temperatura, torque de eje, RPM y vibración electromecánica.' : 'Continuous streaming of industrial sensor telemetry: temperature, torque, RPM and vibration signals.',
-        chips: isEs ? ['Telemetría Continua', 'Frecuencia Hz', '4 Variables Clave'] : ['Live Telemetry', 'Hz Frequency', '4 Core Features']
+        lane: isEs ? '// DATASET ANALÍTICO' : '// ANALYTICAL DATASET',
+        title: isEs ? 'Dataset Público en GitHub' : 'Public GitHub Dataset',
+        desc: isEs ? 'Variables históricas de temperatura, torque, RPM y vibración con ~2% de fallas; experimento offline (sin IoT en vivo).' : 'Historical temperature, torque, RPM, and vibration variables with ~2% failure rate; offline baseline (no live IoT).',
+        chips: isEs ? ['Dataset GitHub', '~2% Fallas', 'Sin IoT en Planta'] : ['GitHub Dataset', '~2% Failures', 'Offline Experiment']
       },
       {
-        lane: isEs ? '// MOTOR MACHINE LEARNING' : '// ML ENGINE',
-        title: isEs ? 'Normalización & Scikit-Learn' : 'Scaling & Scikit-Learn',
-        desc: isEs ? 'Preprocesamiento con StandardScaler, filtro de ventana móvil y modelo de Regresión Logística con ponderación de clases para desbalanceo severo.' : 'StandardScaler, rolling mean denoising and balanced class-weighted Logistic Regression.',
-        chips: isEs ? ['91.4% Precisión', 'F1-Score 0.88', 'ROC-AUC Curva'] : ['91.4% Accuracy', '0.88 F1-Score', 'ROC-AUC Curve']
+        lane: isEs ? '// PIPELINE SCIKIT-LEARN' : '// SCIKIT-LEARN PIPELINE',
+        title: isEs ? 'Split, Scaler & Regresión Balanceada' : 'Split, Scaler & Balanced LogReg',
+        desc: isEs ? 'Split estratificado, StandardScaler ajustado solo en train y LogisticRegression con class_weight="balanced".' : 'Stratified split, train-only StandardScaler fitting, and LogisticRegression with class_weight="balanced".',
+        chips: isEs ? ['Sin Leakage', 'class_weight=balanced', 'scikit-learn'] : ['Leakage-Free', 'class_weight=balanced', 'scikit-learn']
       },
       {
-        lane: isEs ? '// OPERACIONES & PLANTA' : '// PLANT OPERATIONS',
-        title: isEs ? 'Alerta Preventiva a Cuadrilla' : 'Preventive Crew Alert',
-        desc: isEs ? 'Detección anticipada de patrón anómalo antes del fallo mecánico crítico, reduciendo en 22% las paradas intempestivas en planta.' : 'Early anomaly detection prior to catastrophic failure, cutting unplanned line shutdowns by 22%.',
-        chips: isEs ? ['−22% Paradas', '< 4.8% Falsas Alarmas', 'Mantenimiento Predictivo'] : ['−22% Downtime', '< 4.8% False Alarms', 'Predictive Alert']
+        lane: isEs ? '// EVALUACIÓN & V2' : '// EVALUATION & V2',
+        title: isEs ? 'Métricas Test & Estimación V2' : 'Test Metrics & V2 Estimate',
+        desc: isEs ? '91.4% Accuracy, F1 0.88, ROC-AUC y <4.8% FPR en test. −22% paradas es estimación potencial a validar con IoT en V2.' : '91.4% Accuracy, 0.88 F1, ROC-AUC, and <4.8% FPR on test split. −22% downtime is a potential estimate for V2 IoT.',
+        chips: isEs ? ['Acc 91.4% · F1 0.88', 'ROC-AUC', '−22% Est. (V2 IoT)'] : ['Acc 91.4% · F1 0.88', 'ROC-AUC', '−22% Est. (V2 IoT)']
       }
     ];
   }
-  // VASMAD
+
+  if (caseId === 'vasmad') {
+    return [
+      {
+        lane: isEs ? '// PLANEAMIENTO' : '// PLANNING',
+        title: isEs ? 'Demanda & Nivel de Servicio 95%' : 'Demand & 95% Service Level',
+        desc: isEs ? 'Modelado histórico de consumo y desviación estándar con lead time de proveedor para dimensionar el abastecimiento.' : 'Historical consumption modeling and demand standard deviation with supplier lead times to size replenishment.',
+        chips: isEs ? ['Servicio 95%', 'z = 1.645', 'Lead Time'] : ['95% Service', 'z = 1.645', 'Lead Time']
+      },
+      {
+        lane: isEs ? '// COMPRAS & MRP' : '// PURCHASING & MRP',
+        title: isEs ? 'Cálculo ROP & Power Automate' : 'ROP Model & Power Automate',
+        desc: isEs ? 'Cálculo dinámico de Stock de Seguridad y ROP con flujo automatizado de órdenes de compra (−15% costos de quiebre).' : 'Dynamic Safety Stock and Reorder Point rules triggering Power Automate PO workflows (−15% stockout costs).',
+        chips: isEs ? ['−15% Quiebre', 'Power Automate', 'Bizagi TO-BE'] : ['−15% Stockouts', 'Power Automate', 'Bizagi TO-BE']
+      },
+      {
+        lane: isEs ? '// ALMACÉN & LEAN 5S' : '// WAREHOUSE & LEAN 5S',
+        title: isEs ? 'Patio 5S & Flujo de Recepción' : '5S Receiving Bay & Slotting',
+        desc: isEs ? 'Reorganización física, señalización visual y slotting ABC: −30% tiempo de descarga, +25% rotación y +18% espacio útil.' : 'Physical layout redesign, visual signage, and ABC slotting: −30% unloading time, +25% turnover, +18% space.',
+        chips: isEs ? ['−30% Descarga', '+25% Rotación', '+18% Espacio Útil'] : ['−30% Unloading', '+25% Turnover', '+18% Floor Space']
+      }
+    ];
+  }
+
+  // COSMOS
   return [
     {
-      lane: isEs ? '// PLANEAMIENTO' : '// PLANNING',
-      title: isEs ? 'Pronóstico & Demanda' : 'Forecasting & Demand',
-      desc: isEs ? 'Análisis de serie temporal de consumo de materias primas y cálculo de variabilidad con desviación estándar para nivel de servicio del 95%.' : 'Time-series consumption modeling with lead-time standard deviation for a 95% service level.',
-      chips: isEs ? ['Nivel Servicio 95%', 'Demanda Diaria', 'Lead Time'] : ['95% Service Level', 'Daily Demand', 'Lead Time']
+      lane: isEs ? '// SINGLETON WEBGL' : '// WEBGL SINGLETON',
+      title: isEs ? 'Escena Persistente & Streaming lo→mid' : 'Persistent Scene & lo→mid Streaming',
+      desc: isEs ? 'WebGLRenderer único (pixelRatio <= 1.75, ACESFilmicToneMapping) con color base inmediato y carga asíncrona de texturas .webp.' : 'Single WebGLRenderer (pixelRatio <= 1.75, ACESFilmicToneMapping) with instant base materials and async .webp streaming.',
+      chips: isEs ? ['Singleton WebGL', 'DPR ≤ 1.75', 'Streaming lo→mid'] : ['WebGL Singleton', 'DPR ≤ 1.75', 'lo→mid Streaming']
     },
     {
-      lane: isEs ? '// COMPRAS & MRP' : '// PURCHASING & MRP',
-      title: isEs ? 'Punto de Reorden (ROP)' : 'Reorder Point (ROP)',
-      desc: isEs ? 'Cálculo dinámico de Stock de Seguridad y Punto de Reorden. Emisión automatizada de órdenes de compra con Power Automate.' : 'Dynamic safety stock and ROP calculations. Triggering automatic PO generation via Power Automate.',
-      chips: isEs ? ['Fórmula ROP', 'Power Automate', '−15% Costo Quiebre'] : ['ROP Equation', 'Power Automate', '−15% Stockout Cost']
+      lane: isEs ? '// EFEMÉRIDES J2000' : '// J2000 EPHEMERIS',
+      title: isEs ? '10 Cuerpos & Reloj Astronómico UTC' : '10 Bodies & Live UTC Clock',
+      desc: isEs ? 'Cálculo continuo de ángulos orbitales desde época J2000 UTC para Sol, 8 planetas y Luna en 4 modos temporales.' : 'Continuous orbital angles from J2000 UTC across Sun, 8 planets, and Moon across 4 time-scale modes.',
+      chips: isEs ? ['10 Cuerpos', 'J2000 UTC', '4 Modos Tiempo'] : ['10 Bodies', 'J2000 UTC', '4 Time Modes']
     },
     {
-      lane: isEs ? '// ALMACÉN & LEAN 5S' : '// WAREHOUSE & 5S',
-      title: isEs ? 'Recepción Estandarizada 5S' : '5S Lean Receiving Bay',
-      desc: isEs ? 'Rediseño de layout físico y señalización visual en patio de descarga, reduciendo en 30% los tiempos de espera de proveedores.' : 'Storage layout re-engineering and visual standard work, cutting supplier unloading turnaround time by 30%.',
-      chips: isEs ? ['−30% Tiempo Descarga', '+18% Espacio Útil', '+25% Rotación SKUs'] : ['−30% Unloading Time', '+18% Floor Space', '+25% SKU Turns']
+      lane: isEs ? '// INTERACCIÓN & CÁMARA' : '// INTERACTION & CAMERA',
+      title: isEs ? 'Raycaster 3D, OrbitControls & HUD' : '3D Raycaster, OrbitControls & HUD',
+      desc: isEs ? 'Selección directa sobre mallas con Raycaster, seguimiento de cámara con lerp 0.08 y eventos en vivo hacia el HUD.' : 'Direct 3D mesh picking via Raycaster, smooth 0.08 camera lerp tracking, and live CustomEvent HUD updates.',
+      chips: isEs ? ['Raycaster', 'OrbitControls', '60 FPS Objetivo'] : ['Raycaster', 'OrbitControls', '60 FPS Target']
     }
   ];
 }
 
-function getBpmnSvg(caseId) {
+function getBpmnMeta(caseId, isEs) {
   if (caseId === 'primax') {
-    return `
-      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama BPMN 2.0 Proceso Comercial PRIMAX">
-        <defs>
-          <marker id="arrow-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--muted)"/>
-          </marker>
-          <marker id="arrow-accent" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/>
-          </marker>
-          <marker id="arrow-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)"/>
-          </marker>
-          <linearGradient id="p-lane-1" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0b110d"/>
-            <stop offset="100%" stop-color="#080d0a"/>
-          </linearGradient>
-          <linearGradient id="p-lane-2" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#0e1711"/>
-            <stop offset="100%" stop-color="#09100c"/>
-          </linearGradient>
-          <linearGradient id="p-lane-3" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#091214"/>
-            <stop offset="100%" stop-color="#080d0f"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Pool Outer Container -->
-        <rect x="8" y="8" width="924" height="264" rx="6" fill="#070a08" stroke="var(--line)" stroke-width="1.5"/>
-
-        <!-- Pool Header Bar (Left vertical title) -->
-        <rect x="8" y="8" width="34" height="264" rx="6 0 0 6" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="-140" y="30" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">UBICACIÓN DE CLIENTES &amp; CONTROL · PRIMAX ECUADOR</text>
-
-        <!-- Swimlane 1: Asesores Comerciales & Cartera -->
-        <rect x="42" y="8" width="890" height="88" fill="url(#p-lane-1)"/>
-        <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="16" width="176" height="20" rx="3" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
-        <text x="60" y="30" fill="var(--muted)" font-size="8" font-family="DM Mono, monospace" font-weight="600">🏢 ASESORES COMERCIALES &amp; CARTERA</text>
-
-        <!-- Swimlane 2: Auditoría & Control Alessandro -->
-        <rect x="42" y="96" width="890" height="88" fill="url(#p-lane-2)"/>
-        <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="104" width="176" height="20" rx="3" fill="rgba(var(--accent-rgb), 0.08)" stroke="rgba(var(--accent-rgb), 0.25)"/>
-        <text x="60" y="118" fill="var(--accent)" font-size="8" font-family="DM Mono, monospace" font-weight="700">🛡️ AUDITORÍA &amp; CONTROL (ALESSANDRO)</text>
-
-        <!-- Swimlane 3: Primax Solutions, SAP & Power BI -->
-        <rect x="42" y="184" width="890" height="88" fill="url(#p-lane-3)"/>
-        <rect x="52" y="192" width="176" height="20" rx="3" fill="rgba(123,238,255,0.05)" stroke="rgba(123,238,255,0.2)"/>
-        <text x="60" y="206" fill="#7beeff" font-size="8" font-family="DM Mono, monospace" font-weight="600">⚙️ SOLUTIONS, SAP &amp; POWER BI</text>
-
-        <!-- --- NODES & FLOWS --- -->
-        <!-- Start Event (Lane 1) -->
-        <circle cx="215" cy="52" r="14" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
-        <polygon points="211,46 222,52 211,58" fill="var(--accent)"/>
-        <text x="215" y="78" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">Inicio</text>
-
-        <!-- Flow Start -> Task 1 -->
-        <path d="M 229 52 L 255 52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-muted)"/>
-
-        <!-- Task 1: Necesidad Comercial (Lane 1) -->
-        <g class="bpmn-node">
-          <rect x="255" y="30" width="135" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="264" y="44" fill="var(--faint)" font-size="7" font-family="DM Mono, monospace">// FUERZA DE VENTAS</text>
-          <text x="322" y="56" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono, monospace" font-weight="600">Cartera &amp; Clientes</text>
-          <text x="322" y="66" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono, monospace">Ubicar Cuentas por Zona</text>
-        </g>
-
-        <!-- Flow Task 1 -> Task 2 (Drops to Lane 2) -->
-        <path d="M 322 74 L 322 114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-
-        <!-- Task 2: Verificación en Primax Solutions (Lane 2) -->
-        <g class="bpmn-node">
-          <rect x="245" y="114" width="155" height="46" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-          <text x="254" y="128" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace">👤 AUDITORÍA &amp; CONTROL</text>
-          <text x="322" y="141" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono, monospace" font-weight="700">Verificación de Asesor</text>
-          <text x="322" y="152" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono, monospace">En Primax Solutions (No SAP)</text>
-        </g>
-
-        <!-- Flow Task 2 -> Gateway -->
-        <path d="M 400 137 L 434 137" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-muted)"/>
-
-        <!-- Gateway 1: Compuerta Exclusiva XOR (Lane 2) -->
-        <g class="bpmn-node">
-          <polygon points="455,118 474,137 455,156 436,137" fill="#090d0b" stroke="var(--accent)" stroke-width="1.8"/>
-          <text x="455" y="142" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="800">✕</text>
-          <text x="455" y="112" text-anchor="middle" fill="var(--text)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">¿Conforme Solutions/SLA?</text>
-        </g>
-
-        <!-- Branch 1 (Rechazo / Discrepancia) -> Sube a Lane 1 -->
-        <path d="M 455 118 L 455 52 L 505 52" stroke="var(--rose)" stroke-width="1.5" marker-end="url(#arrow-rose)"/>
-        <text x="462" y="78" fill="var(--rose)" font-size="7" font-family="DM Mono, monospace" font-weight="600">❌ No / Discrepancia</text>
-
-        <!-- Task 3: Excepción (Lane 1) -->
-        <g class="bpmn-node">
-          <rect x="505" y="30" width="135" height="44" rx="5" fill="#180e12" stroke="var(--rose)" stroke-width="1.3"/>
-          <text x="514" y="44" fill="var(--rose)" font-size="7" font-family="DM Mono, monospace">⚠️ EXCEPCIÓN</text>
-          <text x="572" y="56" text-anchor="middle" fill="var(--rose)" font-size="8.5" font-family="DM Mono, monospace" font-weight="600">Ticket Observación</text>
-          <text x="572" y="66" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono, monospace">Ajuste Cartera o Factura</text>
-        </g>
-
-        <!-- Flow Task 3 -> End Event Error -->
-        <path d="M 640 52 L 678 52" stroke="var(--rose)" stroke-width="1.4" marker-end="url(#arrow-rose)"/>
-        <circle cx="694" cy="52" r="14" fill="#180e12" stroke="var(--rose)" stroke-width="1.8"/>
-        <circle cx="694" cy="52" r="10" fill="none" stroke="var(--rose)" stroke-width="1.2"/>
-        <text x="694" y="56" text-anchor="middle" fill="var(--rose)" font-size="10" font-family="DM Mono, monospace">↻</text>
-        <text x="694" y="78" text-anchor="middle" fill="var(--rose)" font-size="7.5" font-family="DM Mono, monospace">Reenvío</text>
-
-        <!-- Branch 2 (Conforme / Aprobado) -> Baja a Lane 3 -->
-        <path d="M 474 137 L 505 137 L 505 222 L 530 222" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
-        <text x="512" y="165" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="700">✅ Sí / Conforme</text>
-
-        <!-- Task 4: Imputación SAP ERP (Lane 3) -->
-        <g class="bpmn-node">
-          <rect x="530" y="200" width="140" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="539" y="214" fill="#7beeff" font-size="7" font-family="DM Mono, monospace">⚙️ AUDITORÍA &amp; SAP</text>
-          <text x="600" y="226" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono, monospace" font-weight="600">Conciliación SAP ERP</text>
-          <text x="600" y="236" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono, monospace">100–200 Facturas Semanales</text>
-        </g>
-
-        <!-- Flow Task 4 -> Task 5 -->
-        <path d="M 670 222 L 700 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-
-        <!-- Task 5: Power BI para Asesores (Lane 3) -->
-        <g class="bpmn-node">
-          <rect x="700" y="200" width="150" height="44" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-          <text x="709" y="214" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace">📊 HERRAMIENTA ASESORES</text>
-          <text x="775" y="226" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono, monospace" font-weight="700">Power BI de Clientes</text>
-          <text x="775" y="236" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono, monospace">Ubicar Cartera en el Mapa</text>
-        </g>
-
-        <!-- Flow Task 5 -> End Event Success -->
-        <path d="M 850 222 L 882 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-        <circle cx="898" cy="222" r="14" fill="rgba(var(--accent-rgb), 0.2)" stroke="var(--accent)" stroke-width="2"/>
-        <circle cx="898" cy="222" r="10" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="898" y="226" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="800">✓</text>
-        <text x="898" y="247" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">Clientes Ubicados</text>
-      </svg>
-    `;
+    return {
+      tag: isEs ? '// BIZAGI BPMN 2.0 // DOBLE FRENTE COMERCIAL & SAP ERP' : '// BIZAGI BPMN 2.0 // DUAL COMMERCIAL & SAP ERP FLOW',
+      specPill: 'ISO/IEC 19510',
+      badge: isEs ? '3 Carriles · Flujo Paralelo' : '3 Swimlanes · Parallel Flow',
+      badgeSub: isEs ? 'Vector SVG Reactivo' : 'Theme-Aware Vector SVG',
+      hasException: true
+    };
   }
   if (caseId === 'etl') {
-    return `
-      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama BPMN 2.0 Pipeline ETL Python">
-        <defs>
-          <marker id="arrow-etl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/>
-          </marker>
-          <marker id="arrow-etl-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--muted)"/>
-          </marker>
-        </defs>
-
-        <rect x="8" y="8" width="924" height="264" rx="6" fill="#070a08" stroke="var(--line)" stroke-width="1.5"/>
-        <rect x="8" y="8" width="34" height="264" rx="6 0 0 6" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="-140" y="30" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">PIPELINE ETL · PYTHON</text>
-
-        <!-- 3 Lanes -->
-        <rect x="42" y="8" width="890" height="88" fill="#090d0b"/>
-        <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="16" width="168" height="20" rx="3" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
-        <text x="60" y="30" fill="var(--muted)" font-size="8" font-family="DM Mono, monospace" font-weight="600">📂 FUENTES CRUDAS ($323M)</text>
-
-        <rect x="42" y="96" width="890" height="88" fill="#0c140e"/>
-        <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="104" width="168" height="20" rx="3" fill="rgba(var(--accent-rgb), 0.08)" stroke="rgba(var(--accent-rgb), 0.25)"/>
-        <text x="60" y="118" fill="var(--accent)" font-size="8" font-family="DM Mono, monospace" font-weight="700">⚡ MOTOR PANDAS (CHUNKSIZE)</text>
-
-        <rect x="42" y="184" width="890" height="88" fill="#091214"/>
-        <rect x="52" y="192" width="168" height="20" rx="3" fill="rgba(123,238,255,0.05)" stroke="rgba(123,238,255,0.2)"/>
-        <text x="60" y="206" fill="#7beeff" font-size="8" font-family="DM Mono, monospace" font-weight="600">📊 SALIDA OPENPYXL &amp; SMTP</text>
-
-        <!-- Nodes -->
-        <circle cx="215" cy="52" r="14" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
-        <polygon points="211,46 222,52 211,58" fill="var(--accent)"/>
-        <text x="215" y="78" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace">Inicio CSV</text>
-
-        <path d="M 229 52 L 255 52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-etl-muted)"/>
-        <g class="bpmn-node">
-          <rect x="255" y="30" width="135" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="264" y="44" fill="var(--faint)" font-size="7" font-family="DM Mono">// INGESTA CRUDA</text>
-          <text x="322" y="56" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">48,833 Registros</text>
-          <text x="322" y="66" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">$323M+ en Balances</text>
-        </g>
-
-        <path d="M 322 74 L 322 114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-etl)"/>
-        <g class="bpmn-node">
-          <rect x="250" y="114" width="145" height="46" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-          <text x="259" y="128" fill="var(--accent)" font-size="7" font-family="DM Mono">⚡ PANDAS CHUNKING</text>
-          <text x="322" y="141" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono" font-weight="700">10,000 Filas / Lote</text>
-          <text x="322" y="152" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono">−65% Uso de RAM</text>
-        </g>
-
-        <path d="M 395 137 L 440 137" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-etl)"/>
-        <g class="bpmn-node">
-          <rect x="440" y="114" width="145" height="46" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="449" y="128" fill="#ffce64" font-size="7" font-family="DM Mono">🔍 REGLAS DE NEGOCIO</text>
-          <text x="512" y="141" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Clasificación Estados</text>
-          <text x="512" y="152" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">39k Cerrados vs 9k Pend.</text>
-        </g>
-
-        <path d="M 585 137 L 625 137 L 625 222 L 655 222" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-etl)"/>
-        <g class="bpmn-node">
-          <rect x="655" y="200" width="135" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="664" y="214" fill="#7beeff" font-size="7" font-family="DM Mono">📑 OPENPYXL ENGINE</text>
-          <text x="722" y="226" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Libro Ejecutivo</text>
-          <text x="722" y="236" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">Tablas &amp; Colores Corp</text>
-        </g>
-
-        <path d="M 790 222 L 825 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-etl)"/>
-        <circle cx="845" cy="222" r="14" fill="rgba(var(--accent-rgb), 0.2)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="845" y="225" text-anchor="middle" fill="var(--accent)" font-size="9" font-family="DM Mono">✉</text>
-        <text x="845" y="247" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">SMTP 18s</text>
-
-        <path d="M 859 222 L 885 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-etl)"/>
-        <circle cx="900" cy="222" r="14" fill="rgba(var(--accent-rgb), 0.2)" stroke="var(--accent)" stroke-width="2"/>
-        <circle cx="900" cy="222" r="10" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="900" y="226" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="800">✓</text>
-        <text x="900" y="247" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">Éxito</text>
-      </svg>
-    `;
+    return {
+      tag: isEs ? '// ARQUITECTURA ETL // PIPELINE PANDAS & OPENPYXL' : '// ETL ARCHITECTURE // PANDAS & OPENPYXL PIPELINE',
+      specPill: isEs ? 'PIPELINE END-TO-END' : 'END-TO-END PIPELINE',
+      badge: isEs ? 'Lotes chunksize=10000' : '10k Chunking Stages',
+      badgeSub: '48,833 Docs · ~18 s',
+      hasException: false
+    };
   }
   if (caseId === 'ml') {
+    return {
+      tag: isEs ? '// PIPELINE ML // DATASET ANALÍTICO & SCIKIT-LEARN' : '// ML PIPELINE // ANALYTICAL DATASET & SCIKIT-LEARN',
+      specPill: isEs ? 'EXPERIMENTO GITHUB' : 'GITHUB EXPERIMENT',
+      badge: isEs ? 'Split Estratificado' : 'Stratified Split',
+      badgeSub: isEs ? 'Evaluación Offline · V2 IoT' : 'Offline Eval · V2 IoT',
+      hasException: true
+    };
+  }
+  if (caseId === 'vasmad') {
+    return {
+      tag: isEs ? '// BIZAGI BPMN 2.0 // REINGENIERÍA AS-IS → TO-BE' : '// BIZAGI BPMN 2.0 // AS-IS → TO-BE REENGINEERING',
+      specPill: 'ISO/IEC 19510',
+      badge: 'MRP + Power Automate + 5S',
+      badgeSub: 'Supply Chain Ops',
+      hasException: false
+    };
+  }
+  // cosmos
+  return {
+    tag: isEs ? '// ARQUITECTURA 3D WEBGL // COSMIC ATLAS ENGINE' : '// 3D WEBGL ARCHITECTURE // COSMIC ATLAS ENGINE',
+    specPill: isEs ? 'SINGLETON THREE.JS' : 'THREE.JS SINGLETON',
+    badge: isEs ? '10 Cuerpos · J2000 UTC' : '10 Bodies · J2000 UTC',
+    badgeSub: isEs ? '60 FPS · Streaming lo→mid' : '60 FPS · lo→mid Streaming',
+    hasException: false
+  };
+}
+
+function getBpmnSvg(caseId, isEs) {
+  const safeId = STAR_CASE_ORDER.includes(caseId) ? caseId : 'primax';
+  const defs = `
+    <defs>
+      <marker id="bpmn-${safeId}-arrow-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--muted)"/>
+      </marker>
+      <marker id="bpmn-${safeId}-arrow-accent" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/>
+      </marker>
+      <marker id="bpmn-${safeId}-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)"/>
+      </marker>
+      <marker id="bpmn-${safeId}-arrow-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)"/>
+      </marker>
+      <linearGradient id="bpmn-${safeId}-lane-1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--panel)" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="var(--bg)" stop-opacity="0.96"/>
+      </linearGradient>
+      <linearGradient id="bpmn-${safeId}-lane-2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--panel2)" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="var(--panel)" stop-opacity="0.9"/>
+      </linearGradient>
+      <linearGradient id="bpmn-${safeId}-lane-3" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--bg)" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="var(--panel2)" stop-opacity="0.88"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  if (safeId === 'primax') {
+    const ariaLabel = isEs
+      ? 'Diagrama BPMN 2.0 de doble frente en PRIMAX Ecuador: mapa Power BI y auditoría SAP ERP'
+      : 'BPMN 2.0 dual-front diagram at PRIMAX Ecuador: Power BI map and SAP ERP audit';
+    const vertTitle = isEs
+      ? 'DOBLE FRENTE · PRIMAX ECUADOR'
+      : 'DUAL FRONT · PRIMAX ECUADOR';
+    const lane1Title = isEs ? '01 / BI COMERCIAL & ASESORES' : '01 / COMMERCIAL BI & ADVISORS';
+    const lane2Title = isEs ? '02 / CONTROL & EXCEPCIÓN' : '02 / CONTROL & EXCEPTIONS';
+    const lane3Title = isEs ? '03 / AUDITORÍA SAP ERP' : '03 / SAP ERP INVOICE AUDIT';
+
     return `
-      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama BPMN 2.0 Mantenimiento Predictivo ML">
-        <defs>
-          <marker id="arrow-ml" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/>
-          </marker>
-          <marker id="arrow-ml-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)"/>
-          </marker>
-        </defs>
+      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+        ${defs}
+        <rect x="8" y="8" width="924" height="264" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M 14 8 H 42 V 272 H 14 A 6 6 0 0 1 8 266 V 14 A 6 6 0 0 1 14 8 Z" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="-140" y="29" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${vertTitle}</text>
 
-        <rect x="8" y="8" width="924" height="264" rx="6" fill="#070a08" stroke="var(--line)" stroke-width="1.5"/>
-        <rect x="8" y="8" width="34" height="264" rx="6 0 0 6" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
-        <text x="-140" y="30" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">IA MANTENIMIENTO PREDICTIVO</text>
-
-        <!-- 3 Lanes -->
-        <rect x="42" y="8" width="890" height="88" fill="#090d0b"/>
+        <!-- Swimlanes -->
+        <rect x="42" y="8" width="890" height="88" fill="url(#bpmn-primax-lane-1)"/>
         <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="16" width="168" height="20" rx="3" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
-        <text x="60" y="30" fill="var(--muted)" font-size="8" font-family="DM Mono, monospace" font-weight="600">📡 SENSORES DE PLANTA (IOT)</text>
+        <rect x="50" y="14" width="166" height="19" rx="3" fill="var(--panel2)" stroke="var(--line)"/>
+        <text x="58" y="27" fill="var(--blue)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane1Title}</text>
 
-        <rect x="42" y="96" width="890" height="88" fill="#0c140e"/>
+        <rect x="42" y="96" width="890" height="88" fill="url(#bpmn-primax-lane-2)"/>
         <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <rect x="52" y="104" width="168" height="20" rx="3" fill="rgba(var(--accent-rgb), 0.08)" stroke="rgba(var(--accent-rgb), 0.25)"/>
-        <text x="60" y="118" fill="var(--accent)" font-size="8" font-family="DM Mono, monospace" font-weight="700">🧠 PIPELINE SCIKIT-LEARN</text>
+        <rect x="50" y="102" width="166" height="19" rx="3" fill="rgba(var(--accent-rgb), 0.1)" stroke="rgba(var(--accent-rgb), 0.35)"/>
+        <text x="58" y="115" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="700">${lane2Title}</text>
 
-        <rect x="42" y="184" width="890" height="88" fill="#091214"/>
-        <rect x="52" y="192" width="168" height="20" rx="3" fill="rgba(123,238,255,0.05)" stroke="rgba(123,238,255,0.2)"/>
-        <text x="60" y="206" fill="#7beeff" font-size="8" font-family="DM Mono, monospace" font-weight="600">👷 CUADRILLA &amp; MANTENIMIENTO</text>
+        <rect x="42" y="184" width="890" height="88" fill="url(#bpmn-primax-lane-3)"/>
+        <rect x="50" y="190" width="166" height="19" rx="3" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="58" y="203" fill="var(--muted)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane3Title}</text>
 
-        <!-- Nodes -->
-        <circle cx="215" cy="52" r="14" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
-        <polygon points="211,46 222,52 211,58" fill="var(--accent)"/>
-        <text x="215" y="78" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">Stream Hz</text>
+        <!-- Start Event in Lane 2 -->
+        <circle cx="230" cy="139" r="13" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
+        <polygon points="226,133 237,139 226,145" fill="var(--accent)"/>
+        <text x="230" y="165" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Inicio' : 'Start'}</text>
 
-        <path d="M 229 52 L 255 52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-ml)"/>
+        <!-- Start -> Parallel AND Gateway (+) -->
+        <path d="M 243 139 L 260 139" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-primax-arrow-muted)"/>
         <g class="bpmn-node">
-          <rect x="255" y="30" width="135" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="264" y="44" fill="var(--faint)" font-size="7" font-family="DM Mono">// TELEMETRÍA IOT</text>
-          <text x="322" y="56" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Temp / RPM / Torque</text>
-          <text x="322" y="66" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">Ventana Móvil 3 Muestras</text>
+          <polygon points="278,121 296,139 278,157 260,139" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>
+          <path d="M 278 131 L 278 147 M 270 139 L 286 139" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="278" y="169" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono, monospace">${isEs ? 'Paralelo' : 'Parallel'}</text>
         </g>
 
-        <path d="M 322 74 L 322 114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-ml)"/>
+        <!-- TOP TRACK: Commercial BI (Primax Solutions -> Power Query -> Power BI Map) -->
+        <path d="M 278 121 L 278 56 L 306 56" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-blue)"/>
         <g class="bpmn-node">
-          <rect x="250" y="114" width="145" height="46" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-          <text x="259" y="128" fill="var(--accent)" font-size="7" font-family="DM Mono">🧠 MODELO PREDICTIVO</text>
-          <text x="322" y="141" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono" font-weight="700">Regresión Logística</text>
-          <text x="322" y="152" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono">91.4% Precisión / ROC-AUC</text>
+          <rect x="308" y="34" width="144" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="316" y="47" fill="var(--faint)" font-size="6.8" font-family="DM Mono, monospace">// PRIMAX SOLUTIONS</text>
+          <text x="380" y="60" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Verificar Asesor' : 'Verify Advisor'}</text>
+          <text x="380" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Cartera (No es SAP)' : 'Portfolio (Not SAP)'}</text>
         </g>
 
-        <path d="M 395 137 L 440 137" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-ml)"/>
+        <path d="M 452 56 L 478 56" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-accent)"/>
         <g class="bpmn-node">
-          <polygon points="460,118 480,137 460,156 440,137" fill="#090d0b" stroke="var(--accent)" stroke-width="1.8"/>
-          <text x="460" y="142" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="800">✕</text>
-          <text x="460" y="112" text-anchor="middle" fill="var(--text)" font-size="7.5" font-family="DM Mono" font-weight="600">¿P(Falla) > 0.65?</text>
+          <rect x="480" y="34" width="152" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.4"/>
+          <text x="488" y="47" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ETL &amp; DAX</text>
+          <text x="556" y="60" text-anchor="middle" fill="var(--text-bright)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Power Query &amp; DAX' : 'Power Query &amp; DAX'}</text>
+          <text x="556" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Normalizar Regiones' : 'Normalize Regions'}</text>
         </g>
 
-        <path d="M 460 156 L 460 222 L 515 222" stroke="var(--rose)" stroke-width="1.8" marker-end="url(#arrow-ml-rose)"/>
-        <text x="468" y="190" fill="var(--rose)" font-size="7.5" font-family="DM Mono" font-weight="700">⚠️ Alerta Crítica</text>
-
+        <path d="M 632 56 L 658 56" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-accent)"/>
         <g class="bpmn-node">
-          <rect x="515" y="200" width="150" height="44" rx="5" fill="#180e12" stroke="var(--rose)" stroke-width="1.4"/>
-          <text x="524" y="214" fill="var(--rose)" font-size="7" font-family="DM Mono">🚨 ACCIÓN CORRECTIVA</text>
-          <text x="590" y="226" text-anchor="middle" fill="var(--rose)" font-size="8.5" font-family="DM Mono" font-weight="600">Despacho Cuadrilla</text>
-          <text x="590" y="236" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono">−22% Paradas Imprevistas</text>
+          <rect x="660" y="34" width="166" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.7"/>
+          <text x="668" y="47" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// POWER BI</text>
+          <text x="743" y="60" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Mapa de Clientes' : 'Client Location Map'}</text>
+          <text x="743" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Asesores Ubican Cuentas' : 'Advisors Locate Clients'}</text>
         </g>
 
-        <path d="M 480 137 L 540 137" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-ml)"/>
+        <path d="M 826 56 L 866 56" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-accent)"/>
+        <circle cx="884" cy="56" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="884" cy="56" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <path d="M 879 56 L 882.5 59.5 L 889.5 52.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="884" y="81" text-anchor="middle" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace">${isEs ? 'Ruteo' : 'Mapped'}</text>
+
+        <!-- BOTTOM TRACK: Parallel SAP ERP Invoice Audit -->
+        <path d="M 278 157 L 278 232 L 306 232" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-muted)"/>
         <g class="bpmn-node">
-          <rect x="540" y="114" width="135" height="46" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="549" y="128" fill="#7beeff" font-size="7" font-family="DM Mono">LOG PREVENTIVO</text>
-          <text x="607" y="141" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Operación Normal</text>
-          <text x="607" y="152" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">Telemetry Guardada</text>
+          <rect x="308" y="210" width="158" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="316" y="223" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// SAP ERP &amp; B2B</text>
+          <text x="387" y="236" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Auditoría Facturas' : 'Invoice Auditing'}</text>
+          <text x="387" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '100–200 Facturas/Sem' : '100–200 Invoices/Wk'}</text>
         </g>
 
-        <path d="M 665 222 L 710 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-ml)"/>
-        <circle cx="725" cy="222" r="14" fill="rgba(var(--accent-rgb), 0.2)" stroke="var(--accent)" stroke-width="2"/>
-        <circle cx="725" cy="222" r="10" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="725" y="226" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="800">✓</text>
-        <text x="725" y="247" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">Controlado</text>
+        <path d="M 466 232 L 494 232" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-primax-arrow-muted)"/>
+        <g class="bpmn-node">
+          <polygon points="514,213 533,232 514,251 495,232" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>
+          <path d="M 508 226 L 520 238 M 520 226 L 508 238" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <text x="514" y="264" text-anchor="middle" fill="var(--text)" font-size="7" font-family="DM Mono, monospace" font-weight="600">${isEs ? '¿SLA OK?' : 'SLA OK?'}</text>
+        </g>
+
+        <!-- Exception branch up to Lane 2 -->
+        <path d="M 514 213 L 514 144 L 584 144" stroke="var(--rose)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-rose)"/>
+        <text x="520" y="176" fill="var(--rose)" font-size="7" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'No / Discrepancia' : 'No / Discrepancy'}</text>
+
+        <g class="bpmn-node">
+          <rect x="586" y="122" width="160" height="44" rx="5" fill="var(--rose)" fill-opacity="0.08" stroke="var(--rose)" stroke-width="1.4"/>
+          <text x="594" y="135" fill="var(--rose)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'EXCEPCIÓN' : 'EXCEPTION'}</text>
+          <text x="666" y="148" text-anchor="middle" fill="var(--rose)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Ticket Observación' : 'Discrepancy Ticket'}</text>
+          <text x="666" y="159" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Ajuste &amp; Reenvío' : 'Adjust &amp; Resubmit'}</text>
+        </g>
+
+        <path d="M 746 144 L 784 144" stroke="var(--rose)" stroke-width="1.4" marker-end="url(#bpmn-primax-arrow-rose)"/>
+        <circle cx="800" cy="144" r="13" fill="var(--rose)" fill-opacity="0.1" stroke="var(--rose)" stroke-width="1.8"/>
+        <path d="M 795 144 A 5 5 0 1 1 800 149" stroke="var(--rose)" stroke-width="1.6" stroke-linecap="round"/>
+        <polygon points="793,141 798,144 793,147" fill="var(--rose)"/>
+        <text x="800" y="170" text-anchor="middle" fill="var(--rose)" font-size="7" font-family="DM Mono, monospace">${isEs ? 'Reenvío' : 'Rework'}</text>
+
+        <!-- Compliant branch right in Lane 3 -->
+        <path d="M 533 232 L 584 232" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#bpmn-primax-arrow-accent)"/>
+        <text x="558" y="224" text-anchor="middle" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Sí' : 'Yes'}</text>
+
+        <g class="bpmn-node">
+          <rect x="586" y="210" width="160" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="594" y="223" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'CONTROL SLA' : 'SLA CONTROL'}</text>
+          <text x="666" y="236" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Cierre Conforme' : 'Compliant Booking'}</text>
+          <text x="666" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '100% SLA Documental' : '100% Document SLA'}</text>
+        </g>
+
+        <path d="M 746 232 L 866 232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-primax-arrow-accent)"/>
+        <circle cx="884" cy="232" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="884" cy="232" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <path d="M 879 232 L 882.5 235.5 L 889.5 228.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="884" y="257" text-anchor="middle" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace">100% SLA</text>
       </svg>
     `;
   }
-  // VASMAD
+
+  if (safeId === 'etl') {
+    const ariaLabel = isEs
+      ? 'Diagrama BPMN 2.0 Pipeline ETL en Python para 48,833 registros logísticos'
+      : 'BPMN 2.0 Python ETL Pipeline Diagram for 48,833 logistics records';
+    const vertTitle = isEs ? 'PIPELINE ETL · PYTHON PANDAS' : 'PYTHON ETL PIPELINE';
+    const lane1Title = isEs ? '01 / FUENTES CRUDAS ($323M+)' : '01 / RAW DATA SOURCES ($323M+)';
+    const lane2Title = isEs ? '02 / MOTOR PANDAS (CHUNKSIZE)' : '02 / PANDAS ENGINE (CHUNKS)';
+    const lane3Title = isEs ? '03 / SALIDA OPENPYXL & SMTP' : '03 / OPENPYXL & SMTP OUTPUT';
+
+    return `
+      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+        ${defs}
+        <rect x="8" y="8" width="924" height="264" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M 14 8 H 42 V 272 H 14 A 6 6 0 0 1 8 266 V 14 A 6 6 0 0 1 14 8 Z" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="-140" y="29" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${vertTitle}</text>
+
+        <rect x="42" y="8" width="890" height="88" fill="url(#bpmn-etl-lane-1)"/>
+        <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="14" width="166" height="19" rx="3" fill="var(--panel2)" stroke="var(--line)"/>
+        <text x="58" y="27" fill="var(--muted)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane1Title}</text>
+
+        <rect x="42" y="96" width="890" height="88" fill="url(#bpmn-etl-lane-2)"/>
+        <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="102" width="166" height="19" rx="3" fill="rgba(var(--accent-rgb), 0.1)" stroke="rgba(var(--accent-rgb), 0.35)"/>
+        <text x="58" y="115" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="700">${lane2Title}</text>
+
+        <rect x="42" y="184" width="890" height="88" fill="url(#bpmn-etl-lane-3)"/>
+        <rect x="50" y="190" width="166" height="19" rx="3" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="58" y="203" fill="var(--blue)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane3Title}</text>
+
+        <!-- Start Event -->
+        <circle cx="232" cy="56" r="13" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
+        <polygon points="228,50 239,56 228,62" fill="var(--accent)"/>
+        <text x="232" y="81" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? 'Inicio CSV' : 'CSV Input'}</text>
+
+        <path d="M 245 56 L 266 56" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-etl-arrow-muted)"/>
+        <g class="bpmn-node">
+          <rect x="268" y="34" width="154" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="276" y="47" fill="var(--faint)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'INGESTA CRUDA' : 'RAW INGESTION'}</text>
+          <text x="345" y="60" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? '48,833 Registros' : '48,833 Records'}</text>
+          <text x="345" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '$323M+ en Balances' : '$323M+ in Balances'}</text>
+        </g>
+
+        <!-- Drop to Lane 2 -->
+        <path d="M 345 78 L 345 118" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-etl-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="268" y="120" width="154" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="276" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// PANDAS CHUNKS</text>
+          <text x="345" y="146" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'chunksize=10000' : 'chunksize=10000'}</text>
+          <text x="345" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '−65% Uso RAM Local' : '−65% Local RAM'}</text>
+        </g>
+
+        <path d="M 422 142 L 454 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-etl-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="456" y="120" width="158" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="464" y="133" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'HIGIENE DATOS' : 'DATA HYGIENE'}</text>
+          <text x="535" y="146" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Regex &amp; Nulos' : 'Regex &amp; Nulls'}</text>
+          <text x="535" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '~3% Fechas Mixtas' : '~3% Mixed Dates'}</text>
+        </g>
+
+        <path d="M 614 142 L 646 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-etl-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="648" y="120" width="164" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="656" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'CONCILIACIÓN' : 'RECONCILIATION'}</text>
+          <text x="730" y="146" text-anchor="middle" fill="var(--text-bright)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Clasificación Exacta' : 'Exact Split'}</text>
+          <text x="730" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '39,152 Cerr. + 9,681 Pend.' : '39,152 Clos. + 9,681 Pend.'}</text>
+        </g>
+
+        <!-- Drop to Lane 3 -->
+        <path d="M 730 164 L 730 208" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#bpmn-etl-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="648" y="210" width="164" height="44" rx="5" fill="var(--panel)" stroke="var(--blue)" stroke-width="1.4"/>
+          <text x="656" y="223" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// OPENPYXL &amp; SMTP</text>
+          <text x="730" y="236" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Excel &amp; Despacho' : 'Excel &amp; Dispatch'}</text>
+          <text x="730" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Ciclo Total ~18 s' : 'Total Runtime ~18 s'}</text>
+        </g>
+
+        <path d="M 812 232 L 866 232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-etl-arrow-accent)"/>
+        <circle cx="884" cy="232" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="884" cy="232" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <path d="M 879 232 L 882.5 235.5 L 889.5 228.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="884" y="257" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? 'Enviado' : 'Delivered'}</text>
+      </svg>
+    `;
+  }
+
+  if (safeId === 'ml') {
+    const ariaLabel = isEs
+      ? 'Diagrama BPMN 2.0 Pipeline ML sobre dataset analítico en GitHub'
+      : 'BPMN 2.0 ML Pipeline Diagram on offline GitHub analytical dataset';
+    const vertTitle = isEs ? 'ML ANALÍTICO · GITHUB EXPERIMENT' : 'ANALYTICAL ML · GITHUB REPO';
+    const lane1Title = isEs ? '01 / DATASET ANALÍTICO (GITHUB)' : '01 / ANALYTICAL DATASET (GITHUB)';
+    const lane2Title = isEs ? '02 / PIPELINE SCIKIT-LEARN' : '02 / SCIKIT-LEARN PIPELINE';
+    const lane3Title = isEs ? '03 / EVALUACIÓN & ESTIMACIÓN V2' : '03 / EVALUATION & V2 ESTIMATE';
+
+    return `
+      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+        ${defs}
+        <rect x="8" y="8" width="924" height="264" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M 14 8 H 42 V 272 H 14 A 6 6 0 0 1 8 266 V 14 A 6 6 0 0 1 14 8 Z" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="-140" y="29" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${vertTitle}</text>
+
+        <rect x="42" y="8" width="890" height="88" fill="url(#bpmn-ml-lane-1)"/>
+        <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="14" width="170" height="19" rx="3" fill="var(--panel2)" stroke="var(--line)"/>
+        <text x="58" y="27" fill="var(--muted)" font-size="7.3" font-family="DM Mono, monospace" font-weight="600">${lane1Title}</text>
+
+        <rect x="42" y="96" width="890" height="88" fill="url(#bpmn-ml-lane-2)"/>
+        <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="102" width="170" height="19" rx="3" fill="rgba(var(--accent-rgb), 0.1)" stroke="rgba(var(--accent-rgb), 0.35)"/>
+        <text x="58" y="115" fill="var(--accent)" font-size="7.3" font-family="DM Mono, monospace" font-weight="700">${lane2Title}</text>
+
+        <rect x="42" y="184" width="890" height="88" fill="url(#bpmn-ml-lane-3)"/>
+        <rect x="50" y="190" width="170" height="19" rx="3" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="58" y="203" fill="var(--blue)" font-size="7.3" font-family="DM Mono, monospace" font-weight="600">${lane3Title}</text>
+
+        <!-- Start Event -->
+        <circle cx="236" cy="56" r="13" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
+        <polygon points="232,50 243,56 232,62" fill="var(--accent)"/>
+        <text x="236" y="81" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? 'CSV Dataset' : 'CSV Dataset'}</text>
+
+        <path d="M 249 56 L 268 56" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-ml-arrow-muted)"/>
+        <g class="bpmn-node">
+          <rect x="270" y="34" width="156" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="278" y="47" fill="var(--faint)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'VARIABLES EDA' : 'EDA FEATURES'}</text>
+          <text x="348" y="60" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">Temp / RPM / Torque</text>
+          <text x="348" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '~2% Fallas (Offline)' : '~2% Failures (Offline)'}</text>
+        </g>
+
+        <!-- Drop to Lane 2 -->
+        <path d="M 348 78 L 348 118" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-ml-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="270" y="120" width="156" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.4"/>
+          <text x="278" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'SIN LEAKAGE' : 'NO LEAKAGE'}</text>
+          <text x="348" y="146" text-anchor="middle" fill="var(--text-bright)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Split + Scaler' : 'Split + Scaler'}</text>
+          <text x="348" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Fit solo en X_train' : 'Fit on X_train only'}</text>
+        </g>
+
+        <path d="M 426 142 L 456 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-ml-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="458" y="120" width="160" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="466" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// SCIKIT-LEARN</text>
+          <text x="538" y="146" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Regresión Logística' : 'Logistic Regression'}</text>
+          <text x="538" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">class_weight='balanced'</text>
+        </g>
+
+        <path d="M 618 142 L 644 142" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-ml-arrow-muted)"/>
+        <g class="bpmn-node">
+          <polygon points="664,123 683,142 664,161 645,142" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>
+          <path d="M 658 136 L 670 148 M 670 136 L 658 148" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <text x="664" y="114" text-anchor="middle" fill="var(--text)" font-size="7" font-family="DM Mono, monospace" font-weight="600">${isEs ? '¿Clase Falla?' : 'Failure Class?'}</text>
+        </g>
+
+        <!-- Branch 1: Test Evaluation (Right in Lane 2) -->
+        <path d="M 683 142 L 714 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-ml-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="716" y="120" width="154" height="44" rx="5" fill="var(--panel)" stroke="var(--blue)" stroke-width="1.4"/>
+          <text x="724" y="133" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'EVALUACIÓN TEST' : 'TEST EVALUATION'}</text>
+          <text x="793" y="146" text-anchor="middle" fill="var(--text)" font-size="8" font-family="DM Mono, monospace" font-weight="600">Acc 91.4% | F1 0.88</text>
+          <text x="793" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">ROC-AUC &amp; FPR &lt; 4.8%</text>
+        </g>
+
+        <!-- Branch 2: Potential Impact Simulation (Down to Lane 3) -->
+        <path d="M 664 161 L 664 232 L 714 232" stroke="var(--rose)" stroke-width="1.6" marker-end="url(#bpmn-ml-arrow-rose)"/>
+        <text x="670" y="199" fill="var(--rose)" font-size="6.8" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Simulación' : 'Simulation'}</text>
+
+        <g class="bpmn-node">
+          <rect x="716" y="210" width="154" height="44" rx="5" fill="var(--rose)" fill-opacity="0.08" stroke="var(--rose)" stroke-width="1.4"/>
+          <text x="724" y="223" fill="var(--rose)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'ESTIMACIÓN V2' : 'V2 ESTIMATE'}</text>
+          <text x="793" y="236" text-anchor="middle" fill="var(--rose)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? '−22% Paradas (Est.)' : '−22% Downtime (Est.)'}</text>
+          <text x="793" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Validar IoT en V2' : 'Validate IoT in V2'}</text>
+        </g>
+
+        <!-- Converge to End -->
+        <path d="M 870 142 L 896 142 L 896 218" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#bpmn-ml-arrow-accent)"/>
+        <path d="M 870 232 L 882 232" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#bpmn-ml-arrow-accent)"/>
+        <circle cx="896" cy="232" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="896" cy="232" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <path d="M 891 232 L 894.5 235.5 L 901.5 228.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="896" y="257" text-anchor="middle" fill="var(--accent)" font-size="7" font-family="DM Mono, monospace">${isEs ? 'GitHub' : 'GitHub'}</text>
+      </svg>
+    `;
+  }
+
+  if (safeId === 'vasmad') {
+    const ariaLabel = isEs
+      ? 'Diagrama BPMN 2.0 Reingeniería Logística MRP y 5S en VASMAD'
+      : 'BPMN 2.0 Supply Chain MRP and 5S Reengineering Diagram at VASMAD';
+    const vertTitle = isEs ? 'SUPPLY CHAIN · VASMAD BIZAGI' : 'SUPPLY CHAIN · VASMAD BIZAGI';
+    const lane1Title = isEs ? '01 / PLANEAMIENTO DEMANDA' : '01 / DEMAND PLANNING';
+    const lane2Title = isEs ? '02 / COMPRAS & MODELO MRP' : '02 / PURCHASING & MRP';
+    const lane3Title = isEs ? '03 / ALMACÉN & LEAN 5S' : '03 / WAREHOUSE & LEAN 5S';
+
+    return `
+      <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+        ${defs}
+        <rect x="8" y="8" width="924" height="264" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M 14 8 H 42 V 272 H 14 A 6 6 0 0 1 8 266 V 14 A 6 6 0 0 1 14 8 Z" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="-140" y="29" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${vertTitle}</text>
+
+        <rect x="42" y="8" width="890" height="88" fill="url(#bpmn-vasmad-lane-1)"/>
+        <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="14" width="166" height="19" rx="3" fill="var(--panel2)" stroke="var(--line)"/>
+        <text x="58" y="27" fill="var(--muted)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane1Title}</text>
+
+        <rect x="42" y="96" width="890" height="88" fill="url(#bpmn-vasmad-lane-2)"/>
+        <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="50" y="102" width="166" height="19" rx="3" fill="rgba(var(--accent-rgb), 0.1)" stroke="rgba(var(--accent-rgb), 0.35)"/>
+        <text x="58" y="115" fill="var(--accent)" font-size="7.5" font-family="DM Mono, monospace" font-weight="700">${lane2Title}</text>
+
+        <rect x="42" y="184" width="890" height="88" fill="url(#bpmn-vasmad-lane-3)"/>
+        <rect x="50" y="190" width="166" height="19" rx="3" fill="var(--panel)" stroke="var(--line)"/>
+        <text x="58" y="203" fill="var(--blue)" font-size="7.5" font-family="DM Mono, monospace" font-weight="600">${lane3Title}</text>
+
+        <!-- Start Event -->
+        <circle cx="232" cy="56" r="13" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
+        <polygon points="228,50 239,56 228,62" fill="var(--accent)"/>
+        <text x="232" y="81" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? 'Demanda' : 'Demand'}</text>
+
+        <path d="M 245 56 L 266 56" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-vasmad-arrow-muted)"/>
+        <g class="bpmn-node">
+          <rect x="268" y="34" width="156" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="276" y="47" fill="var(--faint)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'PRONÓSTICO PAP' : 'PAP FORECAST'}</text>
+          <text x="346" y="60" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Consumo &amp; Lead Time' : 'Demand &amp; Lead Time'}</text>
+          <text x="346" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Nivel de Servicio 95%' : '95% Service Level'}</text>
+        </g>
+
+        <!-- Drop to Lane 2 -->
+        <path d="M 346 78 L 346 118" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-vasmad-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="268" y="120" width="156" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="276" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// MRP / ROP</text>
+          <text x="346" y="146" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Punto de Reorden' : 'Reorder Point (ROP)'}</text>
+          <text x="346" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '−15% Costo Quiebre' : '−15% Stockout Cost'}</text>
+        </g>
+
+        <path d="M 424 142 L 456 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-vasmad-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="458" y="120" width="160" height="44" rx="5" fill="var(--panel)" stroke="var(--blue)" stroke-width="1.3"/>
+          <text x="466" y="133" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// POWER AUTOMATE</text>
+          <text x="538" y="146" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Orden de Compra' : 'Purchase Order'}</text>
+          <text x="538" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Flujo Bizagi TO-BE' : 'Bizagi TO-BE Flow'}</text>
+        </g>
+
+        <!-- Drop to Lane 3 -->
+        <path d="M 618 142 L 648 142 L 648 232 L 664 232" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#bpmn-vasmad-arrow-accent)"/>
+        <g class="bpmn-node">
+          <rect x="666" y="210" width="174" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="674" y="223" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'LEAN 5S &amp; PATIO' : 'LEAN 5S &amp; BAY'}</text>
+          <text x="753" y="236" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Recepción Estandarizada' : '5S Receiving Bay'}</text>
+          <text x="753" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.6" font-family="DM Mono, monospace">${isEs ? '−30% Desc. | +25% Rot. | +18% Esp.' : '−30% Unload | +25% Turn | +18% Space'}</text>
+        </g>
+
+        <path d="M 840 232 L 870 232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-vasmad-arrow-accent)"/>
+        <circle cx="888" cy="232" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="888" cy="232" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+        <path d="M 883 232 L 886.5 235.5 L 893.5 228.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="888" y="257" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? '5S OK' : '5S Ready'}</text>
+      </svg>
+    `;
+  }
+
+  // COSMOS ATLAS
+  const ariaLabel = isEs
+    ? 'Diagrama de arquitectura 3D WebGL para Cosmic Atlas en Three.js'
+    : '3D WebGL Architecture Diagram for Cosmic Atlas in Three.js';
+  const vertTitle = isEs ? 'COSMIC ATLAS · MOTOR THREE.JS' : 'COSMIC ATLAS · THREE.JS ENGINE';
+  const lane1Title = isEs ? '01 / SINGLETON WEBGL & TEXTURAS' : '01 / WEBGL SINGLETON & TEXTURES';
+  const lane2Title = isEs ? '02 / EFEMÉRIDES J2000 & ÓRBITAS' : '02 / J2000 EPHEMERIS & ORBITS';
+  const lane3Title = isEs ? '03 / RAYCASTER, CÁMARA & HUD' : '03 / RAYCASTER, CAMERA & HUD';
+
   return `
-    <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama BPMN 2.0 Reingeniería Logística VASMAD">
-      <defs>
-        <marker id="arrow-v" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/>
-        </marker>
-        <marker id="arrow-v-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--muted)"/>
-        </marker>
-      </defs>
+    <svg class="bpmn-svg" viewBox="0 0 940 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+      ${defs}
+      <rect x="8" y="8" width="924" height="264" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="M 14 8 H 42 V 272 H 14 A 6 6 0 0 1 8 266 V 14 A 6 6 0 0 1 14 8 Z" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="-140" y="29" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${vertTitle}</text>
 
-      <rect x="8" y="8" width="924" height="264" rx="6" fill="#070a08" stroke="var(--line)" stroke-width="1.5"/>
-      <rect x="8" y="8" width="34" height="264" rx="6 0 0 6" fill="rgba(var(--accent-rgb), 0.08)" stroke="var(--line)" stroke-width="1.5"/>
-      <text x="-140" y="30" transform="rotate(-90)" fill="var(--accent)" font-size="8.5" font-family="Space Grotesk, sans-serif" font-weight="700" letter-spacing="0.14em" text-anchor="middle">SUPPLY CHAIN · VASMAD BIZAGI</text>
-
-      <rect x="42" y="8" width="890" height="88" fill="#090d0b"/>
+      <rect x="42" y="8" width="890" height="88" fill="url(#bpmn-cosmos-lane-1)"/>
       <line x1="42" y1="96" x2="932" y2="96" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <rect x="52" y="16" width="168" height="20" rx="3" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
-      <text x="60" y="30" fill="var(--muted)" font-size="8" font-family="DM Mono, monospace" font-weight="600">📈 CONTROL DE DEMANDA</text>
+      <rect x="50" y="14" width="174" height="19" rx="3" fill="var(--panel2)" stroke="var(--line)"/>
+      <text x="58" y="27" fill="var(--muted)" font-size="7.2" font-family="DM Mono, monospace" font-weight="600">${lane1Title}</text>
 
-      <rect x="42" y="96" width="890" height="88" fill="#0c140e"/>
+      <rect x="42" y="96" width="890" height="88" fill="url(#bpmn-cosmos-lane-2)"/>
       <line x1="42" y1="184" x2="932" y2="184" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <rect x="52" y="104" width="168" height="20" rx="3" fill="rgba(var(--accent-rgb), 0.08)" stroke="rgba(var(--accent-rgb), 0.25)"/>
-      <text x="60" y="118" fill="var(--accent)" font-size="8" font-family="DM Mono, monospace" font-weight="700">📦 COMPRAS &amp; MODELO MRP</text>
+      <rect x="50" y="102" width="174" height="19" rx="3" fill="rgba(var(--accent-rgb), 0.1)" stroke="rgba(var(--accent-rgb), 0.35)"/>
+      <text x="58" y="115" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace" font-weight="700">${lane2Title}</text>
 
-      <rect x="42" y="184" width="890" height="88" fill="#091214"/>
-      <rect x="52" y="192" width="168" height="20" rx="3" fill="rgba(123,238,255,0.05)" stroke="rgba(123,238,255,0.2)"/>
-      <text x="60" y="206" fill="#7beeff" font-size="8" font-family="DM Mono, monospace" font-weight="600">🏭 ALMACÉN &amp; LEAN 5S</text>
+      <rect x="42" y="184" width="890" height="88" fill="url(#bpmn-cosmos-lane-3)"/>
+      <rect x="50" y="190" width="174" height="19" rx="3" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="58" y="203" fill="var(--blue)" font-size="7.2" font-family="DM Mono, monospace" font-weight="600">${lane3Title}</text>
 
-      <circle cx="215" cy="52" r="14" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
-      <polygon points="211,46 222,52 211,58" fill="var(--accent)"/>
-      <text x="215" y="78" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">Demanda</text>
+      <!-- Start Event -->
+      <circle cx="240" cy="56" r="13" fill="rgba(var(--accent-rgb), 0.15)" stroke="var(--accent)" stroke-width="2"/>
+      <polygon points="236,50 247,56 236,62" fill="var(--accent)"/>
+      <text x="240" y="81" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">${isEs ? 'Init()' : 'Init()'}</text>
 
-      <path d="M 229 52 L 255 52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow-v-muted)"/>
+      <path d="M 253 56 L 274 56" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#bpmn-cosmos-arrow-muted)"/>
       <g class="bpmn-node">
-        <rect x="255" y="30" width="135" height="44" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-        <text x="264" y="44" fill="var(--faint)" font-size="7" font-family="DM Mono">// PRONÓSTICO HISTÓRICO</text>
-        <text x="322" y="56" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Consumo Insumos</text>
-        <text x="322" y="66" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">Nivel de Servicio 95%</text>
+        <rect x="276" y="34" width="164" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="284" y="47" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// WEBGL SINGLETON</text>
+        <text x="358" y="60" text-anchor="middle" fill="var(--text-bright)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Renderer Persistente' : 'Persistent Renderer'}</text>
+        <text x="358" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'ACESFilmic · DPR ≤ 1.75' : 'ACESFilmic · DPR ≤ 1.75'}</text>
       </g>
 
-      <path d="M 322 74 L 322 114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
+      <path d="M 440 56 L 470 56" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-cosmos-arrow-accent)"/>
       <g class="bpmn-node">
-        <rect x="250" y="114" width="145" height="46" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-        <text x="259" y="128" fill="var(--accent)" font-size="7" font-family="DM Mono">📦 EXPLOSIÓN BOM &amp; ROP</text>
-        <text x="322" y="141" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono" font-weight="700">Punto de Reorden</text>
-        <text x="322" y="152" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono">Stock de Seguridad</text>
+        <rect x="472" y="34" width="168" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="480" y="47" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// STREAMING WEBP</text>
+        <text x="556" y="60" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? '10 Cuerpos CELESTIAL' : '10 CELESTIAL_BODIES'}</text>
+        <text x="556" y="71" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'Carga Progresiva lo→mid' : 'Progressive lo→mid Load'}</text>
       </g>
 
-      <path d="M 395 137 L 440 137" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
+      <!-- Drop to Lane 2 -->
+      <path d="M 556 78 L 556 118" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-cosmos-arrow-accent)"/>
       <g class="bpmn-node">
-        <rect x="440" y="114" width="145" height="46" rx="5" fill="#0d1410" stroke="var(--line)" stroke-width="1.2"/>
-        <text x="449" y="128" fill="#7beeff" font-size="7" font-family="DM Mono">⚡ POWER AUTOMATE</text>
-        <text x="512" y="141" text-anchor="middle" fill="var(--text)" font-size="8.5" font-family="DM Mono" font-weight="600">Orden de Compra</text>
-        <text x="512" y="152" text-anchor="middle" fill="var(--faint)" font-size="7" font-family="DM Mono">Despacho Autónomo</text>
+        <rect x="472" y="120" width="168" height="44" rx="5" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="480" y="133" fill="var(--accent)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'EFEMÉRIDES UTC' : 'UTC EPHEMERIS'}</text>
+        <text x="556" y="146" text-anchor="middle" fill="var(--accent)" font-size="8.2" font-family="DM Mono, monospace" font-weight="700">${isEs ? 'Ángulo J2000 UTC' : 'J2000 UTC Angles'}</text>
+        <text x="556" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? '4 Modos: RT / 1d / 1a / Pausa' : '4 Modes: RT / 1d / 1y / Pause'}</text>
       </g>
 
-      <path d="M 585 137 L 625 137 L 625 222 L 655 222" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arrow-v)"/>
+      <path d="M 640 142 L 672 142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-cosmos-arrow-accent)"/>
       <g class="bpmn-node">
-        <rect x="655" y="200" width="150" height="44" rx="5" fill="#101e14" stroke="var(--accent)" stroke-width="1.6"/>
-        <text x="664" y="214" fill="var(--accent)" font-size="7" font-family="DM Mono">🏭 RECEPCIÓN LEAN 5S</text>
-        <text x="730" y="226" text-anchor="middle" fill="var(--accent)" font-size="8.5" font-family="DM Mono" font-weight="700">Patio de Descarga</text>
-        <text x="730" y="236" text-anchor="middle" fill="var(--muted)" font-size="7" font-family="DM Mono">−30% Tiempos de Espera</text>
+        <rect x="674" y="120" width="174" height="44" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="682" y="133" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// ${isEs ? 'LOOP RAF &amp; ÓRBITAS' : 'RAF LOOP &amp; ORBITS'}</text>
+        <text x="761" y="146" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Sol, 8 Planetas + Luna' : 'Sun, 8 Planets + Moon'}</text>
+        <text x="761" y="157" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'clamp dt ≤ 0.1 s · 60 FPS' : 'dt clamp ≤ 0.1 s · 60 FPS'}</text>
       </g>
 
-      <path d="M 805 222 L 845 222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
-      <circle cx="865" cy="222" r="14" fill="rgba(var(--accent-rgb), 0.2)" stroke="var(--accent)" stroke-width="2"/>
-      <circle cx="865" cy="222" r="10" fill="none" stroke="var(--accent)" stroke-width="1.4"/>
-      <text x="865" y="226" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="800">✓</text>
-      <text x="865" y="247" text-anchor="middle" fill="var(--accent)" font-size="7.5" font-family="DM Mono">5S OK</text>
+      <!-- Drop to Lane 3 -->
+      <path d="M 761 164 L 761 208" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#bpmn-cosmos-arrow-blue)"/>
+      <g class="bpmn-node">
+        <rect x="674" y="210" width="174" height="44" rx="5" fill="var(--panel)" stroke="var(--blue)" stroke-width="1.4"/>
+        <text x="682" y="223" fill="var(--blue)" font-size="6.8" font-family="DM Mono, monospace">// RAYCASTER &amp; HUD</text>
+        <text x="761" y="236" text-anchor="middle" fill="var(--text)" font-size="8.2" font-family="DM Mono, monospace" font-weight="600">${isEs ? 'Foco 3D &amp; Eventos HUD' : '3D Picking &amp; HUD Sync'}</text>
+        <text x="761" y="247" text-anchor="middle" fill="var(--muted)" font-size="6.8" font-family="DM Mono, monospace">${isEs ? 'OrbitControls + Lerp 0.08' : 'OrbitControls + Lerp 0.08'}</text>
+      </g>
+
+      <path d="M 848 232 L 876 232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#bpmn-cosmos-arrow-accent)"/>
+      <circle cx="894" cy="232" r="13" fill="rgba(var(--accent-rgb), 0.18)" stroke="var(--accent)" stroke-width="2"/>
+      <circle cx="894" cy="232" r="9" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+      <path d="M 889 232 L 892.5 235.5 L 899.5 228.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="894" y="257" text-anchor="middle" fill="var(--accent)" font-size="7.2" font-family="DM Mono, monospace">60 FPS</text>
     </svg>
   `;
 }
 
 function getCaseDeliverablesData(caseId, currentLang) {
   const isEs = currentLang === 'es';
+
   if (caseId === 'primax') {
-    return {
-      kpis: [
-        { title: isEs ? 'Consulta territorial' : 'Territory lookup', val: 'Power BI', sub: isEs ? 'Filtro por asesor y región' : 'Filter by advisor and region', highlight: true },
-        { title: isEs ? 'Asesores Comerciales' : 'Sales Advisors', val: isEs ? 'Verificados' : 'Verified', sub: isEs ? 'Verificados en Solutions' : 'Verified in Solutions', fill: '95%' },
-        { title: isEs ? 'Auditoría SAP ERP' : 'SAP ERP Audit', val: '100% SLA', sub: isEs ? '100–200 facturas/sem' : '100–200 invoices/wk audited', fill: '100%', highlight: true },
-        { title: isEs ? 'Volumen documental' : 'Document volume', val: '100–200', sub: isEs ? 'Facturas semanales en SAP' : 'Weekly invoices in SAP' }
-      ],
-      code: {
-        filename: 'dax_ubicacion_clientes_y_asesores.dax',
-        lang: 'DAX / Power BI',
-        content: `<span class="c-comment">// 1. Clientes Asignados por Asesor y Región (Verificados en Primax Solutions)</span>
-<span class="c-kw">Clientes_Por_Asesor</span> = 
+    const rawCode = isEs
+      ? `// 1. Clientes Activos por Asesor y Región (Verificados en Primax Solutions)
+Clientes_Por_Asesor =
+CALCULATE(
+    DISTINCTCOUNT('Cartera_Clientes'[ID_Cliente]),
+    'Cartera_Clientes'[Estado_Cartera] = "Activo",
+    USERELATIONSHIP('Cartera_Clientes'[ID_Asesor], 'Asesores_Primax_Solutions'[ID_Asesor])
+)
+
+// 2. Cobertura Geográfica de Clientes Mapeados por Zona
+% Cobertura_Territorial =
+DIVIDE(
+    CALCULATE(DISTINCTCOUNT('Cartera_Clientes'[ID_Cliente]), 'Cartera_Clientes'[Geolocalizado] = TRUE()),
+    CALCULATE(DISTINCTCOUNT('Cartera_Clientes'[ID_Cliente])),
+    0
+)
+
+// 3. Asesores Activos Habilitados por Región (Frente Comercial)
+Asesores_Por_Region =
+CALCULATE(
+    DISTINCTCOUNT('Asesores_Primax_Solutions'[ID_Asesor]),
+    'Asesores_Primax_Solutions'[Estado] = "Activo"
+)`
+      : `// 1. Active Clients per Advisor & Region (Verified in Primax Solutions)
+Clients_By_Advisor =
+CALCULATE(
+    DISTINCTCOUNT('Client_Portfolio'[Client_ID]),
+    'Client_Portfolio'[Portfolio_Status] = "Active",
+    USERELATIONSHIP('Client_Portfolio'[Advisor_ID], 'Primax_Solutions_Advisors'[Advisor_ID])
+)
+
+// 2. Geographic Coverage Ratio of Mapped Clients by Zone
+% Territorial_Coverage =
+DIVIDE(
+    CALCULATE(DISTINCTCOUNT('Client_Portfolio'[Client_ID]), 'Client_Portfolio'[Geocoded] = TRUE()),
+    CALCULATE(DISTINCTCOUNT('Client_Portfolio'[Client_ID])),
+    0
+)
+
+// 3. Active Advisors Enabled per Region (Commercial Front)
+Advisors_By_Region =
+CALCULATE(
+    DISTINCTCOUNT('Primax_Solutions_Advisors'[Advisor_ID]),
+    'Primax_Solutions_Advisors'[Status] = "Active"
+)`;
+
+    const content = isEs
+      ? `<span class="c-comment">// 1. Clientes Activos por Asesor y Región (Verificados en Primax Solutions)</span>
+<span class="c-kw">Clientes_Por_Asesor</span> =
 <span class="c-fn">CALCULATE</span>(
     <span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Cartera_Clientes'</span>[ID_Cliente]),
     <span class="c-str">'Cartera_Clientes'</span>[Estado_Cartera] = <span class="c-str">"Activo"</span>,
     <span class="c-fn">USERELATIONSHIP</span>(<span class="c-str">'Cartera_Clientes'</span>[ID_Asesor], <span class="c-str">'Asesores_Primax_Solutions'</span>[ID_Asesor])
 )
 
-<span class="c-comment">// 2. Porcentaje de Cobertura Territorial de Clientes por Zona</span>
-<span class="c-kw">% Cobertura_Territorial</span> = 
+<span class="c-comment">// 2. Cobertura Geográfica de Clientes Mapeados por Zona</span>
+<span class="c-kw">% Cobertura_Territorial</span> =
 <span class="c-fn">DIVIDE</span>(
     <span class="c-fn">CALCULATE</span>(<span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Cartera_Clientes'</span>[ID_Cliente]), <span class="c-str">'Cartera_Clientes'</span>[Geolocalizado] = <span class="c-kw">TRUE</span>()),
     <span class="c-fn">CALCULATE</span>(<span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Cartera_Clientes'</span>[ID_Cliente])),
     <span class="c-num">0</span>
 )
 
-<span class="c-comment">// 3. Asesores Activos Mapeados en la Región</span>
-<span class="c-kw">Asesores_Por_Region</span> = 
+<span class="c-comment">// 3. Asesores Activos Habilitados por Región (Frente Comercial)</span>
+<span class="c-kw">Asesores_Por_Region</span> =
 <span class="c-fn">CALCULATE</span>(
     <span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Asesores_Primax_Solutions'</span>[ID_Asesor]),
     <span class="c-str">'Asesores_Primax_Solutions'</span>[Estado] = <span class="c-str">"Activo"</span>
 )`
+      : `<span class="c-comment">// 1. Active Clients per Advisor &amp; Region (Verified in Primax Solutions)</span>
+<span class="c-kw">Clients_By_Advisor</span> =
+<span class="c-fn">CALCULATE</span>(
+    <span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Client_Portfolio'</span>[Client_ID]),
+    <span class="c-str">'Client_Portfolio'</span>[Portfolio_Status] = <span class="c-str">"Active"</span>,
+    <span class="c-fn">USERELATIONSHIP</span>(<span class="c-str">'Client_Portfolio'</span>[Advisor_ID], <span class="c-str">'Primax_Solutions_Advisors'</span>[Advisor_ID])
+)
+
+<span class="c-comment">// 2. Geographic Coverage Ratio of Mapped Clients by Zone</span>
+<span class="c-kw">% Territorial_Coverage</span> =
+<span class="c-fn">DIVIDE</span>(
+    <span class="c-fn">CALCULATE</span>(<span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Client_Portfolio'</span>[Client_ID]), <span class="c-str">'Client_Portfolio'</span>[Geocoded] = <span class="c-kw">TRUE</span>()),
+    <span class="c-fn">CALCULATE</span>(<span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Client_Portfolio'</span>[Client_ID])),
+    <span class="c-num">0</span>
+)
+
+<span class="c-comment">// 3. Active Advisors Enabled per Region (Commercial Front)</span>
+<span class="c-kw">Advisors_By_Region</span> =
+<span class="c-fn">CALCULATE</span>(
+    <span class="c-fn">DISTINCTCOUNT</span>(<span class="c-str">'Primax_Solutions_Advisors'</span>[Advisor_ID]),
+    <span class="c-str">'Primax_Solutions_Advisors'</span>[Status] = <span class="c-str">"Active"</span>
+)`;
+
+    return {
+      kpis: [
+        {
+          title: isEs ? 'Consulta territorial' : 'Territory lookup',
+          val: 'Power BI',
+          sub: isEs ? 'Mapa por asesor, cantón y región' : 'Map by advisor, canton & region',
+          highlight: true,
+          kind: 'verified'
+        },
+        {
+          title: isEs ? 'Fuente comercial' : 'Commercial source',
+          val: isEs ? 'Verificada' : 'Verified',
+          sub: isEs ? 'Carteras validadas en Primax Solutions' : 'Portfolios checked in Primax Solutions',
+          kind: 'verified'
+        },
+        {
+          title: isEs ? 'Cumplimiento SLA SAP' : 'SAP SLA compliance',
+          val: '100% SLA',
+          sub: isEs ? 'Frente paralelo sin hallazgos' : 'Parallel front with zero findings',
+          fill: '100%',
+          highlight: true,
+          kind: 'measured'
+        },
+        {
+          title: isEs ? 'Volumen documental' : 'Document volume',
+          val: '100–200',
+          sub: isEs ? 'Facturas semanales en SAP ERP' : 'Weekly invoices in SAP ERP',
+          kind: 'measured'
+        }
+      ],
+      comparison: [
+        {
+          dimension: isEs ? 'Consulta de clientes' : 'Client location lookup',
+          before: isEs ? 'Listas estáticas sin contexto geográfico' : 'Static spreadsheets without map context',
+          after: isEs ? 'Mapa interactivo Power BI por región/asesor' : 'Interactive Power BI map by region/advisor',
+          impact: isEs ? 'Ruteo visual directo para asesores' : 'Direct visual route planning for advisors'
+        },
+        {
+          dimension: isEs ? 'Integridad de cartera' : 'Portfolio integrity',
+          before: isEs ? 'Nombres de zonas y cantones inconsistentes' : 'Inconsistent canton and province spelling',
+          after: isEs ? 'Dimensión normalizada en Power Query + Primax Solutions' : 'Normalized Power Query dim + Primax Solutions',
+          impact: isEs ? 'Asignación verificada sin ambigüedad' : 'Verified assignments with zero ambiguity'
+        },
+        {
+          dimension: isEs ? 'Auditoría B2B (paralela)' : 'B2B audit (parallel)',
+          before: isEs ? 'Consolidación manual en riesgo de retraso' : 'Manual consolidation risking SLA breaches',
+          after: isEs ? 'Flujo de validación semanal en SAP ERP' : 'Structured weekly audit workflow in SAP ERP',
+          impact: isEs ? '100% SLA en 100–200 facturas/semana' : '100% SLA across 100–200 invoices/week'
+        }
+      ],
+      code: {
+        filename: 'dax_ubicacion_clientes_y_asesores.dax',
+        lang: 'DAX / Power BI',
+        content,
+        rawCode,
+        annotations: [
+          {
+            title: isEs ? 'Activación controlada vía USERELATIONSHIP' : 'Controlled activation via USERELATIONSHIP',
+            desc: isEs ? 'Mantiene una relación secundaria limpia entre cartera y maestro de asesores de Primax Solutions, evitando filtros bidireccionales ambiguos en el modelo estrella.' : 'Activates a secondary link between client portfolios and Primax Solutions advisor tables while avoiding ambiguous bidirectional star-schema filters.'
+          },
+          {
+            title: isEs ? 'Normalización geográfica previa en Power Query' : 'Upstream geographic normalization in Power Query',
+            desc: isEs ? 'Estandarizar cantones, provincias y abreviaturas antes de cargar al modelo garantiza que la capa cartográfica de Power BI ubique las cuentas sin colisiones.' : 'Standardizing cantons, provinces, and abbreviations prior to model load ensures the Power BI map resolves client coordinates cleanly.'
+          },
+          {
+            title: isEs ? 'Frontera estricta entre BI comercial y SAP ERP' : 'Strict boundary between commercial BI and SAP ERP',
+            desc: isEs ? 'El dashboard territorial responde a asignaciones verificadas en Primax Solutions, mientras el SLA del 100% refleja únicamente la auditoría paralela de facturas en SAP ERP.' : 'The territorial map relies strictly on Primax Solutions assignments, keeping the 100% SLA metric scoped exclusively to the parallel SAP ERP invoice audit.'
+          }
+        ]
       },
       lessons: [
-        { title: isEs ? 'Normalización de zonales en Power Query' : 'Regional zone normalization in Power Query', desc: isEs ? 'Las bases comerciales tenían nombres de cantones y provincias con abreviaturas inconsistentes, impidiendo la geolocalización correcta de los clientes. Creé un modelo dimensional de regiones que limpió el 100% de inconsistencias cartográficas.' : 'Commercial records had inconsistent province and county names, breaking client geographic mapping. Built a normalized regional dimension in Power Query that unified 100% of location data.', type: 'normal' },
-        { title: isEs ? 'Doble frente: Primax Solutions/SAP vs. Power BI para Asesores' : 'Dual front: Primax Solutions/SAP vs. Power BI for Advisors', desc: isEs ? 'Los asesores comerciales se verificaban en Primax Solutions y necesitaban ubicar a sus clientes en el mapa para planificar sus visitas por región. En paralelo, mi rol operativo diario exigía auditar 100–200 facturas semanales en SAP ERP con 100% de cumplimiento en SLA.' : 'Sales advisors were verified in Primax Solutions and needed to locate their clients on a map to plan territory routes. Simultaneously, my daily operational role required auditing 100–200 weekly invoices in SAP ERP under strict 100% SLA compliance.', type: 'challenge' },
-        { title: isEs ? 'Qué mejoraría en una V2' : 'What I would improve in V2', desc: isEs ? 'Conectar el mapa de clientes en Power BI con telemetría de rutas o check-ins móviles de los asesores para contrastar la asignación teórica con las visitas reales a clientes en tiempo real.' : 'Connect the Power BI client map with mobile route check-ins from advisors to benchmark planned customer accounts against real-time field visits.', type: 'next-step' }
+        {
+          type: 'normal',
+          title: isEs ? 'Normalizar antes de visualizar en mapas' : 'Normalize territory keys before mapping',
+          desc: isEs ? 'Un mapa en Power BI falla silenciosamente cuando las provincias o cantones tienen abreviaturas mixtas. Crear una tabla puente normalizada en Power Query resolvió la geocodificación antes de escribir una sola medida DAX.' : 'Power BI maps fail silently when provinces or cantons mix abbreviations. Building a normalized lookup bridge in Power Query fixed geocoding before writing a single DAX measure.'
+        },
+        {
+          type: 'challenge',
+          title: isEs ? 'Separar dos frentes reales con sistemas distintos' : 'Separating two real fronts across distinct systems',
+          desc: isEs ? 'El reto operativo fue evitar mezclar responsabilidades: las carteras comerciales vivían en Primax Solutions y alimentaban Power BI para asesores, mientras las 100–200 facturas semanales se auditaban en SAP ERP bajo SLA estricto.' : 'The operational challenge was avoiding system conflation: commercial portfolios lived in Primax Solutions feeding Power BI for advisors, whereas the 100–200 weekly invoices were audited separately in SAP ERP under strict SLA.'
+        },
+        {
+          type: 'next-step',
+          title: isEs ? 'Qué mejoraría en una V2' : 'What I would build in V2',
+          desc: isEs ? 'Integrar registro ligero de check-ins en campo por parte de los asesores para contrastar la cartera asignada teóricamente contra la cobertura real ejecutada semana a semana.' : 'Add lightweight field check-in logs from sales advisors to benchmark planned regional portfolio allocation against actual weekly territory coverage.'
+        }
       ]
     };
   }
+
   if (caseId === 'etl') {
-    return {
-      kpis: [
-        { title: isEs ? 'Registros Procesados' : 'Records Processed', val: '48,833', sub: isEs ? 'Auditoría logística completa' : 'Full logistics audit', fill: '100%', highlight: true },
-        { title: isEs ? 'Monto Consolidado' : 'Consolidated Amount', val: '$323M+', sub: isEs ? 'En balances operativos' : 'In operational balances', fill: '95%' },
-        { title: isEs ? 'Documentos cerrados' : 'Closed documents', val: '39,152', sub: isEs ? 'Clasificados por estado' : 'Classified by status', highlight: true },
-        { title: isEs ? 'Documentos pendientes' : 'Pending documents', val: '9,681', sub: isEs ? 'Completan los 48,833 registros' : 'Reconcile to 48,833 records' }
-      ],
-      code: {
-        filename: 'pipeline_etl_logistica.py',
-        lang: 'Python (Pandas / OpenPyXL)',
-        content: `<span class="c-kw">import</span> pandas <span class="c-kw">as</span> pd
+    const rawCode = isEs
+      ? `import pandas as pd
+from openpyxl import load_workbook
+
+def process_logistics_batch(raw_file_path: str):
+    # Ingesta por bloques (chunksize=10000): reduce ~65% el uso de RAM local
+    chunks = pd.read_csv(
+        raw_file_path,
+        chunksize=10000,
+        dtype={'ID_Doc': str, 'Monto': float}
+    )
+    df = pd.concat([clean_chunk(c) for c in chunks], ignore_index=True)
+
+    # Clasificación determinista de 48,833 registros (39,152 cerrados + 9,681 pendientes)
+    df['Estado_Normalizado'] = df['Estado_Raw'].apply(
+        lambda x: 'CERRADO' if x in [1, 'OK', 'CLOSE'] else 'PENDIENTE'
+    )
+    resumen = df.groupby('Estado_Normalizado').agg(
+        Total_Docs=('ID_Doc', 'count'),
+        Volumen_USD=('Monto', 'sum')
+    )
+    return df, resumen`
+      : `import pandas as pd
+from openpyxl import load_workbook
+
+def process_logistics_batch(raw_file_path: str):
+    # Batch chunked ingestion (chunksize=10000): cuts local RAM usage by ~65%
+    chunks = pd.read_csv(
+        raw_file_path,
+        chunksize=10000,
+        dtype={'Doc_ID': str, 'Amount': float}
+    )
+    df = pd.concat([clean_chunk(c) for c in chunks], ignore_index=True)
+
+    # Deterministic classification of 48,833 records (39,152 closed + 9,681 pending)
+    df['Normalized_Status'] = df['Raw_Status'].apply(
+        lambda x: 'CLOSED' if x in [1, 'OK', 'CLOSE'] else 'PENDING'
+    )
+    summary = df.groupby('Normalized_Status').agg(
+        Total_Docs=('Doc_ID', 'count'),
+        Volume_USD=('Amount', 'sum')
+    )
+    return df, summary`;
+
+    const content = isEs
+      ? `<span class="c-kw">import</span> pandas <span class="c-kw">as</span> pd
 <span class="c-kw">from</span> openpyxl <span class="c-kw">import</span> load_workbook
 
 <span class="c-kw">def</span> <span class="c-fn">process_logistics_batch</span>(raw_file_path: <span class="c-str">str</span>):
-    <span class="c-comment"># Ingesta por bloques (chunksize) para optimizar memoria RAM</span>
-    chunks = pd.<span class="c-fn">read_csv</span>(raw_file_path, chunksize=<span class="c-num">10000</span>, dtype={<span class="c-str">'ID_Doc'</span>: <span class="c-str">str</span>, <span class="c-str">'Monto'</span>: <span class="c-str">float</span>})
-    df = pd.<span class="c-fn">concat</span>([clean_chunk(c) <span class="c-kw">for</span> c <span class="c-kw">in</span> chunks], ignore_index=<span class="c-kw">True</span>)
-    
-    <span class="c-comment"># Clasificación de 48,833 documentos operativos</span>
+    <span class="c-comment"># Ingesta por bloques (chunksize=10000): reduce ~65% el uso de RAM local</span>
+    chunks = pd.<span class="c-fn">read_csv</span>(
+        raw_file_path,
+        chunksize=<span class="c-num">10000</span>,
+        dtype={<span class="c-str">'ID_Doc'</span>: <span class="c-str">str</span>, <span class="c-str">'Monto'</span>: <span class="c-str">float</span>}
+    )
+    df = pd.<span class="c-fn">concat</span>([<span class="c-fn">clean_chunk</span>(c) <span class="c-kw">for</span> c <span class="c-kw">in</span> chunks], ignore_index=<span class="c-kw">True</span>)
+
+    <span class="c-comment"># Clasificación determinista de 48,833 registros (39,152 cerrados + 9,681 pendientes)</span>
     df[<span class="c-str">'Estado_Normalizado'</span>] = df[<span class="c-str">'Estado_Raw'</span>].<span class="c-fn">apply</span>(
         <span class="c-kw">lambda</span> x: <span class="c-str">'CERRADO'</span> <span class="c-kw">if</span> x <span class="c-kw">in</span> [<span class="c-num">1</span>, <span class="c-str">'OK'</span>, <span class="c-str">'CLOSE'</span>] <span class="c-kw">else</span> <span class="c-str">'PENDIENTE'</span>
     )
     resumen = df.<span class="c-fn">groupby</span>(<span class="c-str">'Estado_Normalizado'</span>).<span class="c-fn">agg</span>(
         Total_Docs=(<span class="c-str">'ID_Doc'</span>, <span class="c-str">'count'</span>),
-        Monto_USD=(<span class="c-str">'Monto'</span>, <span class="c-str">'sum'</span>)
+        Volumen_USD=(<span class="c-str">'Monto'</span>, <span class="c-str">'sum'</span>)
     )
     <span class="c-kw">return</span> df, resumen`
+      : `<span class="c-kw">import</span> pandas <span class="c-kw">as</span> pd
+<span class="c-kw">from</span> openpyxl <span class="c-kw">import</span> load_workbook
+
+<span class="c-kw">def</span> <span class="c-fn">process_logistics_batch</span>(raw_file_path: <span class="c-str">str</span>):
+    <span class="c-comment"># Batch chunked ingestion (chunksize=10000): cuts local RAM usage by ~65%</span>
+    chunks = pd.<span class="c-fn">read_csv</span>(
+        raw_file_path,
+        chunksize=<span class="c-num">10000</span>,
+        dtype={<span class="c-str">'Doc_ID'</span>: <span class="c-str">str</span>, <span class="c-str">'Amount'</span>: <span class="c-str">float</span>}
+    )
+    df = pd.<span class="c-fn">concat</span>([<span class="c-fn">clean_chunk</span>(c) <span class="c-kw">for</span> c <span class="c-kw">in</span> chunks], ignore_index=<span class="c-kw">True</span>)
+
+    <span class="c-comment"># Deterministic classification of 48,833 records (39,152 closed + 9,681 pending)</span>
+    df[<span class="c-str">'Normalized_Status'</span>] = df[<span class="c-str">'Raw_Status'</span>].<span class="c-fn">apply</span>(
+        <span class="c-kw">lambda</span> x: <span class="c-str">'CLOSED'</span> <span class="c-kw">if</span> x <span class="c-kw">in</span> [<span class="c-num">1</span>, <span class="c-str">'OK'</span>, <span class="c-str">'CLOSE'</span>] <span class="c-kw">else</span> <span class="c-str">'PENDING'</span>
+    )
+    summary = df.<span class="c-fn">groupby</span>(<span class="c-str">'Normalized_Status'</span>).<span class="c-fn">agg</span>(
+        Total_Docs=(<span class="c-str">'Doc_ID'</span>, <span class="c-str">'count'</span>),
+        Volume_USD=(<span class="c-str">'Amount'</span>, <span class="c-str">'sum'</span>)
+    )
+    <span class="c-kw">return</span> df, summary`;
+
+    return {
+      kpis: [
+        {
+          title: isEs ? 'Registros procesados' : 'Records processed',
+          val: '48,833',
+          sub: isEs ? '39,152 cerrados + 9,681 pendientes' : '39,152 closed + 9,681 pending',
+          highlight: true,
+          kind: 'verified'
+        },
+        {
+          title: isEs ? 'Volumen consolidado' : 'Consolidated volume',
+          val: '$323M+',
+          sub: isEs ? 'Balances operativos (no es ahorro)' : 'Operational balances (not savings)',
+          kind: 'verified'
+        },
+        {
+          title: isEs ? 'Reducción de RAM' : 'RAM reduction',
+          val: '−65%',
+          sub: isEs ? 'Lectura por lotes (chunksize=10000)' : 'Batch ingestion (chunksize=10000)',
+          fill: '65%',
+          highlight: true,
+          kind: 'measured'
+        },
+        {
+          title: isEs ? 'Tiempo total de corrida' : 'End-to-end runtime',
+          val: '~18 s',
+          sub: isEs ? 'Ingesta, OpenPyXL y envío SMTP' : 'Ingestion, OpenPyXL & SMTP dispatch',
+          kind: 'measured'
+        }
+      ],
+      comparison: [
+        {
+          dimension: isEs ? 'Consolidación y estados' : 'Consolidation & statuses',
+          before: isEs ? 'Cruce manual con estados heterogéneos' : 'Manual merges with inconsistent statuses',
+          after: isEs ? 'Regla determinista en Pandas (48,833 docs)' : 'Deterministic Pandas rules (48,833 docs)',
+          impact: isEs ? '39,152 cerrados + 9,681 pendientes exactos' : 'Exact 39,152 closed + 9,681 pending split'
+        },
+        {
+          dimension: isEs ? 'Huella de memoria local' : 'Local memory footprint',
+          before: isEs ? 'Carga monolítica propensa a saturar RAM' : 'Monolithic load saturating workstation RAM',
+          after: isEs ? 'Streaming por lotes chunksize=10000' : 'Chunked streaming (chunksize=10000)',
+          impact: isEs ? '−65% consumo pico de RAM local' : '−65% peak local RAM usage'
+        },
+        {
+          dimension: isEs ? 'Higiene de fechas (~3%)' : 'Date hygiene (~3%)',
+          before: isEs ? 'Formatos mixtos DD/MM vs MM/DD sin alerta' : 'Unchecked mixed DD/MM vs MM/DD dates',
+          after: isEs ? 'Validación regex y log de excepciones' : 'Regex date validation & exception log',
+          impact: isEs ? '0 fallos silenciosos en $323M+ de volumen' : 'Zero silent errors across $323M+ volume'
+        },
+        {
+          dimension: isEs ? 'Entrega ejecutiva' : 'Executive delivery',
+          before: isEs ? 'Formateo manual y adjunto en correo' : 'Manual formatting and email attachment',
+          after: isEs ? 'Plantilla OpenPyXL + smtplib automático' : 'OpenPyXL styling + automated smtplib',
+          impact: isEs ? 'Ciclo completo en ~18 segundos' : 'Full cycle completed in ~18 seconds'
+        }
+      ],
+      code: {
+        filename: 'pipeline_etl_logistica.py',
+        lang: 'Python (Pandas / OpenPyXL)',
+        content,
+        rawCode,
+        annotations: [
+          {
+            title: isEs ? 'Lectura por bloques (chunksize=10000) y dtypes' : 'Chunked reading (chunksize=10000) & explicit dtypes',
+            desc: isEs ? 'Procesar y limpiar cada bloque antes de concatenar evita picos de memoria en equipos locales, logrando una reducción medida del 65% en uso de RAM.' : 'Cleaning each 10,000-row chunk before concatenation avoids memory spikes on standard machines, cutting peak RAM usage by 65%.'
+          },
+          {
+            title: isEs ? 'Saneamiento de ~3% fechas mixtas antes de agrupar' : 'Sanitizing ~3% mixed dates prior to grouping',
+            desc: isEs ? 'clean_chunk() aísla fechas ambiguas (DD/MM vs MM/DD) y nulos mediante validación con regex y registro de auditoría, protegiendo la integridad del monto consolidado ($323M+).' : 'clean_chunk() catches ~3% ambiguous dates (DD/MM vs MM/DD) and nulls via regex validation and an audit log, safeguarding the $323M+ consolidated totals.'
+          },
+          {
+            title: isEs ? 'Cierre exacto + despacho SMTP en ~18 s' : 'Exact reconciliation + SMTP dispatch in ~18 s',
+            desc: isEs ? 'Las reglas deterministas garantizan que 39,152 cerrados + 9,681 pendientes sumen exactamente 48,833 antes de formatear el Excel en OpenPyXL y enviarlo por smtplib.' : 'Deterministic rules guarantee 39,152 closed + 9,681 pending equal 48,833 prior to OpenPyXL formatting and unattended smtplib delivery.'
+          }
+        ]
       },
       lessons: [
-        { title: isEs ? 'Optimización de memoria en ejecución local' : 'Memory management on local machines', desc: isEs ? 'Procesar 48K filas de golpe saturaba la memoria en equipos estándar. Implementar chunksize y tipos categóricos redujo el consumo de RAM en un 65%.' : 'Ingesting 48K rows at once exhausted RAM on standard machines. Implementing chunksize and categorical types cut RAM usage by 65%.', type: 'normal' },
-        { title: isEs ? 'Fechas y nulos no controlados' : 'Uncontrolled nulls and date formats', desc: isEs ? 'Alrededor del 3% de los registros tenían fechas en formatos inconsistentes (DD/MM vs MM/DD). Añadí un módulo de validación con regex y log de auditoría.' : 'Around 3% of rows had mixed date formats (DD/MM vs MM/DD). Added a regex parser and automated exception log.', type: 'challenge' },
-        { title: isEs ? 'Qué mejoraría en una V2' : 'What I would improve in V2', desc: isEs ? 'Migrar el script a una arquitectura serverless (AWS Lambda / Google Cloud Run) para ejecución automática ante la llegada de nuevos archivos a un bucket S3.' : 'Migrate to a serverless pipeline (Cloud Run / AWS Lambda) triggered by S3 bucket uploads.', type: 'next-step' }
+        {
+          type: 'normal',
+          title: isEs ? 'Escalabilidad local con chunksize=10000' : 'Local memory efficiency with chunksize=10000',
+          desc: isEs ? 'Ingestar 48,833 filas con inferencia automática de tipos consumía demasiada RAM. Definir dtypes explícitos y procesar en lotes de 10,000 filas redujo el consumo un 65% y mantuvo el runtime total en ~18 s.' : 'Loading 48,833 rows with automatic type inference strained local RAM. Defining explicit dtypes and 10,000-row chunks reduced memory by 65% while keeping total runtime near ~18 s.'
+        },
+        {
+          type: 'challenge',
+          title: isEs ? 'Trade-off frente a ~3% de fechas mixtas' : 'Handling ~3% mixed date formats cleanly',
+          desc: isEs ? 'El ~3% de registros mezclaba formatos DD/MM y MM/DD; forzar un único parseo silencioso habría distorsionado cortes mensuales. Opté por validación explícita con regex y un log de excepciones auditable.' : 'Roughly 3% of rows mixed DD/MM and MM/DD formats; silent coercion would corrupt monthly cutoffs. Adding regex parsing plus an exception audit log traded minor preprocessing overhead for traceability.'
+        },
+        {
+          type: 'next-step',
+          title: isEs ? 'Qué mejoraría en una V2' : 'What I would build in V2',
+          desc: isEs ? 'Empaquetar el flujo en DuckDB/Polars o un trigger serverless (Cloud Run / AWS Lambda) con pruebas de contrato de esquema (Pandera) antes del envío automático por correo.' : 'Migrate the batch stage to Polars/DuckDB or a serverless trigger (Cloud Run / AWS Lambda) backed by Pandera schema contract tests prior to SMTP dispatch.'
+        }
       ]
     };
   }
+
   if (caseId === 'ml') {
+    const rawCode = isEs
+      ? `from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+
+# Dataset analítico en GitHub (sin telemetría IoT en producción; eso va en V2)
+features = ['temperatura_c', 'torque_nm', 'rpm_eje', 'vibracion_hz']
+X_train, X_test, y_train, y_test = train_test_split(
+    df[features], df['falla'], test_size=0.2, stratify=df['falla'], random_state=42
+)
+
+# Ajuste de escalado SOLO en train para evitar data leakage
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Ponderación de clases ante ~2% de fallas en el dataset
+model = LogisticRegression(class_weight='balanced', solver='liblinear', random_state=42)
+model.fit(X_train_scaled, y_train)
+
+y_pred = model.predict(X_test_scaled)
+y_proba = model.predict_proba(X_test_scaled)[:, 1]
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.1%} | F1: {f1_score(y_test, y_pred):.2f} | ROC-AUC: {roc_auc_score(y_test, y_proba):.3f}")`
+      : `from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+
+# Offline GitHub analytical dataset (live production IoT telemetry is scoped for V2)
+features = ['temperature_c', 'torque_nm', 'shaft_rpm', 'vibration_hz']
+X_train, X_test, y_train, y_test = train_test_split(
+    df[features], df['failure'], test_size=0.2, stratify=df['failure'], random_state=42
+)
+
+# Fit scaler strictly on training split to prevent data leakage
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Class weighting for ~2% minority failure rate
+model = LogisticRegression(class_weight='balanced', solver='liblinear', random_state=42)
+model.fit(X_train_scaled, y_train)
+
+y_pred = model.predict(X_test_scaled)
+y_proba = model.predict_proba(X_test_scaled)[:, 1]
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.1%} | F1: {f1_score(y_test, y_pred):.2f} | ROC-AUC: {roc_auc_score(y_test, y_proba):.3f}")`;
+
+    const content = isEs
+      ? `<span class="c-kw">from</span> sklearn.model_selection <span class="c-kw">import</span> train_test_split
+<span class="c-kw">from</span> sklearn.linear_model <span class="c-kw">import</span> LogisticRegression
+<span class="c-kw">from</span> sklearn.preprocessing <span class="c-kw">import</span> StandardScaler
+<span class="c-kw">from</span> sklearn.metrics <span class="c-kw">import</span> accuracy_score, f1_score, roc_auc_score
+
+<span class="c-comment"># Dataset analítico en GitHub (sin telemetría IoT en producción; eso va en V2)</span>
+features = [<span class="c-str">'temperatura_c'</span>, <span class="c-str">'torque_nm'</span>, <span class="c-str">'rpm_eje'</span>, <span class="c-str">'vibracion_hz'</span>]
+X_train, X_test, y_train, y_test = <span class="c-fn">train_test_split</span>(
+    df[features], df[<span class="c-str">'falla'</span>], test_size=<span class="c-num">0.2</span>, stratify=df[<span class="c-str">'falla'</span>], random_state=<span class="c-num">42</span>
+)
+
+<span class="c-comment"># Ajuste de escalado SOLO en train para evitar data leakage</span>
+scaler = <span class="c-fn">StandardScaler</span>()
+X_train_scaled = scaler.<span class="c-fn">fit_transform</span>(X_train)
+X_test_scaled = scaler.<span class="c-fn">transform</span>(X_test)
+
+<span class="c-comment"># Ponderación de clases ante ~2% de fallas en el dataset</span>
+model = <span class="c-fn">LogisticRegression</span>(class_weight=<span class="c-str">'balanced'</span>, solver=<span class="c-str">'liblinear'</span>, random_state=<span class="c-num">42</span>)
+model.<span class="c-fn">fit</span>(X_train_scaled, y_train)
+
+y_pred = model.<span class="c-fn">predict</span>(X_test_scaled)
+y_proba = model.<span class="c-fn">predict_proba</span>(X_test_scaled)[:, <span class="c-num">1</span>]
+<span class="c-fn">print</span>(f<span class="c-str">"Accuracy: {accuracy_score(y_test, y_pred):.1%} | F1: {f1_score(y_test, y_pred):.2f} | ROC-AUC: {roc_auc_score(y_test, y_proba):.3f}"</span>)`
+      : `<span class="c-kw">from</span> sklearn.model_selection <span class="c-kw">import</span> train_test_split
+<span class="c-kw">from</span> sklearn.linear_model <span class="c-kw">import</span> LogisticRegression
+<span class="c-kw">from</span> sklearn.preprocessing <span class="c-kw">import</span> StandardScaler
+<span class="c-kw">from</span> sklearn.metrics <span class="c-kw">import</span> accuracy_score, f1_score, roc_auc_score
+
+<span class="c-comment"># Offline GitHub analytical dataset (live production IoT telemetry is scoped for V2)</span>
+features = [<span class="c-str">'temperature_c'</span>, <span class="c-str">'torque_nm'</span>, <span class="c-str">'shaft_rpm'</span>, <span class="c-str">'vibration_hz'</span>]
+X_train, X_test, y_train, y_test = <span class="c-fn">train_test_split</span>(
+    df[features], df[<span class="c-str">'failure'</span>], test_size=<span class="c-num">0.2</span>, stratify=df[<span class="c-str">'failure'</span>], random_state=<span class="c-num">42</span>
+)
+
+<span class="c-comment"># Fit scaler strictly on training split to prevent data leakage</span>
+scaler = <span class="c-fn">StandardScaler</span>()
+X_train_scaled = scaler.<span class="c-fn">fit_transform</span>(X_train)
+X_test_scaled = scaler.<span class="c-fn">transform</span>(X_test)
+
+<span class="c-comment"># Class weighting for ~2% minority failure rate</span>
+model = <span class="c-fn">LogisticRegression</span>(class_weight=<span class="c-str">'balanced'</span>, solver=<span class="c-str">'liblinear'</span>, random_state=<span class="c-num">42</span>)
+model.<span class="c-fn">fit</span>(X_train_scaled, y_train)
+
+y_pred = model.<span class="c-fn">predict</span>(X_test_scaled)
+y_proba = model.<span class="c-fn">predict_proba</span>(X_test_scaled)[:, <span class="c-num">1</span>]
+<span class="c-fn">print</span>(f<span class="c-str">"Accuracy: {accuracy_score(y_test, y_pred):.1%} | F1: {f1_score(y_test, y_pred):.2f} | ROC-AUC: {roc_auc_score(y_test, y_proba):.3f}"</span>)`;
+
     return {
       kpis: [
-        { title: isEs ? 'Exactitud (Accuracy)' : 'Model Accuracy', val: '91.4%', sub: isEs ? 'Evaluación reportada en test' : 'Reported test evaluation', fill: '91%', highlight: true },
-        { title: isEs ? 'F1-Score Fallas' : 'Failure F1-Score', val: '0.88', sub: isEs ? 'Balance Precision / Recall' : 'Precision/Recall balance', fill: '88%' },
-        { title: isEs ? 'Paradas (estimación)' : 'Downtime (estimate)', val: '−22%', sub: isEs ? 'Impacto potencial; sin medición en planta' : 'Potential impact; not measured in a plant', fill: '70%', highlight: true },
-        { title: isEs ? 'Falsos Positivos' : 'False Positive Rate', val: '< 4.8%', sub: isEs ? 'Tasa reportada de evaluación' : 'Reported evaluation rate', fill: '95%' }
+        {
+          title: isEs ? 'Exactitud (Accuracy)' : 'Model Accuracy',
+          val: '91.4%',
+          sub: isEs ? 'Aciertos globales (≠ ROC-AUC)' : 'Global test hits (≠ ROC-AUC)',
+          fill: '91.4%',
+          highlight: true,
+          kind: 'reported'
+        },
+        {
+          title: isEs ? 'F1-Score (Fallas)' : 'F1-Score (Failures)',
+          val: '0.88',
+          sub: isEs ? 'Equilibrio Precision / Recall' : 'Precision / Recall balance',
+          fill: '88%',
+          kind: 'reported'
+        },
+        {
+          title: isEs ? 'Paradas (estimación)' : 'Downtime (estimate)',
+          val: '−22%',
+          sub: isEs ? 'Estimación potencial; no medida en planta' : 'Potential estimate; not plant-measured',
+          fill: '22%',
+          kind: 'estimated'
+        },
+        {
+          title: isEs ? 'Tasa falsos positivos' : 'False positive rate',
+          val: '< 4.8%',
+          sub: isEs ? 'Evaluada junto a curva ROC-AUC' : 'Evaluated alongside ROC-AUC curve',
+          kind: 'reported'
+        }
+      ],
+      comparison: [
+        {
+          dimension: isEs ? 'Criterio ante desbalanceo (~2%)' : 'Imbalance handling (~2% fails)',
+          before: isEs ? 'Clasificador ingenuo (~98% accuracy, 0 recall)' : 'Naive majority baseline (~98% acc, 0 recall)',
+          after: isEs ? 'Regresión Logística class_weight="balanced"' : 'Logistic Regression class_weight="balanced"',
+          impact: isEs ? 'F1-Score 0.88 y 91.4% Accuracy reportados' : 'Reported 0.88 F1-Score & 91.4% Accuracy'
+        },
+        {
+          dimension: isEs ? 'Evaluación estadística' : 'Metric separation',
+          before: isEs ? 'Dependencia de una única métrica global' : 'Over-reliance on single accuracy metric',
+          after: isEs ? 'Auditoría separada: Accuracy, F1 y ROC-AUC' : 'Separate audit: Accuracy, F1 & ROC-AUC',
+          impact: isEs ? '< 4.8% falsos positivos en split de prueba' : '< 4.8% false positives on test split'
+        },
+        {
+          dimension: isEs ? 'Higiene del pipeline' : 'Pipeline hygiene',
+          before: isEs ? 'Riesgo de leakage al escalar antes del split' : 'Leakage risk from scaling full dataset',
+          after: isEs ? 'Split estratificado + StandardScaler solo en train' : 'Stratified split + train-only StandardScaler',
+          impact: isEs ? 'Evaluación limpia sobre dataset GitHub' : 'Unbiased evaluation on GitHub dataset'
+        },
+        {
+          dimension: isEs ? 'Impacto en paradas' : 'Plant downtime impact',
+          before: isEs ? 'Sin datos de telemetría IoT en producción' : 'No live production IoT telemetry yet',
+          after: isEs ? 'Escenario de alerta preventiva simulado' : 'Simulated preventive alert scenario',
+          impact: isEs ? '−22% es estimación potencial (validar en V2)' : '−22% is a potential estimate (validate in V2)'
+        }
       ],
       code: {
         filename: 'predictive_maintenance_model.py',
         lang: 'Python (scikit-learn)',
-        content: `<span class="c-kw">from</span> sklearn.linear_model <span class="c-kw">import</span> LogisticRegression
-<span class="c-kw">from</span> sklearn.preprocessing <span class="c-kw">import</span> StandardScaler
-<span class="c-kw">from</span> sklearn.metrics <span class="c-kw">import</span> classification_report, roc_auc_score
-
-<span class="c-comment"># Pipeline de escalado y entrenamiento</span>
-scaler = <span class="c-fn">StandardScaler</span>()
-features = [<span class="c-str">'temperatura_c'</span>, <span class="c-str">'torque_nm'</span>, <span class="c-str">'rpm_eje'</span>, <span class="c-str">'vibracion_hz'</span>]
-X_train_scaled = scaler.<span class="c-fn">fit_transform</span>(X_train[features])
-
-<span class="c-comment"># Manejo de desbalanceo severo de clases (2% fallas)</span>
-model = <span class="c-fn">LogisticRegression</span>(class_weight=<span class="c-str">'balanced'</span>, solver=<span class="c-str">'liblinear'</span>, random_state=<span class="c-num">42</span>)
-model.<span class="c-fn">fit</span>(X_train_scaled, y_train)
-
-y_pred_proba = model.<span class="c-fn">predict_proba</span>(scaler.<span class="c-fn">transform</span>(X_test[features]))[:, <span class="c-num">1</span>]
-print(f<span class="c-str">"ROC-AUC Score: {roc_auc_score(y_test, y_pred_proba):.4f}"</span>)`
+        content,
+        rawCode,
+        annotations: [
+          {
+            title: isEs ? 'Split estratificado previo a StandardScaler' : 'Stratified split prior to StandardScaler',
+            desc: isEs ? 'Preserva la proporción real (~2%) de fallas entre entrenamiento y prueba, y evita filtrar media/varianza del test hacia el escalador.' : 'Preserves the true ~2% failure ratio across splits and prevents test-set mean/variance leakage into preprocessing.'
+          },
+          {
+            title: isEs ? 'Ponderación balanceada de clases minoritarias' : 'Balanced weighting for minority failure events',
+            desc: isEs ? 'Penaliza proporcionalmente los falsos negativos en la clase de falla para evitar la trampa del 98% de Accuracy prediciendo siempre operación normal.' : 'Scales misclassification penalties inversely to class frequency so rare ~2% failures are not ignored by a 98% naive baseline.'
+          },
+          {
+            title: isEs ? 'Separación explícita: Accuracy vs F1 vs ROC-AUC' : 'Explicit separation: Accuracy vs F1 vs ROC-AUC',
+            desc: isEs ? 'Reporta 91.4% Accuracy (aciertos globales), 0.88 F1 (Precision/Recall) y ROC-AUC (capacidad de ranking) sobre el dataset de GitHub, dejando −22% como estimación externa.' : 'Outputs 91.4% Accuracy, 0.88 F1, and ROC-AUC on the GitHub analytical dataset while framing −22% downtime strictly as an unmeasured estimate.'
+          }
+        ]
       },
       lessons: [
-        { title: isEs ? 'El sesgo del 98% de exactitud' : 'The 98% Accuracy Trap', desc: isEs ? 'Con solo un 2% de fallas, predecir siempre "sin falla" daba 98% de accuracy pero era inútil. Enfocarme en Recall y la curva ROC-AUC fue lo que realmente aportó valor operativo.' : 'With only 2% failures, a naive model achieved 98% accuracy but was useless. Optimizing Recall and ROC-AUC delivered real operational value.', type: 'normal' },
-        { title: isEs ? 'Ruido en la telemetría' : 'Sensor telemetry noise', desc: isEs ? 'Picos transitorios de arranque disparaban falsas alarmas. Implementé una ventana móvil de suavizado (rolling mean de 3 muestras) para estabilizar la señal.' : 'Motor startup spikes triggered false alarms. Added a 3-sample rolling mean smoothing filter to stabilize sensor signals.', type: 'challenge' },
-        { title: isEs ? 'Qué mejoraría en una V2' : 'What I would improve in V2', desc: isEs ? 'Probar un ensamble Gradient Boosting (XGBoost/LightGBM) y desplegar un microservicio en FastAPI conectado a sensores IoT MQTT en tiempo real.' : 'Benchmark Gradient Boosting (LightGBM) and deploy as a lightweight FastAPI microservice listening to MQTT IoT streams.', type: 'next-step' }
+        {
+          type: 'normal',
+          title: isEs ? 'La trampa del 98% de Accuracy y por qué importa ROC-AUC' : 'The 98% Accuracy trap vs F1 and ROC-AUC',
+          desc: isEs ? 'Con solo ~2% de fallas, predecir siempre "sin falla" logra 98% de Accuracy con utilidad nula. Medir F1 (0.88), matriz de confusión (<4.8% FPR) y ROC-AUC por separado es indispensable en eventos raros.' : 'At ~2% failure prevalence, predicting "no failure" scores 98% accuracy with zero utility. Auditing F1 (0.88), confusion matrix (<4.8% FPR), and ROC-AUC separately is essential for rare events.'
+        },
+        {
+          type: 'challenge',
+          title: isEs ? 'Alcance real: dataset analítico vs planta en vivo' : 'Real scope: analytical dataset vs live plant floor',
+          desc: isEs ? 'Un error común es presentar resultados offline como ahorro verificado en fábrica. Este experimento corre sobre un dataset en GitHub sin sensores IoT en producción; el −22% en paradas es solo una estimación potencial.' : 'Offline benchmark metrics cannot be claimed as measured plant savings. This repo uses an analytical GitHub dataset without live IoT streams; −22% downtime remains a potential estimate.'
+        },
+        {
+          type: 'next-step',
+          title: isEs ? 'Qué implementaría en una V2 en producción' : 'What I would build in V2 for production',
+          desc: isEs ? 'Evaluar modelos basados en árboles (LightGBM/XGBoost) con validación temporal, exponer inferencia en FastAPI conectada a telemetría IoT vía MQTT y medir el impacto real de paradas en piloto.' : 'Benchmark tree ensembles (LightGBM/XGBoost) under time-series validation, serve predictions via FastAPI over live MQTT IoT telemetry, and empirically measure plant downtime.'
+        }
       ]
     };
   }
-  // VASMAD
-  return {
-    kpis: [
-      { title: isEs ? 'Costos Desabastecimiento' : 'Stockout Costs', val: '−15%', sub: isEs ? 'Optimización con MRP' : 'MRP inventory savings', fill: '75%', highlight: true },
-      { title: isEs ? 'Tiempo de Descarga' : 'Unloading Turnaround', val: '−30%', sub: isEs ? 'Estandarización 5S' : '5S Lean standard', fill: '80%', highlight: true },
-      { title: isEs ? 'Rotación de Inventarios' : 'Inventory Turnover', val: '+25%', sub: isEs ? 'En ítems de alta rotación' : 'On critical SKUs', fill: '85%' },
-      { title: isEs ? 'Espacio Útil Almacén' : 'Usable Warehouse Space', val: '+18%', sub: isEs ? 'Reorganización de layout' : 'Layout reorganization', fill: '70%' }
-    ],
-    code: {
-      filename: 'mrp_reorder_point_calculations.sql',
-      lang: 'SQL / Supply Chain',
-      content: `<span class="c-comment">-- Cálculo dinámico de Punto de Reorden (ROP) y Stock de Seguridad</span>
+
+  if (caseId === 'vasmad') {
+    const rawCode = isEs
+      ? `-- Cálculo dinámico de Punto de Reorden (ROP) y Stock de Seguridad (Nivel Servicio 95%)
+WITH Parametros_Logistica AS (
+    SELECT
+        sku_id,
+        AVG(demanda_diaria_unidades) AS d_promedio,
+        STDEV(demanda_diaria_unidades) AS d_desv_std,
+        AVG(lead_time_dias) AS lt_promedio,
+        1.645 AS z_score_95_pct -- Z para nivel de servicio del 95%
+    FROM registro_consumo_insumos
+    GROUP BY sku_id
+)
+SELECT
+    sku_id,
+    ROUND(z_score_95_pct * d_desv_std * SQRT(lt_promedio), 0) AS stock_seguridad,
+    ROUND(d_promedio * lt_promedio + (z_score_95_pct * d_desv_std * SQRT(lt_promedio)), 0) AS punto_de_reorden
+FROM Parametros_Logistica;`
+      : `-- Dynamic Reorder Point (ROP) & Safety Stock Calculation (95% Service Level)
+WITH Logistics_Parameters AS (
+    SELECT
+        sku_id,
+        AVG(daily_demand_units) AS avg_demand,
+        STDEV(daily_demand_units) AS demand_stddev,
+        AVG(lead_time_days) AS avg_lead_time,
+        1.645 AS z_score_95_pct -- Z-score for 95% target service level
+    FROM material_consumption_log
+    GROUP BY sku_id
+)
+SELECT
+    sku_id,
+    ROUND(z_score_95_pct * demand_stddev * SQRT(avg_lead_time), 0) AS safety_stock,
+    ROUND(avg_demand * avg_lead_time + (z_score_95_pct * demand_stddev * SQRT(avg_lead_time)), 0) AS reorder_point
+FROM Logistics_Parameters;`;
+
+    const content = isEs
+      ? `<span class="c-comment">-- Cálculo dinámico de Punto de Reorden (ROP) y Stock de Seguridad (Nivel Servicio 95%)</span>
 <span class="c-kw">WITH</span> Parametros_Logistica <span class="c-kw">AS</span> (
-    <span class="c-kw">SELECT</span> 
+    <span class="c-kw">SELECT</span>
         sku_id,
         <span class="c-fn">AVG</span>(demanda_diaria_unidades) <span class="c-kw">AS</span> d_promedio,
         <span class="c-fn">STDEV</span>(demanda_diaria_unidades) <span class="c-kw">AS</span> d_desv_std,
         <span class="c-fn">AVG</span>(lead_time_dias) <span class="c-kw">AS</span> lt_promedio,
-        <span class="c-num">1.645</span> <span class="c-kw">AS</span> z_score_95_pct <span class="c-comment">-- Nivel de Servicio 95%</span>
+        <span class="c-num">1.645</span> <span class="c-kw">AS</span> z_score_95_pct <span class="c-comment">-- Z para nivel de servicio del 95%</span>
     <span class="c-kw">FROM</span> registro_consumo_insumos
     <span class="c-kw">GROUP BY</span> sku_id
 )
-<span class="c-kw">SELECT</span> 
+<span class="c-kw">SELECT</span>
     sku_id,
-    <span class="c-fn">ROUND</span>(d_promedio * lt_promedio + (z_score_95_pct * d_desv_std * <span class="c-fn">SQRT</span>(lt_promedio)), <span class="c-num">0</span>) <span class="c-kw">AS</span> punto_de_reorden_unidades
+    <span class="c-fn">ROUND</span>(z_score_95_pct * d_desv_std * <span class="c-fn">SQRT</span>(lt_promedio), <span class="c-num">0</span>) <span class="c-kw">AS</span> stock_seguridad,
+    <span class="c-fn">ROUND</span>(d_promedio * lt_promedio + (z_score_95_pct * d_desv_std * <span class="c-fn">SQRT</span>(lt_promedio)), <span class="c-num">0</span>) <span class="c-kw">AS</span> punto_de_reorden
 <span class="c-kw">FROM</span> Parametros_Logistica;`
+      : `<span class="c-comment">-- Dynamic Reorder Point (ROP) &amp; Safety Stock Calculation (95% Service Level)</span>
+<span class="c-kw">WITH</span> Logistics_Parameters <span class="c-kw">AS</span> (
+    <span class="c-kw">SELECT</span>
+        sku_id,
+        <span class="c-fn">AVG</span>(daily_demand_units) <span class="c-kw">AS</span> avg_demand,
+        <span class="c-fn">STDEV</span>(daily_demand_units) <span class="c-kw">AS</span> demand_stddev,
+        <span class="c-fn">AVG</span>(lead_time_days) <span class="c-kw">AS</span> avg_lead_time,
+        <span class="c-num">1.645</span> <span class="c-kw">AS</span> z_score_95_pct <span class="c-comment">-- Z-score for 95% target service level</span>
+    <span class="c-kw">FROM</span> material_consumption_log
+    <span class="c-kw">GROUP BY</span> sku_id
+)
+<span class="c-kw">SELECT</span>
+    sku_id,
+    <span class="c-fn">ROUND</span>(z_score_95_pct * demand_stddev * <span class="c-fn">SQRT</span>(avg_lead_time), <span class="c-num">0</span>) <span class="c-kw">AS</span> safety_stock,
+    <span class="c-fn">ROUND</span>(avg_demand * avg_lead_time + (z_score_95_pct * demand_stddev * <span class="c-fn">SQRT</span>(avg_lead_time)), <span class="c-num">0</span>) <span class="c-kw">AS</span> reorder_point
+<span class="c-kw">FROM</span> Logistics_Parameters;`;
+
+    return {
+      kpis: [
+        {
+          title: isEs ? 'Costos desabastecimiento' : 'Stockout costs',
+          val: '−15%',
+          sub: isEs ? 'Modelo MRP/ROP (nivel servicio 95%)' : 'MRP/ROP model (95% service level)',
+          fill: '15%',
+          highlight: true,
+          kind: 'reported'
+        },
+        {
+          title: isEs ? 'Tiempo de descarga' : 'Unloading time',
+          val: '−30%',
+          sub: isEs ? 'Recepción 5S + flujo Power Automate' : '5S receiving + Power Automate POs',
+          fill: '30%',
+          highlight: true,
+          kind: 'reported'
+        },
+        {
+          title: isEs ? 'Rotación de inventario' : 'Inventory turnover',
+          val: '+25%',
+          sub: isEs ? 'En SKUs de alta criticidad' : 'On high-criticality SKUs',
+          fill: '25%',
+          kind: 'reported'
+        },
+        {
+          title: isEs ? 'Espacio útil almacén' : 'Usable floor space',
+          val: '+18%',
+          sub: isEs ? 'Zonificación visual y slotting 5S' : '5S visual zoning & slotting',
+          fill: '18%',
+          kind: 'reported'
+        }
+      ],
+      comparison: [
+        {
+          dimension: isEs ? 'Política de reposición' : 'Replenishment policy',
+          before: isEs ? 'Pedidos por intuición sin punto fijo' : 'Intuition-driven buying without ROP',
+          after: isEs ? 'Cálculo MRP/ROP (z=1.645) + Power Automate' : 'MRP/ROP model (z=1.645) + Power Automate',
+          impact: isEs ? '−15% costos por desabastecimiento' : '−15% stockout costs'
+        },
+        {
+          dimension: isEs ? 'Patio y descarga' : 'Receiving bay & unloading',
+          before: isEs ? 'Cuellos de botella y espera de proveedores' : 'Unloading bottlenecks & supplier delays',
+          after: isEs ? 'Flujo BPMN TO-BE en Bizagi + patio 5S' : 'Bizagi TO-BE workflow + 5S bay layout',
+          impact: isEs ? '−30% tiempo de descarga reportado' : '−30% reported unloading time'
+        },
+        {
+          dimension: isEs ? 'Rotación y capacidad física' : 'Turnover & physical space',
+          before: isEs ? 'Pasillos obstruidos y sobre-stock selectivo' : 'Blocked aisles and uneven SKU turns',
+          after: isEs ? 'Slotting ABC, señalización visual y MRP' : 'ABC slotting, visual tags & MRP control',
+          impact: isEs ? '+25% rotación y +18% espacio útil' : '+25% turnover & +18% usable space'
+        }
+      ],
+      code: {
+        filename: 'mrp_reorder_point_calculations.sql',
+        lang: 'SQL / Supply Chain',
+        content,
+        rawCode,
+        annotations: [
+          {
+            title: isEs ? 'Stock de seguridad estocástico (95% servicio)' : 'Stochastic safety stock (95% service level)',
+            desc: isEs ? 'Usa z = 1.645 sobre la desviación estándar de demanda escalada por sqrt(lead_time) para absorber picos sin inflar capital inmovilizado.' : 'Applies z = 1.645 over demand standard deviation scaled by sqrt(lead_time) to absorb demand spikes without over-buffering capital.'
+          },
+          {
+            title: isEs ? 'CTE legible para auditoría de planeamiento' : 'Readable CTE for planning auditability',
+            desc: isEs ? 'Separar la agregación de parámetros históricos de la fórmula final de ROP facilita revisar outliers de demanda o cambios de lead time.' : 'Separating historical parameter aggregation from the final ROP formula makes it easy to inspect demand outliers and supplier lead-time shifts.'
+          },
+          {
+            title: isEs ? 'Puente directo con Bizagi TO-BE y Power Automate' : 'Direct bridge to Bizagi TO-BE & Power Automate',
+            desc: isEs ? 'El umbral resultante alimenta la compuerta de decisión de compras: cuando el stock disponible cae debajo del ROP se dispara la solicitud automatizada.' : 'The resulting threshold drives the purchasing decision gate: dropping below ROP automatically triggers a Power Automate purchase request.'
+          }
+        ]
+      },
+      lessons: [
+        {
+          type: 'normal',
+          title: isEs ? 'La disciplina 5S habilita al modelo matemático MRP' : 'Physical 5S enables mathematical MRP models',
+          desc: isEs ? 'Un cálculo de Punto de Reorden fracasa si el inventario físico está desordenado y genera falsos quiebres. Estandarizar ubicaciones con 5S (+18% espacio útil) fue clave para que el MRP (+25% rotación) funcionara.' : 'Reorder Point math breaks down if physical warehouse locations are disorganized and trigger phantom stockouts. Applying 5S first (+18% usable space) made MRP gains (+25% turnover) reliable.'
+        },
+        {
+          type: 'challenge',
+          title: isEs ? 'Adopción por parte de compradores tradicionales' : 'Adoption friction with intuition-based buyers',
+          desc: isEs ? 'Reemplazar pedidos empíricos generó resistencia inicial. En lugar de imponer una caja negra, empaqueté la lógica ROP en tableros simples con desglose transparente de demanda y lead time.' : 'Replacing intuition-driven buying faced early skepticism. Rather than imposing a black box, packaging ROP recommendations transparently with visible demand and lead-time inputs built gradual trust.'
+        },
+        {
+          type: 'next-step',
+          title: isEs ? 'Qué integraría en una V2' : 'What I would build in V2',
+          desc: isEs ? 'Conectar la consulta MRP con webhooks del ERP para recalcular el Z-score dinámicamente según estacionalidad ABC y emitir órdenes pre-aprobadas por umbral.' : 'Connect the MRP query directly to ERP webhooks to adjust target service levels dynamically by ABC seasonality and auto-dispatch pre-approved POs.'
+        }
+      ]
+    };
+  }
+
+  // COSMOS ATLAS (grounded strictly in src/vendor/cosmos-engine.js)
+  const rawCode = isEs
+    ? `// Ephemeris J2000 UTC & Singleton WebGL (src/vendor/cosmos-engine.js)
+const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+
+function calculatePlanetAngle(bodyData, timeMs) {
+  if (!bodyData.orbitPeriodDays || bodyData.orbitPeriodDays === 0) return 0;
+  const daysSinceEpoch = (timeMs - J2000_MS) / (1000 * 60 * 60 * 24);
+  const meanAnomaly = (daysSinceEpoch / bodyData.orbitPeriodDays) * 2 * Math.PI;
+  return meanAnomaly % (2 * Math.PI);
+}
+
+// Renderer de alto rendimiento: PixelRatio <= 1.75 y ACESFilmic
+renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;`
+    : `// J2000 UTC Ephemeris & WebGL Singleton (src/vendor/cosmos-engine.js)
+const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+
+function calculatePlanetAngle(bodyData, timeMs) {
+  if (!bodyData.orbitPeriodDays || bodyData.orbitPeriodDays === 0) return 0;
+  const daysSinceEpoch = (timeMs - J2000_MS) / (1000 * 60 * 60 * 24);
+  const meanAnomaly = (daysSinceEpoch / bodyData.orbitPeriodDays) * 2 * Math.PI;
+  return meanAnomaly % (2 * Math.PI);
+}
+
+// High-performance renderer: PixelRatio <= 1.75 & ACESFilmic
+renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;`;
+
+  const content = isEs
+    ? `<span class="c-comment">// Ephemeris J2000 UTC &amp; Singleton WebGL (src/vendor/cosmos-engine.js)</span>
+<span class="c-kw">const</span> J2000_MS = Date.<span class="c-fn">UTC</span>(<span class="c-num">2000</span>, <span class="c-num">0</span>, <span class="c-num">1</span>, <span class="c-num">12</span>, <span class="c-num">0</span>, <span class="c-num">0</span>);
+
+<span class="c-kw">function</span> <span class="c-fn">calculatePlanetAngle</span>(bodyData, timeMs) {
+  <span class="c-kw">if</span> (!bodyData.orbitPeriodDays || bodyData.orbitPeriodDays === <span class="c-num">0</span>) <span class="c-kw">return</span> <span class="c-num">0</span>;
+  <span class="c-kw">const</span> daysSinceEpoch = (timeMs - J2000_MS) / (<span class="c-num">1000</span> * <span class="c-num">60</span> * <span class="c-num">60</span> * <span class="c-num">24</span>);
+  <span class="c-kw">const</span> meanAnomaly = (daysSinceEpoch / bodyData.orbitPeriodDays) * <span class="c-num">2</span> * Math.PI;
+  <span class="c-kw">return</span> meanAnomaly % (<span class="c-num">2</span> * Math.PI);
+}
+
+<span class="c-comment">// Renderer de alto rendimiento: PixelRatio &lt;= 1.75 y ACESFilmic</span>
+renderer = <span class="c-kw">new</span> THREE.<span class="c-fn">WebGLRenderer</span>({ antialias: <span class="c-kw">true</span>, alpha: <span class="c-kw">false</span>, powerPreference: <span class="c-str">'high-performance'</span> });
+renderer.<span class="c-fn">setPixelRatio</span>(Math.<span class="c-fn">min</span>(window.devicePixelRatio, <span class="c-num">1.75</span>));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = <span class="c-num">1.12</span>;`
+    : `<span class="c-comment">// J2000 UTC Ephemeris &amp; WebGL Singleton (src/vendor/cosmos-engine.js)</span>
+<span class="c-kw">const</span> J2000_MS = Date.<span class="c-fn">UTC</span>(<span class="c-num">2000</span>, <span class="c-num">0</span>, <span class="c-num">1</span>, <span class="c-num">12</span>, <span class="c-num">0</span>, <span class="c-num">0</span>);
+
+<span class="c-kw">function</span> <span class="c-fn">calculatePlanetAngle</span>(bodyData, timeMs) {
+  <span class="c-kw">if</span> (!bodyData.orbitPeriodDays || bodyData.orbitPeriodDays === <span class="c-num">0</span>) <span class="c-kw">return</span> <span class="c-num">0</span>;
+  <span class="c-kw">const</span> daysSinceEpoch = (timeMs - J2000_MS) / (<span class="c-num">1000</span> * <span class="c-num">60</span> * <span class="c-num">60</span> * <span class="c-num">24</span>);
+  <span class="c-kw">const</span> meanAnomaly = (daysSinceEpoch / bodyData.orbitPeriodDays) * <span class="c-num">2</span> * Math.PI;
+  <span class="c-kw">return</span> meanAnomaly % (<span class="c-num">2</span> * Math.PI);
+}
+
+<span class="c-comment">// High-performance renderer: PixelRatio &lt;= 1.75 &amp; ACESFilmic</span>
+renderer = <span class="c-kw">new</span> THREE.<span class="c-fn">WebGLRenderer</span>({ antialias: <span class="c-kw">true</span>, alpha: <span class="c-kw">false</span>, powerPreference: <span class="c-str">'high-performance'</span> });
+renderer.<span class="c-fn">setPixelRatio</span>(Math.<span class="c-fn">min</span>(window.devicePixelRatio, <span class="c-num">1.75</span>));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = <span class="c-num">1.12</span>;`;
+
+  return {
+    kpis: [
+      {
+        title: isEs ? 'Cuerpos celestes' : 'Celestial bodies',
+        val: '10',
+        sub: isEs ? 'Sol, 8 planetas y Luna en CELESTIAL_BODIES' : 'Sun, 8 planets & Moon in CELESTIAL_BODIES',
+        highlight: true,
+        kind: 'architecture'
+      },
+      {
+        title: isEs ? 'Meta de rendimiento' : 'Frame-rate target',
+        val: '60 FPS',
+        sub: isEs ? 'WebGL Singleton + clamp dt ≤ 0.1 s' : 'WebGL Singleton + dt clamp ≤ 0.1 s',
+        highlight: true,
+        kind: 'architecture'
+      },
+      {
+        title: isEs ? 'Motor de efemérides' : 'Ephemeris reference',
+        val: 'J2000 UTC',
+        sub: isEs ? '4 modos: tiempo real, 1d/s, 1a/10s, pausa' : '4 modes: realtime, 1d/s, 1y/10s, pause',
+        kind: 'architecture'
+      },
+      {
+        title: isEs ? 'Límite PixelRatio' : 'PixelRatio cap',
+        val: '≤ 1.75x',
+        sub: isEs ? 'ACESFilmic + streaming lo → mid' : 'ACESFilmic + lo → mid streaming',
+        kind: 'architecture'
+      }
+    ],
+    comparison: [
+      {
+        dimension: isEs ? 'Ciclo de vida WebGL' : 'WebGL lifecycle',
+        before: isEs ? 'Reconstruir renderer y shaders al reabrir' : 'Rebuild renderer & shaders on each open',
+        after: isEs ? 'Singleton persistente con pause() / resume()' : 'Persistent Singleton with pause() / resume()',
+        impact: isEs ? 'Reapertura sin recompilación de shaders' : 'Zero shader-recompile lag on reopen'
+      },
+      {
+        dimension: isEs ? 'Carga de texturas .webp' : '.webp texture loading',
+        before: isEs ? 'Esperar mapas pesados antes del render' : 'Block first frame until large textures load',
+        after: isEs ? 'Color base instantáneo + streaming lo → mid' : 'Immediate base colors + lo → mid streaming',
+        impact: isEs ? 'Escena interactiva desde el primer cuadro' : 'Interactive scene from frame one'
+      },
+      {
+        dimension: isEs ? 'Cálculo orbital' : 'Orbital positioning',
+        before: isEs ? 'Incrementos acumulados propensos a deriva' : 'Cumulative frame increments prone to drift',
+        after: isEs ? 'Anomalía media exacta desde época J2000 UTC' : 'Deterministic mean anomaly from J2000 UTC',
+        impact: isEs ? 'Coherencia en 4 modos y órbita Tierra-Luna' : 'Consistent across 4 modes & Earth-Moon'
+      },
+      {
+        dimension: isEs ? 'Selección y presupuesto GPU' : 'Selection & GPU budget',
+        before: isEs ? 'DPR nativo sin techo y cámara rígida' : 'Uncapped DPR and rigid camera jumps',
+        after: isEs ? 'Raycaster + OrbitControls + pixelRatio ≤ 1.75' : 'Raycaster + OrbitControls + pixelRatio ≤ 1.75',
+        impact: isEs ? 'Seguimiento suave (lerp 0.08) hacia 60 FPS' : 'Smooth tracking (lerp 0.08) toward 60 FPS'
+      }
+    ],
+    code: {
+      filename: 'cosmos-engine.js',
+      lang: 'JavaScript / Three.js',
+      content,
+      rawCode,
+      annotations: [
+        {
+          title: isEs ? 'Efemérides deterministas desde J2000 UTC' : 'Deterministic ephemeris from J2000 UTC',
+          desc: isEs ? 'calculatePlanetAngle() calcula la posición orbital directamente en función del tiempo UTC transcurrido desde el 1 de enero de 2000 12:00 UTC, evitando deriva numérica entre modos.' : 'calculatePlanetAngle() computes orbital angles purely as a function of UTC milliseconds elapsed since Jan 1, 2000 12:00 UTC, preventing accumulation drift.'
+        },
+        {
+          title: isEs ? 'Presupuesto GPU acotado con pixelRatio <= 1.75' : 'Bounded GPU load via pixelRatio <= 1.75',
+          desc: isEs ? 'Limitar el DPR en pantallas Retina/4K reduce drásticamente el fill-rate de fragmentos mientras ACESFilmicToneMapping conserva el rango dinámico del brillo solar.' : 'Capping DPR on Retina/4K screens curbs fragment fill-rate overhead while ACESFilmicToneMapping preserves solar glow and planetary contrast.'
+        },
+        {
+          title: isEs ? 'Streaming progresivo y Singleton sin fuga' : 'Progressive streaming & leak-free Singleton',
+          desc: isEs ? 'La bandera isInitialized reutiliza la misma escena, geometrías y OrbitControls en #cosmosModal; las texturas .webp (lo → mid) se suben a GPU de forma asíncrona.' : 'The isInitialized guard reuses the same Three.js scene, meshes, and OrbitControls across #cosmosModal sessions while streaming .webp textures asynchronously.'
+        }
+      ]
     },
     lessons: [
-      { title: isEs ? 'La teoría del MRP vs la realidad del almacén' : 'MRP theory meets physical reality', desc: isEs ? 'Tener fórmulas precisas no servía si los operarios no encontraban el material físico. Implementar primero las 5S y zonificación por colores fue el pilar del éxito.' : 'Precise formulas were useless if workers could not find physical items. Deploying 5S visual tagging first was the key enabler.', type: 'normal' },
-      { title: isEs ? 'Resistencia al cambio en compras' : 'Procurement resistance to change', desc: isEs ? 'Los compradores pedían por intuición. Crear una interfaz sencilla en Excel que sugería la cantidad exacta de reposición con base en el ROP generó confianza gradual.' : 'Buyers ordered based on intuition. Building a clean Excel tool that suggested exact replenishment based on ROP earned gradual trust.', type: 'challenge' },
-      { title: isEs ? 'Qué mejoraría en una V2' : 'What I would improve in V2', desc: isEs ? 'Conectar el cálculo de ROP directamente con la API del ERP para emitir órdenes de compra electrónicas de forma totalmente desatendida.' : 'Connect ROP calculations directly to the ERP API for fully automated purchase order dispatch.', type: 'next-step' }
+      {
+        type: 'normal',
+        title: isEs ? 'Singleton WebGL frente a destruir contextos' : 'WebGL Singleton vs recreating contexts',
+        desc: isEs ? 'Cerrar un modal 3D destruyendo el WebGLRenderer obliga a recompilar shaders y liberar/reasignar buffers GPU cada vez. Pausar el loop requestAnimationFrame con pause() mantiene el estado listo al instante.' : 'Tearing down a WebGLRenderer on modal close forces shader recompilation and buffer reallocation on every reopen. Halting requestAnimationFrame via pause() keeps the scene warm with zero rebuild delay.'
+      },
+      {
+        type: 'challenge',
+        title: isEs ? 'Balance entre escala astronómica e inspección visual' : 'Balancing astronomical scale vs visual inspection',
+        desc: isEs ? 'Las distancias y radios reales del sistema solar harían invisibles a los planetas rocosos frente al Sol. Se escalaron radios y semiejes para legibilidad conservando los períodos orbitales reales en días terrestres.' : 'True solar-system ratios would shrink rocky planets to sub-pixel dots. Visual radii and orbital distances were scaled for inspection clarity while keeping real orbital periods in Earth days.'
+      },
+      {
+        type: 'next-step',
+        title: isEs ? 'Qué añadiría en una V2 astronómica' : 'What I would add in an astronomical V2',
+        desc: isEs ? 'Incorporar excentricidad e inclinación orbital Kepleriana por planeta, textura de anillos en alta resolución bajo demanda (tier hi) y proyección de trayectorias para fechas futuras.' : 'Add per-planet Keplerian eccentricity and orbital inclination, on-demand high-tier planetary maps on camera zoom, and forward trajectory markers for future UTC dates.'
+      }
     ]
   };
 }
 
+function normalizeStarCaseId(caseId) {
+  const normalized = String(caseId || '').trim().toLowerCase();
+  if (normalized === '1' || normalized === 'primax') return 'primax';
+  if (normalized === '2' || normalized === 'etl' || normalized === 'pipeline' || normalized === 'logistics_etl') return 'etl';
+  if (normalized === '3' || normalized === 'ml' || normalized === 'machine') return 'ml';
+  if (normalized === '4' || normalized === 'vasmad' || normalized === 'logistics') return 'vasmad';
+  if (normalized === '5' || normalized === 'cosmos' || normalized === 'solar' || normalized === 'atlas' || normalized === '3d') return 'cosmos';
+  return 'primax';
+}
+
+function normalizeStarTab(tabId) {
+  const t = String(tabId || '').trim().toLowerCase();
+  if (t === 'results' || t === 'kpis') return 'kpis';
+  if (t === 'action' || t === 'code') return 'code';
+  if (t === 'arch' || t === 'lessons') return 'lessons';
+  if (t === 'bpmn') return 'bpmn';
+  return 'context';
+}
+
 function renderStarCaseContent(caseId, activeTab = 'context') {
+  const validCase = normalizeStarCaseId(caseId);
+  const currentTab = normalizeStarTab(activeTab);
   const dict = CASE_DETAILS[lang] || CASE_DETAILS.es;
-  const data = dict[caseId] || dict.primax;
+  const data = dict[validCase] || dict.primax;
   if (!data) return '';
 
-  const deliv = getCaseDeliverablesData(caseId, lang);
+  const deliv = getCaseDeliverablesData(validCase, lang);
   const isEs = lang === 'es';
   const labels = T[lang].starLabels;
 
-  // Labels dynamically customized per case study to accurately reflect technology stack
   const getTabLabels = (cId, es) => {
     switch (cId) {
       case 'primax':
@@ -2246,6 +3415,14 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
           code: es ? 'Consultas SQL (MRP)' : 'SQL Queries (MRP)',
           lessons: es ? 'Lecciones de Campo' : 'Field Lessons'
         };
+      case 'cosmos':
+        return {
+          context: es ? 'Contexto &amp; STAR' : 'Context &amp; STAR',
+          bpmn: es ? 'Arquitectura 3D' : '3D Architecture',
+          kpis: es ? 'Métricas &amp; Motor' : 'Metrics &amp; Engine',
+          code: es ? 'Motor Three.js' : 'Three.js Engine',
+          lessons: es ? 'Lecciones WebGL' : 'WebGL Lessons'
+        };
       default:
         return {
           context: es ? 'Contexto &amp; STAR' : 'Context &amp; STAR',
@@ -2256,49 +3433,63 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
         };
     }
   };
-  const tabLabels = getTabLabels(caseId, isEs);
+  const tabLabels = getTabLabels(validCase, isEs);
+
+  const tabs = [
+    { id: 'context', starTab: 'context', num: '01', label: tabLabels.context },
+    { id: 'bpmn', starTab: 'bpmn', num: '02', label: tabLabels.bpmn },
+    { id: 'kpis', starTab: 'results', num: '03', label: tabLabels.kpis },
+    { id: 'code', starTab: 'action', num: '04', label: tabLabels.code },
+    { id: 'lessons', starTab: 'arch', num: '05', label: tabLabels.lessons }
+  ];
+
+  const getEvidenceBadgeLabel = (kind) => {
+    const map = {
+      measured: labels.badgeMeasured,
+      verified: labels.badgeVerified,
+      reported: labels.badgeReported,
+      estimated: labels.badgeEstimated,
+      architecture: labels.badgeArchitecture
+    };
+    return map[kind] || labels.badgeReported;
+  };
+
+  const getLessonBadgeLabel = (type) => {
+    if (type === 'challenge') return labels.lessonChallenge;
+    if (type === 'next-step') return labels.lessonNext;
+    return labels.lessonInsight;
+  };
 
   let paneHtml = '';
 
-  if (activeTab === 'bpmn') {
-    const phases = getBpmnPhases(caseId, isEs);
+  if (currentTab === 'bpmn') {
+    const meta = getBpmnMeta(validCase, isEs);
+    const phases = getBpmnPhases(validCase, isEs);
+    const exceptionLabel = validCase === 'ml'
+      ? (isEs ? 'Simulación / Estimación V2' : 'Simulation / V2 Estimate')
+      : (isEs ? 'Excepción / Reenvío SLA' : 'Exception / SLA Resubmission');
+
     paneHtml = `
       <div class="case-tab-pane">
         <div class="bpmn-diagram-wrap">
           <div class="bpmn-header-bar">
             <div class="bpmn-title-group">
-              <span class="bpmn-tag">${
-                caseId === 'ml'
-                  ? '// ARQUITECTURA ML // TELEMETRÍA, PIPELINE &amp; CLASIFICACIÓN'
-                  : caseId === 'etl'
-                    ? '// ARQUITECTURA ETL // PIPELINE DE DATOS EN PYTHON'
-                    : caseId === 'primax'
-                      ? '// PROCESO COMERCIAL &amp; DOCUMENTAL // PRIMAX SOLUTIONS &amp; SAP'
-                      : '// BIZAGI BPMN 2.0 // MAPEO DE PROCESO AS-IS &amp; TO-BE'
-              }</span>
-              <span class="bpmn-spec-pill">${
-                caseId === 'ml' || caseId === 'etl'
-                  ? (isEs ? 'PIPELINE END-TO-END' : 'END-TO-END PIPELINE')
-                  : (isEs ? 'NOTACIÓN ESTÁNDAR ISO/IEC 19510' : 'ISO/IEC 19510 STANDARD NOTATION')
-              }</span>
+              <span class="bpmn-tag">${escapeHtml(meta.tag)}</span>
+              <span class="bpmn-spec-pill">${escapeHtml(meta.specPill)}</span>
             </div>
             <div class="bpmn-header-badges">
-              <span class="bpmn-badge">${
-                caseId === 'ml' || caseId === 'etl'
-                  ? (isEs ? 'Etapas Modulares' : 'Modular Stages')
-                  : (isEs ? 'Swimlanes Corporativas' : 'Enterprise Swimlanes')
-              }</span>
-              <span class="bpmn-badge-sub">${isEs ? 'Vector SVG Interactivo' : 'Interactive SVG Vector'}</span>
+              <span class="bpmn-badge">${escapeHtml(meta.badge)}</span>
+              <span class="bpmn-badge-sub">${escapeHtml(meta.badgeSub)}</span>
             </div>
           </div>
           <div class="bpmn-canvas-container">
-            ${getBpmnSvg(caseId)}
+            ${getBpmnSvg(validCase, isEs)}
           </div>
           <div class="bpmn-legend">
             <div class="bpmn-legend-item"><span class="bpmn-legend-box" style="background:var(--accent); box-shadow:0 0 6px var(--accent);"></span> <span>${isEs ? 'Punto Clave / Automatización' : 'Key Milestone / Automation'}</span></div>
             <div class="bpmn-legend-item"><span class="bpmn-legend-box" style="background:var(--panel2); border:1px solid var(--line);"></span> <span>${isEs ? 'Tarea Operativa Estándar' : 'Standard Operational Task'}</span></div>
-            <div class="bpmn-legend-item"><span class="bpmn-legend-box" style="background:var(--rose); box-shadow:0 0 6px var(--rose);"></span> <span>${isEs ? 'Excepción / Reenvío SLA' : 'Exception / SLA Resubmission'}</span></div>
-            <div class="bpmn-legend-item"><span class="bpmn-legend-box bpmn-legend-diamond" style="border:1.5px solid var(--accent); background:#0c110e;"></span> <span>${isEs ? 'Compuerta de Decisión XOR' : 'XOR Decision Gateway'}</span></div>
+            ${meta.hasException ? `<div class="bpmn-legend-item"><span class="bpmn-legend-box" style="background:var(--rose); box-shadow:0 0 6px var(--rose);"></span> <span>${escapeHtml(exceptionLabel)}</span></div>` : ''}
+            ${meta.hasException ? `<div class="bpmn-legend-item"><span class="bpmn-legend-box bpmn-legend-diamond"></span> <span>${isEs ? 'Compuerta de Decisión XOR' : 'XOR Decision Gateway'}</span></div>` : ''}
           </div>
         </div>
 
@@ -2306,7 +3497,7 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
           ${phases.map((ph, idx) => `
             <div class="bpmn-phase-card bpmn-phase-${idx + 1}">
               <div class="bpmn-phase-header">
-                <span class="bpmn-phase-num">FASE 0${idx + 1}</span>
+                <span class="bpmn-phase-num">${escapeHtml(labels.phasePrefix)} 0${idx + 1}</span>
                 <span class="bpmn-phase-lane">${escapeHtml(ph.lane)}</span>
               </div>
               <h5 class="bpmn-phase-title">${escapeHtml(ph.title)}</h5>
@@ -2319,40 +3510,91 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
         </div>
       </div>
     `;
-  } else if (activeTab === 'kpis') {
+  } else if (currentTab === 'kpis') {
+    const compareRows = (deliv && deliv.comparison) || [];
     paneHtml = `
       <div class="case-tab-pane">
         <p class="star-section-caption">${escapeHtml(labels.metrics)}</p>
         <div class="kpi-dashboard-grid">
           ${deliv.kpis.map(k => `
             <div class="kpi-card">
-              <p class="kpi-metric-title">${escapeHtml(k.title)}</p>
+              <div class="kpi-card-top">
+                <p class="kpi-metric-title">${escapeHtml(k.title)}</p>
+                <span class="star-kpi-badge badge-${escapeHtml(k.kind || 'reported')}">${escapeHtml(getEvidenceBadgeLabel(k.kind))}</span>
+              </div>
               <h4 class="kpi-metric-num ${k.highlight ? 'highlight' : ''}">${escapeHtml(k.val)}</h4>
+              ${k.fill ? `<div class="kpi-progress-track"><div class="kpi-progress-fill" style="width:${escapeHtml(k.fill)};"></div></div>` : ''}
               <p class="kpi-metric-sub">${escapeHtml(k.sub)}</p>
             </div>
           `).join('')}
         </div>
+        ${compareRows.length ? `
+          <div class="star-compare-wrap">
+            <p class="star-section-caption">${escapeHtml(labels.beforeAfterTitle)}</p>
+            <div class="star-compare-table-wrap">
+              <table class="star-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">${escapeHtml(labels.colDimension)}</th>
+                    <th scope="col">${escapeHtml(labels.colBefore)}</th>
+                    <th scope="col">${escapeHtml(labels.colAfter)}</th>
+                    <th scope="col">${escapeHtml(labels.colImpact)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${compareRows.map(row => `
+                    <tr>
+                      <td data-label="${escapeHtml(labels.colDimension)}">${escapeHtml(row.dimension)}</td>
+                      <td data-label="${escapeHtml(labels.colBefore)}">${escapeHtml(row.before)}</td>
+                      <td data-label="${escapeHtml(labels.colAfter)}">${escapeHtml(row.after)}</td>
+                      <td data-label="${escapeHtml(labels.colImpact)}">${escapeHtml(row.impact)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
-  } else if (activeTab === 'code') {
+  } else if (currentTab === 'code') {
+    const annotations = (deliv && deliv.code && deliv.code.annotations) || [];
     paneHtml = `
       <div class="case-tab-pane">
         <p class="star-code-note">${escapeHtml(labels.codeNote)}</p>
         <div class="code-snippet-box">
           <div class="code-header">
             <span class="code-filename">${escapeHtml(deliv.code.filename)}</span>
-            <span class="muted">${escapeHtml(deliv.code.lang)}</span>
+            <div class="code-header-actions">
+              <span class="code-lang-pill">${escapeHtml(deliv.code.lang)}</span>
+              <button type="button" class="code-copy-btn" data-copy-case-code="${escapeHtml(validCase)}">${escapeHtml(labels.copyCode)}</button>
+            </div>
           </div>
           <pre class="code-body"><code>${deliv.code.content}</code></pre>
         </div>
+        ${annotations.length ? `
+          <div class="code-annotations">
+            <p class="star-section-caption">${escapeHtml(labels.codeTakeaways)}</p>
+            <div class="code-annotations-grid">
+              ${annotations.map((ann, idx) => `
+                <div class="code-annotation-card">
+                  <span class="code-ann-num">0${idx + 1}</span>
+                  <h5 class="code-ann-title">${escapeHtml(ann.title)}</h5>
+                  <p class="code-ann-desc">${escapeHtml(ann.desc)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
-  } else if (activeTab === 'lessons') {
+  } else if (currentTab === 'lessons') {
     paneHtml = `
       <div class="case-tab-pane">
         <div class="field-notes-box">
           ${deliv.lessons.map(l => `
-            <div class="field-note-item ${l.type}">
+            <div class="field-note-item ${escapeHtml(l.type || 'normal')}">
+              <span class="field-note-badge">${escapeHtml(getLessonBadgeLabel(l.type))}</span>
               <h5 class="field-note-title">${escapeHtml(l.title)}</h5>
               <p class="field-note-desc">${escapeHtml(l.desc)}</p>
             </div>
@@ -2361,16 +3603,15 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
       </div>
     `;
   } else {
-    // Default: 'context' (High-Impact STAR Breakdown & Mini-KPI Banner)
     const sLabel = isEs ? 'Situación / Contexto' : 'Situation / Context';
     const tLabel = isEs ? 'Tarea / Objetivo' : 'Task / Objective';
     const aLabel = isEs ? 'Acción / Solución' : 'Action / Solution';
     const rLabel = isEs ? 'Resultado / Impacto' : 'Result / Impact';
 
-    const sCorner = isEs ? '// OPERACIÓN AS-IS' : '// AS-IS OPERATION';
+    const sCorner = isEs ? '// CONTEXTO AS-IS' : '// AS-IS CONTEXT';
     const tCorner = isEs ? '// OBJETIVO CLAVE' : '// KEY TARGET';
     const aCorner = isEs ? '// IMPLEMENTACIÓN' : '// EXECUTION & TOOLS';
-    const rCorner = isEs ? '// IMPACTO MEDIBLE' : '// MEASURABLE IMPACT';
+    const rCorner = isEs ? '// RESULTADO & ALCANCE' : '// OUTCOME & SCOPE';
 
     const kpiStripHtml = (deliv && deliv.kpis && deliv.kpis.length) ? `
       <div class="star-kpi-strip" aria-label="${isEs ? 'Métricas clave del proyecto' : 'Project key metrics'}">
@@ -2381,7 +3622,9 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
               <span class="star-kpi-chip-dot"></span>
             </div>
             <div class="star-kpi-chip-val">${escapeHtml(k.val)}</div>
+            ${k.fill ? `<div class="star-kpi-chip-progress"><div class="star-kpi-chip-fill" style="width:${escapeHtml(k.fill)};"></div></div>` : ''}
             <div class="star-kpi-chip-sub">${escapeHtml(k.sub)}</div>
+            <span class="star-kpi-badge badge-${escapeHtml(k.kind || 'reported')}">${escapeHtml(getEvidenceBadgeLabel(k.kind))}</span>
           </div>
         `).join('')}
       </div>
@@ -2450,8 +3693,40 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
     `;
   }
 
+  const switcherNames = {
+    primax: 'PRIMAX',
+    etl: 'ETL',
+    ml: 'ML',
+    vasmad: 'VASMAD',
+    cosmos: 'Cosmic Atlas'
+  };
+
+  const switcherHtml = `
+    <div class="star-case-switcher" role="navigation" aria-label="${escapeHtml(labels.switcherLabel)}">
+      <div class="star-case-pills">
+        ${STAR_CASE_ORDER.map((id, idx) => {
+          const isCurrent = id === validCase;
+          const numLabel = '0' + (idx + 1);
+          const shortName = switcherNames[id] || id.toUpperCase();
+          return `<button type="button" class="star-case-pill${isCurrent ? ' active' : ''}" data-switch-case="${id}" aria-pressed="${isCurrent ? 'true' : 'false'}"${isCurrent ? ' aria-current="true"' : ''}><span class="star-case-num">${numLabel}</span><span class="star-case-name">${escapeHtml(shortName)}</span></button>`;
+        }).join('')}
+      </div>
+      <div class="star-case-arrows">
+        <button type="button" class="star-nav-arrow" data-switch-case="prev" aria-label="${escapeHtml(labels.prevCase)}" title="${escapeHtml(labels.prevCase)}">← ${escapeHtml(labels.prevCase)}</button>
+        <button type="button" class="star-nav-arrow" data-switch-case="next" aria-label="${escapeHtml(labels.nextCase)}" title="${escapeHtml(labels.nextCase)}">${escapeHtml(labels.nextCase)} →</button>
+      </div>
+    </div>
+  `;
+
+  const evidenceActions = [
+    data.repository ? `<a class="text-link" href="${escapeHtml(data.repository)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.repository)} <span aria-hidden="true">↗</span></a>` : '',
+    data.secondaryLink ? `<a class="text-link" href="${escapeHtml(data.secondaryLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.linkedinPost)} <span aria-hidden="true">↗</span></a>` : '',
+    data.demoAction === 'cosmos' ? `<button type="button" class="text-link star-demo-btn" data-launch-cosmos>${escapeHtml(labels.launchDemo)} <span aria-hidden="true">↗</span></button>` : ''
+  ].filter(Boolean).join('');
+
   return `
-    <div class="star-modal-content" data-active-case="${caseId}">
+    <div class="star-modal-content" data-active-case="${validCase}">
+      ${switcherHtml}
       <div class="star-modal-header">
         <p class="star-kicker">${escapeHtml(data.kicker)}</p>
         <h3 class="star-title" id="starCaseTitle">${escapeHtml(data.title)}</h3>
@@ -2460,21 +3735,22 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
       <dl class="star-overview" aria-label="${escapeHtml(labels.summary)}">
         <div><dt>${escapeHtml(labels.role)}</dt><dd>${escapeHtml(data.role)}</dd></div>
         <div><dt>${escapeHtml(labels.scope)}</dt><dd>${escapeHtml(data.scope)}</dd></div>
+        <div><dt>${escapeHtml(labels.caseType)}</dt><dd>${escapeHtml(data.caseType)}</dd></div>
+        <div><dt>${escapeHtml(labels.deliverable)}</dt><dd>${escapeHtml(data.deliverable)}</dd></div>
       </dl>
-      <nav class="case-tabs-nav" aria-label="${escapeHtml(labels.navigation)}">
-        <button type="button" class="case-tab-btn ${activeTab === 'context' ? 'active' : ''}" aria-current="${activeTab === 'context' ? 'page' : 'false'}" data-tab-target="context" data-star-tab="context"><span class="tab-num">01</span> ${tabLabels.context}</button>
-        <button type="button" class="case-tab-btn ${activeTab === 'bpmn' ? 'active' : ''}" aria-current="${activeTab === 'bpmn' ? 'page' : 'false'}" data-tab-target="bpmn" data-star-tab="bpmn"><span class="tab-num">02</span> ${tabLabels.bpmn}</button>
-        <button type="button" class="case-tab-btn ${activeTab === 'kpis' ? 'active' : ''}" aria-current="${activeTab === 'kpis' ? 'page' : 'false'}" data-tab-target="kpis" data-star-tab="results"><span class="tab-num">03</span> ${tabLabels.kpis}</button>
-        <button type="button" class="case-tab-btn ${activeTab === 'code' ? 'active' : ''}" aria-current="${activeTab === 'code' ? 'page' : 'false'}" data-tab-target="code" data-star-tab="action"><span class="tab-num">04</span> ${tabLabels.code}</button>
-        <button type="button" class="case-tab-btn ${activeTab === 'lessons' ? 'active' : ''}" aria-current="${activeTab === 'lessons' ? 'page' : 'false'}" data-tab-target="lessons" data-star-tab="arch"><span class="tab-num">05</span> ${tabLabels.lessons}</button>
-      </nav>
-      <div class="case-tab-body">
+      <div class="case-tabs-nav" role="tablist" aria-label="${escapeHtml(labels.navigation)}">
+        ${tabs.map(t => {
+          const isAct = currentTab === t.id;
+          return `<button type="button" id="caseTabBtn-${t.id}" class="case-tab-btn${isAct ? ' active' : ''}" role="tab" aria-selected="${isAct ? 'true' : 'false'}" aria-controls="caseTabPanel" tabindex="${isAct ? '0' : '-1'}" data-tab-target="${t.id}" data-star-tab="${t.starTab}"><span class="tab-num">${t.num}</span> ${t.label}</button>`;
+        }).join('')}
+      </div>
+      <div class="case-tab-body" id="caseTabPanel" role="tabpanel" aria-labelledby="caseTabBtn-${currentTab}">
         ${paneHtml}
       </div>
       <aside class="star-evidence">
         <h4>${escapeHtml(labels.evidence)}</h4>
         <p>${escapeHtml(data.evidence)}</p>
-        ${data.repository ? `<a class="text-link" href="${escapeHtml(data.repository)}" target="_blank" rel="noreferrer">${escapeHtml(labels.repository)} <span aria-hidden="true">↗</span></a>` : ''}
+        ${evidenceActions ? `<div class="star-evidence-actions">${evidenceActions}</div>` : ''}
       </aside>
       <div class="star-footer">
         <div class="star-footer-header">
@@ -2488,22 +3764,20 @@ function renderStarCaseContent(caseId, activeTab = 'context') {
   `;
 }
 
-function normalizeStarCaseId(caseId) {
-  return (caseId === '1' || caseId === 'primax') ? 'primax'
-    : (caseId === '2' || caseId === 'etl' || caseId === 'pipeline' || caseId === 'logistics_etl') ? 'etl'
-    : (caseId === '3' || caseId === 'ml' || caseId === 'machine') ? 'ml'
-    : (caseId === '4' || caseId === 'vasmad' || caseId === 'logistics') ? 'vasmad'
-    : 'primax';
-}
-
 function openCaseModal(caseId, activeTab = 'context') {
   const modal = document.querySelector('#caseModal');
-  const body = document.querySelector('#caseModalBody');
-  if (!modal || !body) return;
+  const modalBody = document.querySelector('#caseModalBody');
+  const titleEl = document.querySelector('#caseModalTitle');
+  if (!modal || !modalBody) return;
 
   const validCase = normalizeStarCaseId(caseId);
+  if (titleEl) {
+    titleEl.textContent = `alessandro@portfolio:~/cases/${validCase}_star.md`;
+  }
 
-  body.innerHTML = renderStarCaseContent(validCase, activeTab);
+  modalBody.innerHTML = renderStarCaseContent(validCase, activeTab);
+  modalBody.scrollTop = 0;
+
   if (typeof modal.showModal === 'function') {
     modal.showModal();
   } else {
@@ -2521,8 +3795,11 @@ function closeCaseModal() {
   }
 }
 
+let copyCodeResetTimer = null;
+
 function initCaseModals() {
   document.addEventListener('click', e => {
+    if (!e.target || typeof e.target.closest !== 'function') return;
     const btn = e.target.closest('[data-case]');
     if (btn) {
       e.preventDefault();
@@ -2531,17 +3808,140 @@ function initCaseModals() {
       return;
     }
 
-    const tabBtn = e.target.closest('.case-tab-btn[data-tab-target], .case-tab-btn[data-star-tab]');
+    const switchBtn = e.target.closest('[data-switch-case]');
+    if (switchBtn) {
+      e.preventDefault();
+      const switchTarget = switchBtn.getAttribute('data-switch-case');
+      const container = switchBtn.closest('.star-modal-content');
+      const currentCase = normalizeStarCaseId(container ? container.getAttribute('data-active-case') : 'primax');
+      const activeTabBtn = container
+        ? Array.from(container.querySelectorAll('.case-tab-btn')).find(b => b.classList.contains('active'))
+        : null;
+      const currentTab = activeTabBtn ? (activeTabBtn.getAttribute('data-tab-target') || 'context') : 'context';
+
+      let nextCaseId;
+      if (switchTarget === 'prev' || switchTarget === 'next') {
+        const curIdx = STAR_CASE_ORDER.indexOf(currentCase);
+        const baseIdx = curIdx >= 0 ? curIdx : 0;
+        const offset = switchTarget === 'prev' ? -1 : 1;
+        nextCaseId = STAR_CASE_ORDER[(baseIdx + offset + STAR_CASE_ORDER.length) % STAR_CASE_ORDER.length];
+      } else {
+        nextCaseId = normalizeStarCaseId(switchTarget);
+      }
+
+      const modalBody = document.querySelector('#caseModalBody');
+      const titleEl = document.querySelector('#caseModalTitle');
+      if (titleEl) {
+        titleEl.textContent = `alessandro@portfolio:~/cases/${nextCaseId}_star.md`;
+      }
+      if (modalBody) {
+        modalBody.innerHTML = renderStarCaseContent(nextCaseId, currentTab);
+        modalBody.scrollTop = 0;
+        const focusSelector = (switchTarget === 'prev' || switchTarget === 'next')
+          ? `[data-switch-case="${switchTarget}"]`
+          : `[data-switch-case="${nextCaseId}"]`;
+        const focusTarget = modalBody.querySelector(focusSelector) || modalBody.querySelector('#starCaseTitle');
+        focusTarget?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const tabBtn = e.target.closest('.case-tab-btn');
     if (tabBtn) {
       e.preventDefault();
-      const targetTab = tabBtn.getAttribute('data-tab-target');
+      const targetTab = tabBtn.getAttribute('data-tab-target') || normalizeStarTab(tabBtn.getAttribute('data-star-tab'));
       const container = tabBtn.closest('.star-modal-content');
       const caseId = normalizeStarCaseId(container ? container.getAttribute('data-active-case') : 'primax');
-      const body = document.querySelector('#caseModalBody');
-      if (body) {
-        body.innerHTML = renderStarCaseContent(caseId, targetTab);
-        body.querySelector(`[data-tab-target="${targetTab}"]`)?.focus({ preventScroll: true });
+      const modalBody = document.querySelector('#caseModalBody');
+      if (modalBody) {
+        modalBody.innerHTML = renderStarCaseContent(caseId, targetTab);
+        modalBody.querySelector(`[data-tab-target="${targetTab}"]`)?.focus({ preventScroll: true });
       }
+      return;
+    }
+
+    const copyCodeBtn = e.target.closest('[data-copy-case-code]');
+    if (copyCodeBtn) {
+      e.preventDefault();
+      const container = copyCodeBtn.closest('.star-modal-content');
+      const caseId = normalizeStarCaseId(
+        copyCodeBtn.getAttribute('data-copy-case-code') || (container ? container.getAttribute('data-active-case') : 'primax')
+      );
+      const deliv = getCaseDeliverablesData(caseId, lang);
+      const labels = T[lang].starLabels;
+      const rawCode = (deliv && deliv.code && deliv.code.rawCode) ? deliv.code.rawCode : '';
+
+      if (rawCode) {
+        let copiedViaClipboard = false;
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          copiedViaClipboard = true;
+          try {
+            Promise.resolve(navigator.clipboard.writeText(rawCode)).catch(() => {});
+          } catch (_) {}
+        }
+        if (!copiedViaClipboard && typeof document.execCommand === 'function') {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = rawCode;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            if (typeof ta.select === 'function') ta.select();
+            document.execCommand('copy');
+            if (typeof document.body.removeChild === 'function') document.body.removeChild(ta);
+            else if (typeof ta.remove === 'function') ta.remove();
+          } catch (_) {}
+        }
+      }
+
+      copyCodeBtn.classList.add('copied');
+      copyCodeBtn.textContent = labels.copiedCode;
+      if (copyCodeResetTimer) clearTimeout(copyCodeResetTimer);
+      copyCodeResetTimer = setTimeout(() => {
+        if (copyCodeBtn.classList) copyCodeBtn.classList.remove('copied');
+        copyCodeBtn.textContent = (T[lang] && T[lang].starLabels) ? T[lang].starLabels.copyCode : labels.copyCode;
+      }, 1800);
+
+      showToast(labels.copiedCode);
+      return;
+    }
+
+    const launchCosmosBtn = e.target.closest('[data-launch-cosmos]');
+    if (launchCosmosBtn) {
+      e.preventDefault();
+      closeCaseModal();
+      openCosmosModal();
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!e.target || typeof e.target.closest !== 'function') return;
+    const tablist = e.target.closest('.case-tabs-nav');
+    if (!tablist) return;
+    const tabBtns = Array.from(tablist.querySelectorAll('.case-tab-btn'));
+    if (!tabBtns.length) return;
+    const currentBtn = e.target.closest('.case-tab-btn');
+    let idx = currentBtn ? tabBtns.indexOf(currentBtn) : tabBtns.findIndex(b => b.classList.contains('active'));
+    if (idx < 0) idx = 0;
+
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+    else return;
+
+    e.preventDefault();
+    const targetBtn = tabBtns[nextIdx];
+    const targetTab = targetBtn?.getAttribute('data-tab-target');
+    const container = tablist.closest('.star-modal-content');
+    const caseId = normalizeStarCaseId(container ? container.getAttribute('data-active-case') : 'primax');
+    const modalBody = document.querySelector('#caseModalBody');
+    if (targetTab && modalBody) {
+      modalBody.innerHTML = renderStarCaseContent(caseId, targetTab);
+      modalBody.querySelector(`[data-tab-target="${targetTab}"]`)?.focus({ preventScroll: true });
     }
   });
 

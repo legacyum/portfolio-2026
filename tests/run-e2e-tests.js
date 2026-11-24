@@ -1568,8 +1568,11 @@ async function runAllTests() {
     const caseModal = doc.querySelector('#caseModal');
     assert(caseModal, '#caseModal dialog element must exist');
     const deepBtns = doc.querySelectorAll('.case-deep-btn, [data-case]');
-    assert(deepBtns.length >= 4, 'All 4 case studies must have STAR deep-dive trigger buttons');
-    logPass('Tier 1', 'T1-STR-01', 'Case Studies STAR Deep-Dive Buttons & Modal Container (4 cases)');
+    assert(deepBtns.length >= 5, 'All 5 case studies must have STAR deep-dive trigger buttons');
+    ['primax', 'etl', 'ml', 'vasmad', 'cosmos'].forEach(caseId => {
+      assert(doc.querySelector(`[data-case="${caseId}"]`), `Case trigger [data-case="${caseId}"] must exist`);
+    });
+    logPass('Tier 1', 'T1-STR-01', 'Case Studies STAR Deep-Dive Buttons & Modal Container (5 cases)');
   } catch (err) { logFail('Tier 1', 'T1-STR-01', 'Case Studies STAR Deep-Dive Buttons', err); }
 
   try {
@@ -1590,8 +1593,205 @@ async function runAllTests() {
     assert(etlBtn, 'ETL STAR button must exist');
     etlBtn.dispatchEvent(new env.win.Event('click'));
     assert(modalBody && modalBody.innerHTML.includes('48,833'), 'ETL STAR breakdown must cite 48,833 documents processed');
-    logPass('Tier 1', 'T1-STR-02', 'STAR Methodology Dynamic Rendering (PRIMAX, ETL 48K docs, ML, VASMAD)');
+    logPass('Tier 1', 'T1-STR-02', 'STAR Methodology Dynamic Rendering (PRIMAX, ETL 48K docs, ML, VASMAD, Cosmic Atlas)');
   } catch (err) { logFail('Tier 1', 'T1-STR-02', 'STAR Methodology Dynamic Rendering', err); }
+
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const caseModal = env.doc.querySelector('#caseModal');
+    const cosmosModal = env.doc.querySelector('#cosmosModal');
+    const modalBody = env.doc.querySelector('#caseModalBody');
+    const modalTitle = env.doc.querySelector('#caseModalTitle');
+    assert(caseModal && cosmosModal && modalBody && modalTitle, 'Modal elements must exist');
+
+    const allCases = ['primax', 'etl', 'ml', 'vasmad', 'cosmos'];
+    for (const caseId of allCases) {
+      const btn = env.doc.querySelector(`[data-case="${caseId}"]`);
+      assert(btn, `[data-case="${caseId}"] button must exist`);
+      btn.dispatchEvent(new env.win.Event('click'));
+      assert(caseModal.hasAttribute('open'), `#caseModal must open on click for ${caseId}`);
+      assert(modalTitle.textContent.includes(`cases/${caseId}_star.md`), `#caseModalTitle must update for ${caseId}`);
+      const activeContainer = modalBody.querySelector('.star-modal-content');
+      assert(activeContainer && activeContainer.getAttribute('data-active-case') === caseId, `Active case must be ${caseId}`);
+
+      const externalLinks = modalBody.querySelectorAll('a[href^="http"]');
+      if (['primax', 'vasmad', 'cosmos'].includes(caseId)) {
+        assert.strictEqual(externalLinks.length, 0, `Internal case ${caseId} must have ZERO fabricated external links`);
+      } else if (caseId === 'etl') {
+        assert.strictEqual(externalLinks.length, 2, 'ETL case must expose GitHub and LinkedIn links');
+        externalLinks.forEach(l => assert.strictEqual(l.getAttribute('rel'), 'noopener noreferrer'));
+      } else if (caseId === 'ml') {
+        assert.strictEqual(externalLinks.length, 1, 'ML case must expose GitHub link');
+        assert(externalLinks[0].getAttribute('href').includes('github.com/legacyum/analisis-fallas-maquinas'));
+        assert.strictEqual(externalLinks[0].getAttribute('rel'), 'noopener noreferrer');
+      }
+    }
+
+    // Cosmic Atlas must expose [data-launch-cosmos] (no external GitHub link) and hand off to #cosmosModal
+    const launchCosmosBtn = modalBody.querySelector('[data-launch-cosmos]');
+    assert(launchCosmosBtn, 'Cosmic Atlas modal must render [data-launch-cosmos]');
+    assert.strictEqual(modalBody.querySelectorAll('a[href*="github"]').length, 0, 'Cosmic Atlas must not contain external GitHub link');
+    launchCosmosBtn.dispatchEvent(new env.win.Event('click'));
+    assert(!caseModal.hasAttribute('open'), 'Clicking [data-launch-cosmos] must close #caseModal');
+    assert(cosmosModal.hasAttribute('open'), 'Clicking [data-launch-cosmos] must open #cosmosModal');
+    logPass('Tier 1', 'T1-STR-03', 'All 5 Cases Open #caseModal, Internal Link Policy & Cosmic Atlas [data-launch-cosmos] Handoff');
+  } catch (err) { logFail('Tier 1', 'T1-STR-03', 'All 5 Cases & Cosmic Atlas Handoff', err); }
+
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const modalBody = env.doc.querySelector('#caseModalBody');
+    const langBtn = env.doc.querySelector('#language');
+    const allCases = ['primax', 'etl', 'ml', 'vasmad', 'cosmos'];
+    const tabIds = ['context', 'bpmn', 'kpis', 'code', 'lessons'];
+    const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+    const spanishLeakRe = /\b(FASE|PATIO|Asesor|Asesores|Cartera|Facturas|Comparativa|Lecciones|Métricas|Medido|Verificado|Reportado|Estimado|Arquitectura|Siguiente caso|Caso anterior|Fallas|Descarga|Espacio|Quiebre|Rotación|Cuerpos|Modos|Pausa|Órbitas|Excepción|Reenvío|Carriles|Compuerta|Flujo|Inicio|Enviado|Ruteo|Desafío|Aprendizaje|Evidencia|Alcance|Entregable|Herramientas|Indicadores|Dimensión|Antes|Después|Copiar)\b/;
+
+    // Pass 1: ES across 5 cases x 5 tabs
+    for (const caseId of allCases) {
+      env.doc.querySelector(`[data-case="${caseId}"]`).dispatchEvent(new env.win.Event('click'));
+      for (const tabId of tabIds) {
+        const tabBtn = modalBody.querySelector(`[data-tab-target="${tabId}"]`);
+        assert(tabBtn, `Tab button ${tabId} must exist for ${caseId} (es)`);
+        tabBtn.dispatchEvent(new env.win.Event('click'));
+
+        if (tabId === 'context') {
+          assert.strictEqual(modalBody.querySelectorAll('.star-kpi-chip').length, 4, `${caseId} Tab 01 must have 4 KPI chips`);
+          assert.strictEqual(modalBody.querySelectorAll('.star-card').length, 4, `${caseId} Tab 01 must have 4 STAR cards`);
+        } else if (tabId === 'bpmn') {
+          const svgMatch = modalBody.innerHTML.match(/<svg class="bpmn-svg"[\s\S]*?<\/svg>/i);
+          assert(svgMatch, `${caseId} Tab 02 must render <svg class="bpmn-svg"> (es)`);
+          assert(!emojiRe.test(svgMatch[0]), `${caseId} BPMN SVG (es) must contain zero Unicode emojis`);
+          assert(!/#[0-9a-fA-F]{3,8}\b/.test(svgMatch[0]), `${caseId} BPMN SVG (es) must use CSS theme vars instead of hex colors`);
+          assert(modalBody.innerHTML.includes('FASE 01') && modalBody.innerHTML.includes('FASE 02') && modalBody.innerHTML.includes('FASE 03'), `${caseId} Tab 02 (es) must render FASE 01..03`);
+        } else if (tabId === 'kpis') {
+          assert.strictEqual(modalBody.querySelectorAll('.kpi-card').length, 4, `${caseId} Tab 03 must have 4 KPI cards`);
+          assert(modalBody.querySelector('.star-compare-table'), `${caseId} Tab 03 must render .star-compare-table`);
+          assert(modalBody.querySelectorAll('.star-compare-table tbody tr').length >= 3, `${caseId} Tab 03 compare table must have >=3 rows`);
+        } else if (tabId === 'code') {
+          assert(modalBody.querySelector(`[data-copy-case-code="${caseId}"]`), `${caseId} Tab 04 must render [data-copy-case-code]`);
+          assert.strictEqual(modalBody.querySelectorAll('.code-annotation-card').length, 3, `${caseId} Tab 04 must render 3 .code-annotation-card items`);
+        } else if (tabId === 'lessons') {
+          assert.strictEqual(modalBody.querySelectorAll('.field-note-badge').length, 3, `${caseId} Tab 05 must render 3 .field-note-badge items`);
+        }
+      }
+    }
+
+    // Pass 2: EN across 5 cases x 5 tabs (zero Spanish leakage)
+    langBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(env.doc.documentElement.lang, 'en');
+
+    for (const caseId of allCases) {
+      env.doc.querySelector(`[data-case="${caseId}"]`).dispatchEvent(new env.win.Event('click'));
+      for (const tabId of tabIds) {
+        modalBody.querySelector(`[data-tab-target="${tabId}"]`).dispatchEvent(new env.win.Event('click'));
+        const html = modalBody.innerHTML;
+        const cleanHtml = html.replace(/id="bpmn-[^"]+"/g, '');
+        assert(!/[áéíóúñÁÉÍÓÚÑ¿¡]/.test(cleanHtml), `EN leak (Spanish diacritics) in ${caseId}/${tabId}`);
+        assert(!spanishLeakRe.test(cleanHtml), `EN leak (Spanish keyword) in ${caseId}/${tabId}: ${(cleanHtml.match(spanishLeakRe) || [])[0]}`);
+        assert(!html.includes('FASE 0'), `EN leak (FASE 0x) in ${caseId}/${tabId}`);
+
+        if (tabId === 'bpmn') {
+          const svgMatch = html.match(/<svg class="bpmn-svg"[\s\S]*?<\/svg>/i);
+          assert(svgMatch, `${caseId} Tab 02 must render <svg class="bpmn-svg"> (en)`);
+          assert(!emojiRe.test(svgMatch[0]), `${caseId} BPMN SVG (en) must contain zero Unicode emojis`);
+          assert(!/[áéíóúñÁÉÍÓÚÑ¿¡]/.test(svgMatch[0]) && !spanishLeakRe.test(svgMatch[0]), `${caseId} BPMN SVG (en) must contain zero Spanish words`);
+          assert(html.includes('PHASE 01') && html.includes('PHASE 02') && html.includes('PHASE 03'), `${caseId} Tab 02 (en) must render PHASE 01..03`);
+        }
+      }
+    }
+    logPass('Tier 1', 'T1-STR-04', '5 Cases x 5 Tabs Bilingual Parity (ES/EN Zero Spanish Leak, BPMN SVG & FASE/PHASE)');
+  } catch (err) { logFail('Tier 1', 'T1-STR-04', '5 Cases x 5 Tabs Bilingual Parity', err); }
+
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    let copiedPayload = '';
+    env.win.navigator = {
+      clipboard: {
+        writeText: (txt) => {
+          copiedPayload = String(txt);
+          return Promise.resolve();
+        }
+      }
+    };
+
+    const modalBody = env.doc.querySelector('#caseModalBody');
+    const modalTitle = env.doc.querySelector('#caseModalTitle');
+    const toast = env.doc.querySelector('#toast');
+
+    env.doc.querySelector('[data-case="primax"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.querySelector('.star-case-switcher'), '.star-case-switcher must render');
+
+    // Switch to Tab 03 (kpis), then switch cases keeping active tab & updating #caseModalTitle
+    modalBody.querySelector('[data-tab-target="kpis"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.querySelector('.star-compare-table'), 'Tab 03 must render .star-compare-table');
+
+    modalBody.querySelector('[data-switch-case="next"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalTitle.textContent.includes('cases/etl_star.md'), 'Switcher next must update #caseModalTitle to etl_star.md');
+    assert(modalBody.querySelector('[data-tab-target="kpis"]').classList.contains('active'), 'Switcher must preserve active kpis tab');
+
+    modalBody.querySelector('[data-switch-case="cosmos"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalTitle.textContent.includes('cases/cosmos_star.md'), 'Switcher pill must update #caseModalTitle to cosmos_star.md');
+    assert(modalBody.querySelector('.star-compare-table'), 'Switched cosmos case must render Tab 03 compare table');
+
+    modalBody.querySelector('[data-switch-case="prev"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalTitle.textContent.includes('cases/vasmad_star.md'), 'Switcher prev from cosmos must update #caseModalTitle to vasmad_star.md');
+
+    // Keyboard tablist navigation: ArrowRight from kpis -> code; End -> lessons; Home -> context; ArrowLeft -> lessons
+    modalBody.querySelector('[data-tab-target="kpis"]').dispatchEvent(new env.win.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    assert(modalBody.querySelector('[data-tab-target="code"]').classList.contains('active'), 'ArrowRight from kpis must activate code tab');
+    assert.strictEqual(modalBody.querySelector('[data-tab-target="code"]').getAttribute('aria-selected'), 'true');
+    assert.strictEqual(modalBody.querySelector('[data-tab-target="code"]').getAttribute('tabindex'), '0');
+    assert.strictEqual(modalBody.querySelector('[data-tab-target="kpis"]').getAttribute('tabindex'), '-1');
+
+    // Tab 04 code copy + annotations
+    const copyBtn = modalBody.querySelector('[data-copy-case-code="vasmad"]');
+    assert(copyBtn, 'Tab 04 must render [data-copy-case-code="vasmad"]');
+    assert.strictEqual(modalBody.querySelectorAll('.code-annotations .code-annotation-card').length, 3, 'Tab 04 must render 3 code annotations');
+    copyBtn.dispatchEvent(new env.win.Event('click'));
+    assert(copiedPayload.includes('Reorder Point') || copiedPayload.includes('Punto de Reorden'), 'Clipboard must receive plain rawCode');
+    assert(!copiedPayload.includes('<span class="c-'), 'Clipboard rawCode must not include HTML syntax spans');
+    assert(copyBtn.classList.contains('copied'), 'Copy button must gain .copied class');
+    assert(toast.classList.contains('show'), 'Toast must become visible after copying code');
+
+    // End key -> Tab 05 lessons & .field-note-badge variants
+    modalBody.querySelector('[data-tab-target="code"]').dispatchEvent(new env.win.KeyboardEvent('keydown', { key: 'End' }));
+    assert(modalBody.querySelector('[data-tab-target="lessons"]').classList.contains('active'), 'End key must activate lessons tab');
+    assert(modalBody.querySelector('.field-note-item.normal .field-note-badge'), 'Tab 05 must render .normal .field-note-badge');
+    assert(modalBody.querySelector('.field-note-item.challenge .field-note-badge'), 'Tab 05 must render .challenge .field-note-badge');
+    assert(modalBody.querySelector('.field-note-item.next-step .field-note-badge'), 'Tab 05 must render .next-step .field-note-badge');
+
+    modalBody.querySelector('[data-tab-target="lessons"]').dispatchEvent(new env.win.KeyboardEvent('keydown', { key: 'Home' }));
+    assert(modalBody.querySelector('[data-tab-target="context"]').classList.contains('active'), 'Home key must activate context tab');
+    logPass('Tier 1', 'T1-STR-05', 'STAR Switcher, Tablist Keyboard Nav, Code Copy ([data-copy-case-code]) & Field Note Badges');
+  } catch (err) { logFail('Tier 1', 'T1-STR-05', 'STAR Switcher, Keyboard Nav & Code Copy', err); }
+
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const modalBody = env.doc.querySelector('#caseModalBody');
+
+    // ML honesty guard: -22% is potential estimate, Accuracy != F1 != ROC-AUC, GitHub dataset (IoT in V2)
+    env.doc.querySelector('[data-case="ml"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('91.4%') && modalBody.innerHTML.includes('0.88') && modalBody.innerHTML.includes('ROC-AUC'), 'ML must distinguish Accuracy, F1 and ROC-AUC');
+    assert(modalBody.innerHTML.includes('estimación') || modalBody.innerHTML.includes('estimado'), 'ML must qualify -22% downtime as estimate');
+    assert(modalBody.innerHTML.includes('V2') && modalBody.innerHTML.includes('GitHub'), 'ML must scope IoT telemetry to V2 and cite GitHub dataset');
+
+    // PRIMAX dual-front guard
+    env.doc.querySelector('[data-case="primax"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('Primax Solutions') && modalBody.innerHTML.includes('Power BI') && modalBody.innerHTML.includes('SAP ERP'), 'PRIMAX must reference Primax Solutions, Power BI, and SAP ERP');
+
+    // ETL arithmetic & volume clarification
+    env.doc.querySelector('[data-case="etl"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('39,152') && modalBody.innerHTML.includes('9,681') && modalBody.innerHTML.includes('$323M+'), 'ETL must reconcile 39,152 + 9,681 = 48,833 and cite $323M+ volume');
+
+    // VASMAD aligned KPIs
+    env.doc.querySelector('[data-case="vasmad"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('15%') && modalBody.innerHTML.includes('30%') && modalBody.innerHTML.includes('25%') && modalBody.innerHTML.includes('18%'), 'VASMAD must align -15%, -30%, +25%, +18%');
+
+    // Cosmic Atlas grounded in cosmos-engine.js
+    env.doc.querySelector('[data-case="cosmos"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('J2000 UTC') && modalBody.innerHTML.includes('CELESTIAL_BODIES') && modalBody.innerHTML.includes('60 FPS'), 'Cosmic Atlas must reflect cosmos-engine.js facts');
+    logPass('Tier 1', 'T1-STR-06', 'STAR Evidence Consistency & Claim Grounding Across All 5 Cases');
+  } catch (err) { logFail('Tier 1', 'T1-STR-06', 'STAR Evidence Consistency Audit', err); }
 
   try {
     const doc = parseFullDocument(portfolioHtmlContent);
@@ -1627,7 +1827,17 @@ async function runAllTests() {
     input.value = 'case vasmad';
     form.dispatchEvent(new env.win.Event('submit'));
     assert(output.innerHTML.includes('STAR') || output.innerHTML.includes('VASMAD'), 'case vasmad CLI command must output confirmation');
-    logPass('Tier 1', 'T1-CLI-12', 'CLI Engine: "case [primax|etl|ml|vasmad]" Deep-Dive Commands');
+
+    input.value = 'case cosmos';
+    form.dispatchEvent(new env.win.Event('submit'));
+    assert(output.innerHTML.includes('Cosmic Atlas'), 'case cosmos CLI command must output confirmation');
+    const caseModal = env.doc.querySelector('#caseModal');
+    const modalBody = env.doc.querySelector('#caseModalBody');
+    const modalTitle = env.doc.querySelector('#caseModalTitle');
+    assert(caseModal && caseModal.hasAttribute('open'), 'case cosmos must open #caseModal');
+    assert(modalTitle && modalTitle.textContent.includes('cosmos_star.md'), 'case cosmos must update #caseModalTitle');
+    assert(modalBody && modalBody.querySelector('[data-active-case="cosmos"]'), 'case cosmos must render cosmos active case');
+    logPass('Tier 1', 'T1-CLI-12', 'CLI Engine: "case [primax|etl|ml|vasmad|cosmos]" Deep-Dive Commands');
   } catch (err) { logFail('Tier 1', 'T1-CLI-12', 'CLI Engine: case commands', err); }
 
   // 1.11 Terms & Conditions and Legal Privacy
@@ -2538,6 +2748,30 @@ async function runAllTests() {
     logPass('Tier 3', 'T3-CAT-01', 'CLI Feline Suite Execution & Bidirectional UI Synchronization (cat help/pet/roam/home/sleep/fur)');
   } catch (err) { logFail('Tier 3', 'T3-CAT-01', 'CLI Feline Suite Execution', err); }
 
+  // 3.12 Live i18n Re-Render on Open STAR Modal Preserving Active Case & Tab
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const langBtn = env.doc.querySelector('#language');
+    const modalBody = env.doc.querySelector('#caseModalBody');
+    const closeCaseBtn = env.doc.querySelector('#closeCaseBtn');
+
+    env.doc.querySelector('[data-case="etl"]').dispatchEvent(new env.win.Event('click'));
+    modalBody.querySelector('[data-tab-target="bpmn"]').dispatchEvent(new env.win.Event('click'));
+    assert(modalBody.innerHTML.includes('FASE 01'), 'Open STAR modal in ES must show FASE 01');
+
+    langBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(env.doc.documentElement.lang, 'en');
+    assert(modalBody.querySelector('[data-active-case="etl"]'), 'translate() must preserve active case etl');
+    assert(modalBody.querySelector('[data-tab-target="bpmn"]').classList.contains('active'), 'translate() must preserve active bpmn tab');
+    assert(modalBody.innerHTML.includes('PHASE 01') && !modalBody.innerHTML.includes('FASE 01'), 'translate() must switch FASE 01 -> PHASE 01 live');
+    assert.strictEqual(closeCaseBtn.getAttribute('aria-label'), 'Close case study', 'translate() must localize #closeCaseBtn aria-label');
+
+    langBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(env.doc.documentElement.lang, 'es');
+    assert(modalBody.innerHTML.includes('FASE 01'), 'Toggling back to ES must restore FASE 01');
+    logPass('Tier 3', 'T3-CMB-11', 'Live Language Toggle (ES <-> EN) Re-Renders Open STAR Modal Preserving Case & Tab');
+  } catch (err) { logFail('Tier 3', 'T3-CMB-11', 'Live Language Toggle on Open STAR Modal', err); }
+
   // =========================================================================
   // TIER 4: REAL-WORLD APPLICATION SCENARIOS
   // =========================================================================
@@ -2683,7 +2917,16 @@ async function runAllTests() {
       closeCaseBtn.dispatchEvent(new env.win.Event('click'));
       assert(!caseModal.hasAttribute('open') && !caseModal.classList.contains('show'), 'Case modal must close on close button click');
     }
-    logPass('Tier 4', 'T4-SCN-06', 'STAR Deep-Dive Modals (PRIMAX/ETL/ML/VASMAD) Inspection & Background Continuity');
+
+    const cosmosBtn = env.doc.querySelector('[data-case="cosmos"]');
+    assert(cosmosBtn, 'Cosmic Atlas [data-case="cosmos"] button must exist');
+    cosmosBtn.dispatchEvent(new env.win.Event('click'));
+    assert(caseModal.hasAttribute('open'), 'Case modal must open for cosmos');
+    if (closeCaseBtn) {
+      closeCaseBtn.dispatchEvent(new env.win.Event('click'));
+      assert(!caseModal.hasAttribute('open'), 'Case modal must close after cosmos inspection');
+    }
+    logPass('Tier 4', 'T4-SCN-06', 'STAR Deep-Dive Modals (PRIMAX/ETL/ML/VASMAD/COSMOS) Inspection & Background Continuity');
   } catch (err) { logFail('Tier 4', 'T4-SCN-06', 'STAR Deep-Dive Modals Inspection', err); }
 
   // 4.7 3D Lanyard Badge Physics & Matrix Particles Interaction
