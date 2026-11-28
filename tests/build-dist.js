@@ -155,14 +155,19 @@ if (fs.existsSync(srcShaders)) {
   fs.cpSync(srcShaders, distShaders, { recursive: true });
 }
 
-// Sync prototypes/cat3d.html to src/prototypes/cat3d.html for Vercel (outputDirectory: "src")
+// Sync prototypes/cat3d.html and prototypes/cat3d.js to src/prototypes/ for Vercel (outputDirectory: "src")
 const protoCatSrc = path.join(ROOT_DIR, 'prototypes', 'cat3d.html');
+const protoCatJsSrc = path.join(ROOT_DIR, 'prototypes', 'cat3d.js');
 const srcProtoDir = path.join(SRC_DIR, 'prototypes');
 if (fs.existsSync(protoCatSrc)) {
   fs.mkdirSync(srcProtoDir, { recursive: true });
   const protoCatHtml = fs.readFileSync(protoCatSrc, 'utf8')
     .replace(/\.\.\/src\/vendor\//g, '../vendor/');
   fs.writeFileSync(path.join(srcProtoDir, 'cat3d.html'), protoCatHtml, 'utf8');
+}
+if (fs.existsSync(protoCatJsSrc)) {
+  fs.mkdirSync(srcProtoDir, { recursive: true });
+  fs.copyFileSync(protoCatJsSrc, path.join(srcProtoDir, 'cat3d.js'));
 }
 
 console.log(`✓ Generated ${path.relative(ROOT_DIR, outPath)} (${distHtml.length} bytes)`);
