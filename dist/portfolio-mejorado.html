@@ -11008,11 +11008,50 @@ function createCrtRenderer(host, canvas, getOptions) {
 
   // Web Audio Synthesized Meow & Purr
   var AC = null;
+  var audioUnlocked = false;
+  function hasAudioGesture() {
+    if (audioUnlocked) return true;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.userActivation &&
+          (navigator.userActivation.hasBeenActive || navigator.userActivation.isActive)) {
+        audioUnlocked = true;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function unlockCatAudio() {
+    audioUnlocked = true;
+    if (AC && AC.state === 'suspended') {
+      try {
+        var res = AC.resume();
+        if (res && typeof res.catch === 'function') res.catch(function () {});
+      } catch (_) {}
+    }
+    if (typeof global !== 'undefined' && global.removeEventListener) {
+      global.removeEventListener('pointerdown', unlockCatAudio, true);
+      global.removeEventListener('keydown', unlockCatAudio, true);
+      global.removeEventListener('touchstart', unlockCatAudio, true);
+      global.removeEventListener('click', unlockCatAudio, true);
+    }
+  }
+  if (typeof global !== 'undefined' && global.addEventListener) {
+    global.addEventListener('pointerdown', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('keydown', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('touchstart', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('click', unlockCatAudio, { capture: true, passive: true });
+  }
   function getAudioCtx() {
+    if (!hasAudioGesture()) return null;
     var Ctx = global.AudioContext || global.webkitAudioContext;
     if (!Ctx) return null;
     if (!AC) AC = new Ctx();
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state === 'suspended') {
+      try {
+        var p = AC.resume();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (_) {}
+    }
     return AC;
   }
 
@@ -16245,11 +16284,45 @@ document.querySelector('#view')?.addEventListener('click', () => {
 // ==========================================================================
 let audioCtx = null;
 let isAudioEnabled = true;
+let audioGestureUnlocked = false;
 if (typeof window !== 'undefined') {
   window.__isAudioEnabled = () => isAudioEnabled;
 }
 
+function hasAudioUserGesture() {
+  if (audioGestureUnlocked) return true;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.userActivation &&
+        (navigator.userActivation.hasBeenActive || navigator.userActivation.isActive)) {
+      audioGestureUnlocked = true;
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function unlockPortfolioAudio() {
+  audioGestureUnlocked = true;
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  if (typeof window !== 'undefined' && window.removeEventListener) {
+    window.removeEventListener('pointerdown', unlockPortfolioAudio, true);
+    window.removeEventListener('keydown', unlockPortfolioAudio, true);
+    window.removeEventListener('touchstart', unlockPortfolioAudio, true);
+    window.removeEventListener('click', unlockPortfolioAudio, true);
+  }
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pointerdown', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('touchstart', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('click', unlockPortfolioAudio, { capture: true, passive: true });
+}
+
 function getAudioContext() {
+  if (!hasAudioUserGesture()) return null;
   if (!audioCtx && (typeof window !== 'undefined')) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) {
@@ -20384,7 +20457,6 @@ if (typeof document !== 'undefined') {
               title="3D Paper"
               src=""
               data-src="shaders/3d-paper/sources/3d-paper.html"
-              sandbox="allow-scripts allow-same-origin"
               loading="lazy"
             ></iframe>
           </div>

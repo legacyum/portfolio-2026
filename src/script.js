@@ -4203,11 +4203,45 @@ document.querySelector('#view')?.addEventListener('click', () => {
 // ==========================================================================
 let audioCtx = null;
 let isAudioEnabled = true;
+let audioGestureUnlocked = false;
 if (typeof window !== 'undefined') {
   window.__isAudioEnabled = () => isAudioEnabled;
 }
 
+function hasAudioUserGesture() {
+  if (audioGestureUnlocked) return true;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.userActivation &&
+        (navigator.userActivation.hasBeenActive || navigator.userActivation.isActive)) {
+      audioGestureUnlocked = true;
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function unlockPortfolioAudio() {
+  audioGestureUnlocked = true;
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  if (typeof window !== 'undefined' && window.removeEventListener) {
+    window.removeEventListener('pointerdown', unlockPortfolioAudio, true);
+    window.removeEventListener('keydown', unlockPortfolioAudio, true);
+    window.removeEventListener('touchstart', unlockPortfolioAudio, true);
+    window.removeEventListener('click', unlockPortfolioAudio, true);
+  }
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pointerdown', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('touchstart', unlockPortfolioAudio, { capture: true, passive: true });
+  window.addEventListener('click', unlockPortfolioAudio, { capture: true, passive: true });
+}
+
 function getAudioContext() {
+  if (!hasAudioUserGesture()) return null;
   if (!audioCtx && (typeof window !== 'undefined')) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) {

@@ -71,11 +71,50 @@
 
   // Web Audio Synthesized Meow & Purr
   var AC = null;
+  var audioUnlocked = false;
+  function hasAudioGesture() {
+    if (audioUnlocked) return true;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.userActivation &&
+          (navigator.userActivation.hasBeenActive || navigator.userActivation.isActive)) {
+        audioUnlocked = true;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function unlockCatAudio() {
+    audioUnlocked = true;
+    if (AC && AC.state === 'suspended') {
+      try {
+        var res = AC.resume();
+        if (res && typeof res.catch === 'function') res.catch(function () {});
+      } catch (_) {}
+    }
+    if (typeof global !== 'undefined' && global.removeEventListener) {
+      global.removeEventListener('pointerdown', unlockCatAudio, true);
+      global.removeEventListener('keydown', unlockCatAudio, true);
+      global.removeEventListener('touchstart', unlockCatAudio, true);
+      global.removeEventListener('click', unlockCatAudio, true);
+    }
+  }
+  if (typeof global !== 'undefined' && global.addEventListener) {
+    global.addEventListener('pointerdown', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('keydown', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('touchstart', unlockCatAudio, { capture: true, passive: true });
+    global.addEventListener('click', unlockCatAudio, { capture: true, passive: true });
+  }
   function getAudioCtx() {
+    if (!hasAudioGesture()) return null;
     var Ctx = global.AudioContext || global.webkitAudioContext;
     if (!Ctx) return null;
     if (!AC) AC = new Ctx();
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state === 'suspended') {
+      try {
+        var p = AC.resume();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (_) {}
+    }
     return AC;
   }
 
