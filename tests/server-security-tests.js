@@ -54,7 +54,7 @@ async function run() {
   try {
     const port = await waitForServer(child);
 
-    for (const requestPath of ['/', '/styles.css', '//styles.css', '/portfolio-mejorado.html', '/prototypes/cat3d.html', '/prototypes/crt.html', '/src/vendor/three.min.js', '/src/vendor/OrbitControls.js', '/src/vendor/crt-engine.js', '/src/favicon.svg', '/src/CV_Alessandro_Altamirano_Salazar_2026.pdf']) {
+    for (const requestPath of ['/', '/styles.css', '//styles.css', '/portfolio-mejorado.html', '/prototypes/cat3d.html', '/prototypes/crt.html', '/src/vendor/three.min.js', '/src/vendor/OrbitControls.js', '/src/vendor/crt-engine.js', '/src/favicon.svg', '/src/CV_Alessandro_Altamirano_Salazar_2026.pdf', '/assets/credentials/santander-python.jpg', '/assets/credentials/santander-python.pdf', '/assets/credentials/datacamp-sql-associate.jpg', '/assets/credentials/datacamp-sql-associate.pdf', '/assets/credentials/anthropic-claude-code.jpg']) {
       const response = await request(port, requestPath);
       assert.strictEqual(response.statusCode, 200, `${requestPath} should remain available`);
       assert.strictEqual(response.headers['access-control-allow-origin'], undefined, 'Preview should not allow cross-origin reads');

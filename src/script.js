@@ -177,7 +177,24 @@ const T = {
     logChipVasmad: 'cat vasmad_mrp.md',
     logChipBizagi: 'cat bizagi_bpmn.md',
     logChipMl: 'cat ml_telemetry.py',
-    credVerify: 'ver credencial ↗',
+    credVerify: 'ver credencial',
+    credTabPreview: 'Certificado',
+    credModalClose: 'Cerrar visor de credenciales',
+    credPrevAria: 'Credencial anterior',
+    credNextAria: 'Siguiente credencial',
+    credSwitchAria: 'Cambiar credencial',
+    credCopyId: 'Copiar ID',
+    credCopyUrl: 'Copiar enlace de verificación',
+    credZoomIn: '+ Ampliar',
+    credZoomOut: '− Ajustar',
+    credIssuedLabel: 'Expedida',
+    credExpiresLabel: 'Vence',
+    credIdLabel: 'ID Credencial',
+    credDurationLabel: 'Detalle',
+    credRecipientLabel: 'Otorgado a',
+    credVerifiedBadge: '● CREDENCIAL VERIFICADA',
+    credNativeKicker: 'CERTIFICACIÓN OFICIAL VERIFICADA',
+    credNativeNote: 'DataCamp restringe la incrustación externa en iframes; esta ficha muestra los datos oficiales verificados aquí mismo sin salir del portafolio.',
     certNasaTitle: 'Galactic Problem Solver',
     certNasaSkills: 'NASA Space Apps Challenge 2025 · Hackathon Internacional',
     certClaudeTitle: 'Claude Code in Action',
@@ -360,7 +377,24 @@ const T = {
     logChipVasmad: 'cat vasmad_mrp.md',
     logChipBizagi: 'cat bizagi_bpmn.md',
     logChipMl: 'cat ml_telemetry.py',
-    credVerify: 'verify credential ↗',
+    credVerify: 'view credential',
+    credTabPreview: 'Certificate',
+    credModalClose: 'Close credentials viewer',
+    credPrevAria: 'Previous credential',
+    credNextAria: 'Next credential',
+    credSwitchAria: 'Switch credential',
+    credCopyId: 'Copy ID',
+    credCopyUrl: 'Copy verification URL',
+    credZoomIn: '+ Zoom in',
+    credZoomOut: '− Fit view',
+    credIssuedLabel: 'Issued',
+    credExpiresLabel: 'Expires',
+    credIdLabel: 'Credential ID',
+    credDurationLabel: 'Details',
+    credRecipientLabel: 'Awarded to',
+    credVerifiedBadge: '● VERIFIED CREDENTIAL',
+    credNativeKicker: 'VERIFIED OFFICIAL CERTIFICATION',
+    credNativeNote: 'DataCamp blocks external iframe embedding; this card renders the verified official record directly on-page without leaving the portfolio.',
     certNasaTitle: 'Galactic Problem Solver',
     certNasaSkills: 'NASA Space Apps Challenge 2025 · International Hackathon',
     certClaudeTitle: 'Claude Code in Action',
@@ -958,7 +992,7 @@ const C = {
   es: {
     help: [
       'COMANDOS DISPONIBLES',
-      '<ul class="out-list"><li><strong>about</strong> — resumen profesional.</li><li><strong>experience</strong> — experiencia en PRIMAX y PMO.</li><li><strong>simulate</strong> — calculadora interactiva de impacto ROI.</li><li><strong>cases</strong> — casos de estudio.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — desglose técnico STAR detallado.</li><li><strong>stats</strong> — métricas e impacto cuantitativo.</li><li><strong>skills</strong> — herramientas técnicas.</li><li><strong>education</strong> — formación y credenciales verificadas.</li><li><strong>contact</strong> — canales para conectar.</li><li><strong>recruiter</strong> — vista rápida para reclutadores.</li><li><strong>terms</strong> — aviso legal, términos y política de privacidad.</li><li><strong>crt</strong> — alternar fondo monitor CRT WebGL (Zion terminal).</li><li><strong>cv</strong> — abrir visor modal de CV. Presiona Tab para autocompletar.</li></ul>'
+      '<ul class="out-list"><li><strong>about</strong> — resumen profesional.</li><li><strong>experience</strong> — experiencia en PRIMAX y PMO.</li><li><strong>simulate</strong> — calculadora interactiva de impacto ROI.</li><li><strong>cases</strong> — casos de estudio.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — desglose técnico STAR detallado.</li><li><strong>stats</strong> — métricas e impacto cuantitativo.</li><li><strong>skills</strong> — herramientas técnicas.</li><li><strong>education</strong> — formación y credenciales verificadas.</li><li><strong>credentials [python|powerbi|excel|sql|nasa|claude]</strong> — abrir visor de certificados en la página.</li><li><strong>contact</strong> — canales para conectar.</li><li><strong>recruiter</strong> — vista rápida para reclutadores.</li><li><strong>terms</strong> — aviso legal, términos y política de privacidad.</li><li><strong>crt</strong> — alternar fondo monitor CRT WebGL (Zion terminal).</li><li><strong>cv</strong> — abrir visor modal de CV. Presiona Tab para autocompletar.</li></ul>'
     ],
     about: [
       'SOBRE MÍ',
@@ -986,7 +1020,7 @@ const C = {
     ],
     education: [
       'FORMACIÓN & CREDENCIALES VERIFICADAS',
-      '<ul class="out-list"><li><strong>Ingeniería Industrial</strong> — Universidad Continental, 2022 — presente. Décimo ciclo.</li><li><strong>PMO:</strong> Dirección de Proyectos en Comunidad Estudiantil PMI (2025 — 2026).</li><li><strong>Python para Análisis de Datos:</strong> Santander Open Academy <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1cQc80EHDGVL-HHTvodDKgtxesuoVq0IT/view?usp=sharing">credencial ↗</a></li><li><strong>Power BI para BI:</strong> Santander Open Academy <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1jqEA5AxWUhB4RaCrlOAuPybT3x-dP993/view?usp=sharing">credencial ↗</a></li><li><strong>Excel Avanzado & Automatización:</strong> Fundación Telefónica <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1thaxesW5lzO6yov0ce5aqxhTkFfruI2j/view?usp=sharing">credencial ↗</a></li><li><strong>SQL Associate:</strong> DataCamp (SQL, PostgreSQL) <a class="out-link" target="_blank" rel="noreferrer" href="https://www.datacamp.com/certificate/SQA0016606348599">credencial ↗</a></li><li><strong>Galactic Problem Solver:</strong> NASA Space Apps Challenge <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1zkQ49YxqPnr1A7bpui4AeKSvIUpMw0BJ/view?usp=sharing">credencial ↗</a></li><li><strong>Claude Code in Action:</strong> Anthropic (Automatización con IA) <a class="out-link" target="_blank" rel="noreferrer" href="https://verify.skilljar.com/c/aeqidtgg2pe2">credencial ↗</a></li></ul>'
+      '<ul class="out-list"><li><strong>Ingeniería Industrial</strong> — Universidad Continental, 2022 — presente. Décimo ciclo.</li><li><strong>PMO:</strong> Dirección de Proyectos en Comunidad Estudiantil PMI (2025 — 2026).</li><li><strong>Python para Análisis de Datos:</strong> Santander Open Academy <button class="quick-run" type="button" data-run="credentials python">ver certificado</button></li><li><strong>Power BI para BI:</strong> Santander Open Academy <button class="quick-run" type="button" data-run="credentials powerbi">ver certificado</button></li><li><strong>Excel Avanzado & Automatización:</strong> Fundación Telefónica <button class="quick-run" type="button" data-run="credentials excel">ver certificado</button></li><li><strong>SQL Associate:</strong> DataCamp (SQL, PostgreSQL) <button class="quick-run" type="button" data-run="credentials sql">ver certificado</button></li><li><strong>Galactic Problem Solver:</strong> NASA Space Apps Challenge <button class="quick-run" type="button" data-run="credentials nasa">ver certificado</button></li><li><strong>Claude Code in Action:</strong> Anthropic (Automatización con IA) <button class="quick-run" type="button" data-run="credentials claude">ver certificado</button></li></ul>'
     ],
     contact: [
       'CONECTEMOS',
@@ -1000,7 +1034,7 @@ const C = {
   en: {
     help: [
       'AVAILABLE COMMANDS',
-      '<ul class="out-list"><li><strong>about</strong> — professional summary.</li><li><strong>experience</strong> — PRIMAX & PMO experience.</li><li><strong>simulate</strong> — interactive ROI impact calculator.</li><li><strong>cases</strong> — case studies.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — detailed STAR technical deep-dive.</li><li><strong>stats</strong> — quantitative impact metrics.</li><li><strong>skills</strong> — technical toolkit (Power BI, Python, Excel, Bizagi, AI).</li><li><strong>education</strong> — education and verified credentials.</li><li><strong>contact</strong> — ways to connect.</li><li><strong>recruiter</strong> — recruiter-friendly view.</li><li><strong>terms</strong> — legal notice, terms & privacy policy.</li><li><strong>crt</strong> — toggle background WebGL CRT monitor (Zion terminal).</li><li><strong>cv</strong> — open CV modal viewer. Press Tab to autocomplete.</li></ul>'
+      '<ul class="out-list"><li><strong>about</strong> — professional summary.</li><li><strong>experience</strong> — PRIMAX & PMO experience.</li><li><strong>simulate</strong> — interactive ROI impact calculator.</li><li><strong>cases</strong> — case studies.</li><li><strong>case [primax|etl|ml|vasmad|cosmos]</strong> — detailed STAR technical deep-dive.</li><li><strong>stats</strong> — quantitative impact metrics.</li><li><strong>skills</strong> — technical toolkit (Power BI, Python, Excel, Bizagi, AI).</li><li><strong>education</strong> — education and verified credentials.</li><li><strong>credentials [python|powerbi|excel|sql|nasa|claude]</strong> — open in-page certificate viewer.</li><li><strong>contact</strong> — ways to connect.</li><li><strong>recruiter</strong> — recruiter-friendly view.</li><li><strong>terms</strong> — legal notice, terms & privacy policy.</li><li><strong>crt</strong> — toggle background WebGL CRT monitor (Zion terminal).</li><li><strong>cv</strong> — open CV modal viewer. Press Tab to autocomplete.</li></ul>'
     ],
     about: [
       'ABOUT ME',
@@ -1028,7 +1062,7 @@ const C = {
     ],
     education: [
       'EDUCATION & VERIFIED CREDENTIALS',
-      '<ul class="out-list"><li><strong>Industrial Engineering</strong> — Universidad Continental, 2022 — present. 10th semester.</li><li><strong>PMO:</strong> Project Management Office at PMI Student Community (2025 — 2026).</li><li><strong>Python for Data Analytics:</strong> Santander Open Academy <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1cQc80EHDGVL-HHTvodDKgtxesuoVq0IT/view?usp=sharing">credential ↗</a></li><li><strong>Power BI for BI:</strong> Santander Open Academy <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1jqEA5AxWUhB4RaCrlOAuPybT3x-dP993/view?usp=sharing">credential ↗</a></li><li><strong>Advanced Excel & Automation:</strong> Fundación Telefónica <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1thaxesW5lzO6yov0ce5aqxhTkFfruI2j/view?usp=sharing">credential ↗</a></li><li><strong>SQL Associate:</strong> DataCamp (SQL, PostgreSQL) <a class="out-link" target="_blank" rel="noreferrer" href="https://www.datacamp.com/certificate/SQA0016606348599">credential ↗</a></li><li><strong>Galactic Problem Solver:</strong> NASA Space Apps Challenge <a class="out-link" target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1zkQ49YxqPnr1A7bpui4AeKSvIUpMw0BJ/view?usp=sharing">credential ↗</a></li><li><strong>Claude Code in Action:</strong> Anthropic (AI Automation) <a class="out-link" target="_blank" rel="noreferrer" href="https://verify.skilljar.com/c/aeqidtgg2pe2">credential ↗</a></li></ul>'
+      '<ul class="out-list"><li><strong>Industrial Engineering</strong> — Universidad Continental, 2022 — present. 10th semester.</li><li><strong>PMO:</strong> Project Management Office at PMI Student Community (2025 — 2026).</li><li><strong>Python for Data Analytics:</strong> Santander Open Academy <button class="quick-run" type="button" data-run="credentials python">view certificate</button></li><li><strong>Power BI for BI:</strong> Santander Open Academy <button class="quick-run" type="button" data-run="credentials powerbi">view certificate</button></li><li><strong>Advanced Excel & Automation:</strong> Fundación Telefónica <button class="quick-run" type="button" data-run="credentials excel">view certificate</button></li><li><strong>SQL Associate:</strong> DataCamp (SQL, PostgreSQL) <button class="quick-run" type="button" data-run="credentials sql">view certificate</button></li><li><strong>Galactic Problem Solver:</strong> NASA Space Apps Challenge <button class="quick-run" type="button" data-run="credentials nasa">view certificate</button></li><li><strong>Claude Code in Action:</strong> Anthropic (AI Automation) <button class="quick-run" type="button" data-run="credentials claude">view certificate</button></li></ul>'
     ],
     contact: [
       'LET’S CONNECT',
@@ -1042,7 +1076,7 @@ const C = {
 };
 
 // Autocompletion Candidates
-const names = [...Object.keys(C.es), 'crt', 'cosmos', 'orbit', 'space', 'solar', 'terms', 'terminos', 'legal', 'privacy', 'cv', 'resume', 'clear', 'recruiter', 'terminal', 'github', 'linkedin', 'matrix', 'case', 'intro', 'splash', 'loader', 'excel', 'bizagi', 'bpmn', 'ia', 'ai', 'ask', 'cat', 'log', 'notes', 'neofetch', 'sysinfo', 'htop', 'top', 'exit', 'bash'];
+const names = [...Object.keys(C.es), 'credentials', 'credenciales', 'certs', 'crt', 'cosmos', 'orbit', 'space', 'solar', 'terms', 'terminos', 'legal', 'privacy', 'cv', 'resume', 'clear', 'recruiter', 'terminal', 'github', 'linkedin', 'matrix', 'case', 'intro', 'splash', 'loader', 'excel', 'bizagi', 'bpmn', 'ia', 'ai', 'ask', 'cat', 'log', 'notes', 'neofetch', 'sysinfo', 'htop', 'top', 'exit', 'bash'];
 
 // Theme Labels Dictionary (i18n)
 const themeLabels = {
@@ -1246,6 +1280,15 @@ function runCommand(raw) {
   if (cmd === 'terms' || cmd === 'terminos' || cmd === 'legal' || cmd === 'privacy') {
     openTermsModal();
     addOutput(cmd, '<p><span class="green">' + (lang === 'es' ? '✓ Abriendo modal de Términos de Uso y Privacidad…' : '✓ Opening Terms of Use & Privacy modal…') + '</span></p>');
+    return;
+  }
+  if (cmd === 'credentials' || cmd === 'credenciales' || cmd === 'certs' || cmd === 'certificados' || cmd.startsWith('credentials ') || cmd.startsWith('credenciales ') || cmd.startsWith('certs ')) {
+    const parts = cmd.split(/\s+/);
+    const targetCred = normalizeCredentialId(parts[1] || 'python');
+    openCredentialModal(targetCred);
+    const credItem = CREDENTIALS_DATA[targetCred] || CREDENTIALS_DATA.python;
+    const credTitle = credItem.title[lang] || credItem.title.es;
+    addOutput(cmd, '<p><span class="green">' + (lang === 'es' ? '✓ Abriendo visor de credenciales en la página: ' : '✓ Opening in-page credentials viewer: ') + '<strong>' + escapeHtml(credTitle) + '</strong></span></p>');
     return;
   }
   if (cmd === 'intro' || cmd === 'splash' || cmd === 'loader') {
@@ -1655,6 +1698,7 @@ function translate() {
     }
     caseModalBody.innerHTML = renderStarCaseContent(activeCaseId, activeTabId);
   }
+  syncCredentialModalLanguage();
 }
 
 // --- CV Modal Control & ThreeDPaper Integration ---
@@ -4016,6 +4060,402 @@ function initTermsModal() {
   });
 }
 
+// --- In-Page Credentials Viewer Modal ---
+const CREDENTIALS_ORDER = ['python', 'powerbi', 'excel', 'sql', 'nasa', 'claude'];
+const CREDENTIALS_DATA = {
+  python: {
+    id: 'python',
+    issuer: 'Santander Open Academy',
+    shortLabel: { es: 'Python', en: 'Python' },
+    title: { es: 'Python para Análisis de Datos', en: 'Python for Data Analytics' },
+    skills: { es: 'Pandas · NumPy · Automatización · Scripting', en: 'Pandas · NumPy · Automation · Scripting' },
+    issued: { es: '20 jun. 2025', en: 'Jun 20, 2025' },
+    duration: { es: '8 h · 2 módulos', en: '8 h · 2 modules' },
+    credentialId: 'OA-2025-0620001259070',
+    fileName: 'santander_python.pdf',
+    previewImage: 'assets/credentials/santander-python.jpg',
+    pdfPath: 'assets/credentials/santander-python.pdf'
+  },
+  powerbi: {
+    id: 'powerbi',
+    issuer: 'Santander Open Academy',
+    shortLabel: { es: 'Power BI', en: 'Power BI' },
+    title: { es: 'Power BI para Business Intelligence', en: 'Power BI for Business Intelligence' },
+    skills: { es: 'DAX · Power Query · Modelado Dimensional · Dashboards KPI', en: 'DAX · Power Query · Dimensional Modeling · KPI Dashboards' },
+    issued: { es: '22 jun. 2025', en: 'Jun 22, 2025' },
+    duration: { es: '8 h · 2 módulos', en: '8 h · 2 modules' },
+    credentialId: 'OA-2025-0622001268451',
+    fileName: 'santander_powerbi.pdf',
+    previewImage: 'assets/credentials/santander-powerbi.jpg',
+    pdfPath: 'assets/credentials/santander-powerbi.pdf'
+  },
+  excel: {
+    id: 'excel',
+    issuer: 'Fundación Telefónica',
+    shortLabel: { es: 'Excel', en: 'Excel' },
+    title: { es: 'Excel Avanzado & Automatización', en: 'Advanced Excel & Automation' },
+    skills: { es: 'Tablas dinámicas · Fórmulas avanzadas · Macros/VBA · Análisis', en: 'Pivot tables · Advanced formulas · Macros/VBA · Data analysis' },
+    issued: { es: '18 jun. 2025', en: 'Jun 18, 2025' },
+    duration: { es: '30 h · Conecta Empleo', en: '30 h · Conecta Empleo' },
+    credentialId: '9cf59837-900a-4f1b-9855-2443bdd648f3',
+    fileName: 'telefonica_excel.pdf',
+    previewImage: 'assets/credentials/telefonica-excel.jpg',
+    pdfPath: 'assets/credentials/telefonica-excel.pdf'
+  },
+  sql: {
+    id: 'sql',
+    issuer: 'DataCamp',
+    shortLabel: { es: 'SQL Associate', en: 'SQL Associate' },
+    title: { es: 'SQL Associate', en: 'SQL Associate' },
+    skills: { es: 'SQL · PostgreSQL · Análisis de datos', en: 'SQL · PostgreSQL · Data analysis' },
+    skillTags: {
+      es: ['SQL', 'PostgreSQL', 'Análisis de datos', 'Modelado relacional'],
+      en: ['SQL', 'PostgreSQL', 'Data analysis', 'Relational modeling']
+    },
+    issued: { es: '26 ago. 2026', en: 'Aug 26, 2026' },
+    expires: { es: 'ago. 2028', en: 'Aug 2028' },
+    credentialId: 'SQA0016606348599',
+    recipient: 'Alessandro Edward Altamirano Salazar',
+    fileName: 'datacamp_sql_associate.pdf',
+    previewImage: 'assets/credentials/datacamp-sql-associate.jpg',
+    pdfPath: 'assets/credentials/datacamp-sql-associate.pdf',
+    verifyUrl: 'https://www.datacamp.com/certificate/SQA0016606348599'
+  },
+  nasa: {
+    id: 'nasa',
+    issuer: 'NASA Space Apps',
+    shortLabel: { es: 'NASA Space Apps', en: 'NASA Space Apps' },
+    title: { es: 'Galactic Problem Solver', en: 'Galactic Problem Solver' },
+    skills: { es: 'NASA Space Apps Challenge 2025 · Hackathon Internacional', en: 'NASA Space Apps Challenge 2025 · International Hackathon' },
+    issued: { es: '4–5 oct. 2025', en: 'Oct 4–5, 2025' },
+    duration: { es: 'Hackathon Internacional', en: 'International Hackathon' },
+    credentialId: 'NASA-SPACE-APPS-2025',
+    fileName: 'nasa_space_apps_2025.pdf',
+    previewImage: 'assets/credentials/nasa-space-apps.jpg',
+    pdfPath: 'assets/credentials/nasa-space-apps.pdf'
+  },
+  claude: {
+    id: 'claude',
+    issuer: 'Anthropic',
+    shortLabel: { es: 'Claude Code', en: 'Claude Code' },
+    title: { es: 'Claude Code in Action', en: 'Claude Code in Action' },
+    skills: { es: 'Ingeniería de contexto · Automatización con IA · Developer Workflow', en: 'Context Engineering · AI Automation · Developer Workflow' },
+    issued: { es: '7 may. 2026', en: 'May 7, 2026' },
+    duration: { es: 'Anthropic Academy', en: 'Anthropic Academy' },
+    credentialId: 'aeqidtgg2pe2',
+    fileName: 'anthropic_claude_code.pdf',
+    previewImage: 'assets/credentials/anthropic-claude-code.jpg',
+    pdfPath: 'assets/credentials/anthropic-claude-code.pdf'
+  }
+};
+
+let activeCredentialId = 'python';
+let activeCredentialMode = 'preview';
+let isCredentialZoomed = false;
+const credentialPdfBlobCache = new Map();
+
+function normalizeCredentialId(raw) {
+  const key = String(raw || '').trim().toLowerCase();
+  if (CREDENTIALS_DATA[key]) return key;
+  if (key === 'py' || key === 'santander-python') return 'python';
+  if (key === 'bi' || key === 'pbi' || key === 'power-bi') return 'powerbi';
+  if (key === 'xlsx' || key === 'telefonica') return 'excel';
+  if (key === 'datacamp' || key === 'postgresql' || key === 'sqa') return 'sql';
+  if (key === 'space' || key === 'galactic') return 'nasa';
+  if (key === 'anthropic' || key === 'skilljar' || key === 'ai') return 'claude';
+  return 'python';
+}
+
+function renderCredentialModal(credId = activeCredentialId, mode = activeCredentialMode) {
+  const modal = document.querySelector('#credentialModal');
+  if (!modal) return;
+
+  const id = normalizeCredentialId(credId);
+  const item = CREDENTIALS_DATA[id];
+  const L = T[lang] || T.es;
+  const idx = CREDENTIALS_ORDER.indexOf(id);
+
+  activeCredentialId = id;
+  const hasPdf = Boolean(item.pdfPath);
+  const hasPreview = Boolean(item.previewImage);
+  const resolvedMode = (mode === 'pdf' && hasPdf) ? 'pdf' : 'preview';
+  activeCredentialMode = resolvedMode;
+
+  const pathEl = modal.querySelector('#credModalPath');
+  if (pathEl) pathEl.textContent = `alessandro@portfolio:~/credentials/${item.fileName}`;
+
+  const viewTabs = modal.querySelector('#credViewTabs');
+  const tabPreview = modal.querySelector('#credTabPreview');
+  const tabPdf = modal.querySelector('#credTabPdf');
+  if (viewTabs) {
+    if (hasPreview && hasPdf) {
+      viewTabs.removeAttribute('hidden');
+    } else {
+      viewTabs.setAttribute('hidden', '');
+    }
+  }
+  if (tabPreview) {
+    tabPreview.classList.toggle('active', resolvedMode === 'preview');
+    tabPreview.setAttribute('aria-selected', resolvedMode === 'preview' ? 'true' : 'false');
+  }
+  if (tabPdf) {
+    tabPdf.classList.toggle('active', resolvedMode === 'pdf');
+    tabPdf.setAttribute('aria-selected', resolvedMode === 'pdf' ? 'true' : 'false');
+  }
+
+  const dlBtn = modal.querySelector('#credDownloadBtn');
+  if (dlBtn) {
+    if (hasPdf) {
+      dlBtn.setAttribute('href', item.pdfPath);
+      dlBtn.setAttribute('download', item.fileName);
+      dlBtn.removeAttribute('hidden');
+    } else {
+      dlBtn.setAttribute('hidden', '');
+    }
+  }
+
+  const closeBtn = modal.querySelector('#closeCredBtn');
+  if (closeBtn && L.credModalClose) closeBtn.setAttribute('aria-label', L.credModalClose);
+  const prevBtn = modal.querySelector('#credPrevBtn');
+  if (prevBtn && L.credPrevAria) prevBtn.setAttribute('aria-label', L.credPrevAria);
+  const nextBtn = modal.querySelector('#credNextBtn');
+  if (nextBtn && L.credNextAria) nextBtn.setAttribute('aria-label', L.credNextAria);
+  const switcherBar = modal.querySelector('#credSwitcherBar');
+  if (switcherBar && L.credSwitchAria) switcherBar.setAttribute('aria-label', L.credSwitchAria);
+
+  const counterEl = modal.querySelector('#credCounter');
+  if (counterEl) counterEl.textContent = `${idx + 1} / ${CREDENTIALS_ORDER.length}`;
+
+  const pillsWrap = modal.querySelector('#credSwitcherPills');
+  if (pillsWrap) {
+    pillsWrap.innerHTML = CREDENTIALS_ORDER.map((cid, i) => {
+      const c = CREDENTIALS_DATA[cid];
+      const isCurrent = cid === id;
+      const label = c.shortLabel[lang] || c.shortLabel.es;
+      return `<button type="button" class="cred-pill-btn${isCurrent ? ' active' : ''}" data-cred-switch="${cid}" aria-pressed="${isCurrent ? 'true' : 'false'}"><span class="cred-pill-idx">0${i + 1}</span><span>${escapeHtml(label)}</span></button>`;
+    }).join('');
+  }
+
+  const issuerEl = modal.querySelector('#credMetaIssuer');
+  const titleEl = modal.querySelector('#credModalHeading');
+  const skillsEl = modal.querySelector('#credMetaSkills');
+  const badgesEl = modal.querySelector('#credMetaBadges');
+  const titleText = item.title[lang] || item.title.es;
+  const skillsText = item.skills[lang] || item.skills.es;
+
+  if (issuerEl) issuerEl.textContent = item.issuer;
+  if (titleEl) titleEl.textContent = titleText;
+  if (skillsEl) skillsEl.textContent = skillsText;
+  if (badgesEl) {
+    const chips = [];
+    if (item.issued) {
+      chips.push(`<span class="cred-meta-chip">${escapeHtml(L.credIssuedLabel || 'Expedida')}: ${escapeHtml(item.issued[lang] || item.issued.es)}</span>`);
+    }
+    if (item.expires) {
+      chips.push(`<span class="cred-meta-chip">${escapeHtml(L.credExpiresLabel || 'Vence')}: ${escapeHtml(item.expires[lang] || item.expires.es)}</span>`);
+    } else if (item.duration) {
+      chips.push(`<span class="cred-meta-chip">${escapeHtml(item.duration[lang] || item.duration.es)}</span>`);
+    }
+    if (item.credentialId) {
+      chips.push(`<button type="button" class="cred-meta-chip cred-chip-copy" data-copy="${escapeHtml(item.credentialId)}" title="${escapeHtml(L.credCopyId || 'Copiar ID')}">ID: ${escapeHtml(item.credentialId)}</button>`);
+    }
+    badgesEl.innerHTML = chips.join('');
+  }
+
+  const stage = modal.querySelector('#credStage');
+  if (!stage) return;
+
+  if (resolvedMode === 'pdf' && hasPdf) {
+    const cachedBlob = credentialPdfBlobCache.get(item.pdfPath);
+    const iframeSrc = cachedBlob || item.pdfPath;
+    stage.innerHTML = `<iframe class="cred-pdf-iframe" id="credPdfIframe" src="${escapeHtml(iframeSrc)}" title="${escapeHtml(titleText + ' — ' + item.issuer)}"></iframe>`;
+    if (!cachedBlob && typeof fetch === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const targetPath = item.pdfPath;
+      fetch(targetPath)
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then(blob => {
+          const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          credentialPdfBlobCache.set(targetPath, blobUrl);
+          const liveIframe = modal.querySelector('#credPdfIframe');
+          if (liveIframe && activeCredentialId === id && activeCredentialMode === 'pdf') {
+            liveIframe.src = blobUrl;
+          }
+        })
+        .catch(() => {});
+    }
+    return;
+  }
+
+  if (hasPreview) {
+    const zoomLabel = isCredentialZoomed ? (L.credZoomOut || '− Ajustar') : (L.credZoomIn || '+ Ampliar');
+    stage.innerHTML = `
+      <div class="cred-preview-wrap${isCredentialZoomed ? ' is-zoomed' : ''}" id="credPreviewWrap">
+        <img class="cred-preview-img" id="credPreviewImg" src="${escapeHtml(item.previewImage)}" alt="${escapeHtml(titleText + ' — ' + item.issuer)}" loading="eager" decoding="async" />
+        <button type="button" class="cred-zoom-btn" id="credZoomBtn" aria-pressed="${isCredentialZoomed ? 'true' : 'false'}">${escapeHtml(zoomLabel)}</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Native verified certificate card (e.g., DataCamp when provider blocks third-party iframes)
+  const tags = (item.skillTags && (item.skillTags[lang] || item.skillTags.es)) || [];
+  stage.innerHTML = `
+    <article class="cred-native-card" data-credential-native="${escapeHtml(item.id)}">
+      <div class="cred-native-top">
+        <span class="cred-native-issuer-badge">${escapeHtml(item.issuer)}</span>
+        <span class="cred-native-seal">${escapeHtml(L.credVerifiedBadge || '● CREDENCIAL VERIFICADA')}</span>
+      </div>
+      <p class="cred-native-kicker">${escapeHtml(L.credNativeKicker || 'CERTIFICACIÓN OFICIAL VERIFICADA')}</p>
+      <h3 class="cred-native-title">${escapeHtml(titleText)}</h3>
+      <p class="cred-native-recipient">${escapeHtml(item.recipient || 'Alessandro Edward Altamirano Salazar')}</p>
+      <div class="cred-native-grid">
+        <div class="cred-native-cell">
+          <span>${escapeHtml(L.credIdLabel || 'ID Credencial')}</span>
+          <code>${escapeHtml(item.credentialId || '')}</code>
+        </div>
+        <div class="cred-native-cell">
+          <span>${escapeHtml(L.credIssuedLabel || 'Expedida')}</span>
+          <strong>${escapeHtml(item.issued ? (item.issued[lang] || item.issued.es) : '')}</strong>
+        </div>
+        <div class="cred-native-cell">
+          <span>${escapeHtml(L.credExpiresLabel || 'Vence')}</span>
+          <strong>${escapeHtml(item.expires ? (item.expires[lang] || item.expires.es) : '')}</strong>
+        </div>
+      </div>
+      <div class="cred-native-skills">
+        ${tags.map(tag => `<span class="cred-native-skill">${escapeHtml(tag)}</span>`).join('')}
+      </div>
+      <div class="cred-native-footer">
+        <p class="cred-native-note">${escapeHtml(L.credNativeNote || '')}</p>
+        <div class="cred-native-actions">
+          <button type="button" class="button ghost cred-dl-btn" data-copy="${escapeHtml(item.credentialId || '')}">${escapeHtml(L.credCopyId || 'Copiar ID')}</button>
+          ${item.verifyUrl ? `<button type="button" class="button primary cred-dl-btn" data-copy="${escapeHtml(item.verifyUrl)}">${escapeHtml(L.credCopyUrl || 'Copiar enlace de verificación')}</button>` : ''}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function syncCredentialModalLanguage() {
+  const modal = document.querySelector('#credentialModal');
+  if (modal && modal.open) {
+    renderCredentialModal(activeCredentialId, activeCredentialMode);
+  }
+}
+
+function openCredentialModal(credId = 'python') {
+  const modal = document.querySelector('#credentialModal');
+  if (!modal) return;
+  isCredentialZoomed = false;
+  renderCredentialModal(credId, 'preview');
+  if (!modal.open) {
+    if (typeof modal.showModal === 'function') {
+      modal.showModal();
+    } else {
+      modal.setAttribute('open', '');
+    }
+  }
+}
+
+function closeCredentialModal() {
+  const modal = document.querySelector('#credentialModal');
+  if (!modal) return;
+  if (typeof modal.close === 'function') {
+    modal.close();
+  } else {
+    modal.removeAttribute('open');
+  }
+}
+
+function stepCredentialModal(delta) {
+  const idx = CREDENTIALS_ORDER.indexOf(activeCredentialId);
+  const nextIdx = (idx + delta + CREDENTIALS_ORDER.length) % CREDENTIALS_ORDER.length;
+  isCredentialZoomed = false;
+  renderCredentialModal(CREDENTIALS_ORDER[nextIdx], 'preview');
+}
+
+function initCredentialsModal() {
+  const modal = document.querySelector('#credentialModal');
+  if (!modal) return;
+
+  document.querySelectorAll('.credential-card[data-credential]').forEach(card => {
+    card.addEventListener('click', e => {
+      e.preventDefault();
+      openCredentialModal(card.getAttribute('data-credential') || 'python');
+    });
+  });
+
+  modal.querySelector('#closeCredBtn')?.addEventListener('click', closeCredentialModal);
+  modal.querySelector('#credPrevBtn')?.addEventListener('click', () => stepCredentialModal(-1));
+  modal.querySelector('#credNextBtn')?.addEventListener('click', () => stepCredentialModal(1));
+
+  modal.querySelector('#credTabPreview')?.addEventListener('click', () => {
+    isCredentialZoomed = false;
+    renderCredentialModal(activeCredentialId, 'preview');
+  });
+  modal.querySelector('#credTabPdf')?.addEventListener('click', () => {
+    renderCredentialModal(activeCredentialId, 'pdf');
+  });
+
+  modal.addEventListener('click', e => {
+    const pill = e.target.closest('[data-cred-switch]');
+    if (pill) {
+      isCredentialZoomed = false;
+      renderCredentialModal(pill.getAttribute('data-cred-switch'), 'preview');
+      return;
+    }
+    if (e.target.closest('#credZoomBtn') || e.target.id === 'credPreviewImg') {
+      isCredentialZoomed = !isCredentialZoomed;
+      renderCredentialModal(activeCredentialId, activeCredentialMode);
+    }
+  });
+
+  modal.addEventListener('keydown', e => {
+    if (!modal.open) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepCredentialModal(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepCredentialModal(1);
+    }
+  });
+
+  // Progressive-enhancement fallback for browsers without native <dialog closedby="any"> (e.g., Safari)
+  const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && ('closedBy' in HTMLDialogElement.prototype);
+  if (!supportsClosedBy) {
+    const isOutsideDialog = (ev) => {
+      if (typeof ev.clientX !== 'number' || typeof ev.clientY !== 'number') return ev.target === modal;
+      const r = modal.getBoundingClientRect();
+      return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    modal.addEventListener('pointerdown', ev => {
+      pressedOutside = isOutsideDialog(ev);
+    });
+    modal.addEventListener('pointerup', ev => {
+      if (pressedOutside && isOutsideDialog(ev)) {
+        closeCredentialModal();
+      }
+      pressedOutside = false;
+    });
+    modal.addEventListener('click', ev => {
+      if (ev.target === modal && isOutsideDialog(ev)) {
+        closeCredentialModal();
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__openCredentialModal = openCredentialModal;
+    window.__closeCredentialModal = closeCredentialModal;
+  }
+}
+
 // --- Toast & Copy to Clipboard ---
 let toastTimeout = null;
 function showToast(msg) {
@@ -5462,6 +5902,7 @@ initCvModal();
 initCaseModals();
   initCosmosIntegration();
 initTermsModal();
+initCredentialsModal();
 initCopyButtons();
 
 initTiltCards();

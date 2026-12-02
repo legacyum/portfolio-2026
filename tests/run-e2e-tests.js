@@ -1807,6 +1807,89 @@ async function runAllTests() {
   } catch (err) { logFail('Tier 1', 'T1-CRD-01', 'Enriched Certifications Grid', err); }
 
   try {
+    const doc = parseFullDocument(portfolioHtmlContent);
+    const credCards = doc.querySelectorAll('.credential-card');
+    assert.strictEqual(credCards.length, 6, 'Credentials section must render 6 in-page credential buttons');
+    credCards.forEach((card, i) => {
+      assert.strictEqual(card.tagName, 'BUTTON', `Credential card ${i} must be an in-page <button>, not an external link`);
+      assert(!card.hasAttribute('target'), `Credential card ${i} must not open an external tab`);
+      assert(card.getAttribute('data-credential'), `Credential card ${i} must define data-credential`);
+    });
+    const modal = doc.querySelector('#credentialModal');
+    assert(modal && modal.tagName === 'DIALOG', '#credentialModal native <dialog> must exist');
+    assert.strictEqual(modal.getAttribute('closedby'), 'any', '#credentialModal must declare closedby="any"');
+    const localAssets = [
+      'santander-python.jpg', 'santander-python.pdf',
+      'santander-powerbi.jpg', 'santander-powerbi.pdf',
+      'telefonica-excel.jpg', 'telefonica-excel.pdf',
+      'datacamp-sql-associate.jpg', 'datacamp-sql-associate.pdf',
+      'nasa-space-apps.jpg', 'nasa-space-apps.pdf',
+      'anthropic-claude-code.jpg', 'anthropic-claude-code.pdf'
+    ];
+    localAssets.forEach(file => {
+      const p = path.join(ROOT_DIR, 'src', 'assets', 'credentials', file);
+      assert(fs.existsSync(p) && fs.statSync(p).size > 1000, `Local credential asset must exist: ${file}`);
+    });
+    logPass('Tier 1', 'T1-CRD-02', 'In-Page Credential Triggers, Native <dialog closedby="any"> & Local Certificate Assets');
+  } catch (err) { logFail('Tier 1', 'T1-CRD-02', 'In-Page Credential Triggers & Local Assets', err); }
+
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const modal = env.doc.querySelector('#credentialModal');
+    const stage = env.doc.querySelector('#credStage');
+    const heading = env.doc.querySelector('#credModalHeading');
+    const counter = env.doc.querySelector('#credCounter');
+
+    // Open Python card -> real preview image inside modal
+    env.doc.querySelector('.credential-card[data-credential="python"]').dispatchEvent(new env.win.Event('click'));
+    assert(modal.open, 'Clicking Python credential card must open #credentialModal');
+    assert(stage.innerHTML.includes('assets/credentials/santander-python.jpg'), 'Python modal must render local certificate image');
+    assert.strictEqual(counter.textContent, '1 / 6', 'Counter must read 1 / 6');
+
+    // Toggle PDF mode
+    env.doc.querySelector('#credTabPdf').dispatchEvent(new env.win.Event('click'));
+    assert(stage.innerHTML.includes('assets/credentials/santander-python.pdf'), 'PDF tab must render local PDF iframe');
+
+    // Switch through next button and pills to DataCamp SQL Associate
+    env.doc.querySelector('#credNextBtn').dispatchEvent(new env.win.Event('click'));
+    assert(stage.innerHTML.includes('assets/credentials/santander-powerbi.jpg'), 'Next button must advance to Power BI certificate');
+
+    env.doc.querySelector('[data-cred-switch="sql"]').dispatchEvent(new env.win.Event('click'));
+    assert(stage.innerHTML.includes('assets/credentials/datacamp-sql-associate.jpg') && !stage.innerHTML.includes('target="_blank"'), 'DataCamp SQL Associate must render local certificate image in-page without external target');
+    assert(env.doc.querySelector('#credMetaBadges').innerHTML.includes('SQA0016606348599'), 'DataCamp SQL Associate metadata must display credential ID SQA0016606348599');
+
+    // Toggle PDF mode for DataCamp
+    env.doc.querySelector('#credTabPdf').dispatchEvent(new env.win.Event('click'));
+    assert(stage.innerHTML.includes('assets/credentials/datacamp-sql-associate.pdf'), 'DataCamp PDF tab must render local PDF iframe');
+
+    // Live language toggle while modal is open
+    env.doc.querySelector('#language').dispatchEvent(new env.win.Event('click'));
+    assert(env.doc.querySelector('#credMetaBadges').innerHTML.includes('Issued:'), 'Switching to EN must translate open credential modal live');
+
+    // Switch to Anthropic Claude Code & NASA via switcher pills
+    env.doc.querySelector('[data-cred-switch="claude"]').dispatchEvent(new env.win.Event('click'));
+    assert(stage.innerHTML.includes('assets/credentials/anthropic-claude-code.jpg'), 'Claude Code pill must render local Anthropic certificate');
+    assert(heading.textContent.includes('Claude Code in Action'), 'Modal heading must update to Claude Code in Action');
+
+    // Close modal via close button
+    env.doc.querySelector('#closeCredBtn').dispatchEvent(new env.win.Event('click'));
+    assert(!modal.open, 'Close button must close #credentialModal');
+
+    // CLI credentials & education commands stay in-page
+    const input = env.doc.querySelector('#input');
+    const form = env.doc.querySelector('#command');
+    const output = env.doc.querySelector('#output');
+    input.value = 'education';
+    form.dispatchEvent(new env.win.Event('submit'));
+    assert(!output.innerHTML.includes('drive.google.com') && output.innerHTML.includes('credentials python'), 'CLI education output must open credentials in-page instead of external Drive links');
+    input.value = 'credentials nasa';
+    form.dispatchEvent(new env.win.Event('submit'));
+    assert(modal.open && stage.innerHTML.includes('assets/credentials/nasa-space-apps.jpg'), 'CLI credentials nasa command must open NASA certificate in #credentialModal');
+
+    logPass('Tier 1', 'T1-CRD-03', 'In-Page Credential Modal Navigation, PDF Tab, DataCamp Native Card, Live i18n & CLI Integration');
+  } catch (err) { logFail('Tier 1', 'T1-CRD-03', 'In-Page Credential Modal Workflow', err); }
+
+  try {
     const env = executeInlineScript(portfolioHtmlContent);
     const input = env.doc.querySelector('#input');
     const form = env.doc.querySelector('#command');
