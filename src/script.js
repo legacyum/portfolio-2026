@@ -143,11 +143,15 @@ const T = {
     email: 'Correo',
     message: 'Mensaje',
     send: 'enviar mensaje',
-    note: 'Tu mensaje se guarda de forma segura en mi base de datos y solo yo puedo leerlo; no se comparte con terceros.',
+    note: 'Tu mensaje se valida contra bots con Cloudflare Turnstile y se guarda de forma segura en mi base de datos; solo yo puedo leerlo y no se comparte con terceros.',
     orEmail: '¿Prefieres el correo? Escríbeme directo ↗',
     formSending: 'enviando…',
     formSent: '✓ Mensaje enviado. Te responderé lo antes posible.',
     formError: 'No se pudo enviar. Escríbeme directo a alessandro.altamirano23@gmail.com.',
+    formCaptchaRequired: 'Completa la verificación de seguridad (Cloudflare Turnstile) antes de enviar.',
+    formCaptchaFailed: 'La verificación anti-bots falló o expiró. Inténtalo de nuevo o escríbeme a alessandro.altamirano23@gmail.com.',
+    formCaptchaUnavailable: 'No se pudo cargar la verificación anti-bots (puede estar bloqueada por tu navegador). Escríbeme directo a alessandro.altamirano23@gmail.com.',
+    formRateLimited: 'Demasiados envíos en poco tiempo. Espera unos minutos o escríbeme directo a alessandro.altamirano23@gmail.com.',
     footer: 'Diseñado con intención, datos y café.',
     termsNav: 'términos & privacidad',
     copiedToast: '✓ Copiado al portapapeles',
@@ -343,11 +347,15 @@ const T = {
     email: 'Email',
     message: 'Message',
     send: 'send message',
-    note: 'Your message is stored securely in my own database and only I can read it; it is never shared with third parties.',
+    note: 'Your message is checked against bots with Cloudflare Turnstile and stored securely in my own database; only I can read it and it is never shared with third parties.',
     orEmail: 'Prefer email? Write to me directly ↗',
     formSending: 'sending…',
     formSent: '✓ Message sent. I will get back to you as soon as possible.',
     formError: 'Could not send. Please email me directly at alessandro.altamirano23@gmail.com.',
+    formCaptchaRequired: 'Please complete the security verification (Cloudflare Turnstile) before sending.',
+    formCaptchaFailed: 'Anti-bot verification failed or expired. Please try again or email alessandro.altamirano23@gmail.com.',
+    formCaptchaUnavailable: 'Could not load anti-bot verification (it may be blocked by your browser). Please email me directly at alessandro.altamirano23@gmail.com.',
+    formRateLimited: 'Too many submissions in a short time. Please wait a few minutes or email alessandro.altamirano23@gmail.com directly.',
     footer: 'Designed with intention, data and coffee.',
     termsNav: 'terms & privacy',
     copiedToast: '✓ Copied to clipboard',
@@ -933,7 +941,7 @@ const TERMS_CONTENT = {
       },
       {
         title: '02 / Privacidad & Protección de Datos',
-        text: 'Si envías el formulario de contacto, tus datos (<strong>nombre, correo y mensaje</strong>) se almacenan en una base de datos privada gestionada con Supabase, con acceso restringido exclusivamente al titular del sitio y con la única finalidad de responderte. <strong>No se comparten con terceros</strong>, no se usan con fines comerciales ni publicitarios, y puedes solicitar su eliminación escribiendo a <a class="out-link" href="mailto:alessandro.altamirano23@gmail.com">alessandro.altamirano23@gmail.com</a>. No se emplean cookies de rastreo ni publicidad; los enlaces de correo siguen operando mediante <code>mailto:</code> desde tu propio gestor.'
+        text: 'Si envías el formulario de contacto, tu envío se verifica contra tráfico automatizado mediante <strong>Cloudflare Turnstile</strong> (sin cookies publicitarias) y tus datos (<strong>nombre, correo y mensaje</strong>) se almacenan en una base de datos privada gestionada con Supabase, con acceso restringido exclusivamente al titular del sitio y con la única finalidad de responderte. <strong>No se venden ni comparten con terceros</strong>, no se usan con fines comerciales ni publicitarios, y puedes solicitar su eliminación escribiendo a <a class="out-link" href="mailto:alessandro.altamirano23@gmail.com">alessandro.altamirano23@gmail.com</a>. Los enlaces de correo siguen operando mediante <code>mailto:</code> desde tu propio gestor.'
       },
       {
         title: '03 / Confidencialidad & Proyectos Corporativos',
@@ -957,7 +965,7 @@ const TERMS_CONTENT = {
       },
       {
         title: '02 / Privacy & Data Protection',
-        text: 'If you submit the contact form, your data (<strong>name, email and message</strong>) is stored in a private database managed with Supabase, accessible only to the site owner and used solely to reply to you. <strong>It is never shared with third parties</strong>, nor used for commercial or advertising purposes, and you may request its deletion by writing to <a class="out-link" href="mailto:alessandro.altamirano23@gmail.com">alessandro.altamirano23@gmail.com</a>. No tracking cookies or advertising are used; email links keep working through the <code>mailto:</code> protocol in your own client.'
+        text: 'If you submit the contact form, your request is checked against automated bots using <strong>Cloudflare Turnstile</strong> (without advertising cookies) and your data (<strong>name, email and message</strong>) is stored in a private database managed with Supabase, accessible only to the site owner and used solely to reply to you. <strong>It is never sold or shared with third parties</strong>, nor used for commercial or advertising purposes, and you may request its deletion by writing to <a class="out-link" href="mailto:alessandro.altamirano23@gmail.com">alessandro.altamirano23@gmail.com</a>. Email links keep working through the <code>mailto:</code> protocol in your own client.'
       },
       {
         title: '03 / Corporate Confidentiality & Case Studies',
@@ -1699,6 +1707,7 @@ function translate() {
     caseModalBody.innerHTML = renderStarCaseContent(activeCaseId, activeTabId);
   }
   syncCredentialModalLanguage();
+  if (typeof syncTurnstileLanguage === 'function') syncTurnstileLanguage();
 }
 
 // --- CV Modal Control & ThreeDPaper Integration ---
@@ -5132,25 +5141,110 @@ function initCrtMonitorHardware() {
 }
 initCrtMonitorHardware();
 
-// Contact Form Handler — Supabase (insert-only table protected by RLS)
-const CONTACT_ENDPOINT = 'https://vrwcaeujnxdiseczbqvu.supabase.co/rest/v1/contact_messages';
+// Contact Form Handler — Supabase Edge Function + Cloudflare Turnstile verification
+const CONTACT_ENDPOINT = 'https://vrwcaeujnxdiseczbqvu.supabase.co/functions/v1/submit-contact';
 const CONTACT_PUBLIC_KEY = 'sb_publishable_DHAx8BkXL7spiePICKNkcQ_80YLDaFU';
+const TURNSTILE_SITE_KEY = '0x4AAAAAAGgiGMms4rkCMrHo';
+
+let turnstileWidgetId = null;
+let turnstileToken = '';
+let turnstileLoadFailed = false;
+let turnstileRenderedLang = lang;
+
+function setTurnstileToken(token) {
+  turnstileToken = typeof token === 'string' ? token.trim() : '';
+  const hiddenInput = document.querySelector('#turnstileResponse');
+  if (hiddenInput) hiddenInput.value = turnstileToken;
+}
+
+function renderTurnstileWidget() {
+  const container = document.querySelector('#contactTurnstile');
+  if (!container || typeof window === 'undefined' || !window.turnstile || typeof window.turnstile.render !== 'function') {
+    return;
+  }
+  if (turnstileWidgetId !== null) return;
+  const sitekey = (container.getAttribute && container.getAttribute('data-sitekey')) || TURNSTILE_SITE_KEY;
+  turnstileRenderedLang = lang === 'en' ? 'en' : 'es';
+  try {
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey,
+      theme: 'dark',
+      size: 'flexible',
+      language: turnstileRenderedLang,
+      callback: token => {
+        setTurnstileToken(token);
+        const statusEl = document.querySelector('#contactStatus');
+        if (statusEl && statusEl.dataset && statusEl.dataset.state === 'error') {
+          statusEl.hidden = true;
+        }
+      },
+      'expired-callback': () => setTurnstileToken(''),
+      'timeout-callback': () => setTurnstileToken(''),
+      'error-callback': () => setTurnstileToken('')
+    });
+  } catch (_err) {
+    turnstileLoadFailed = true;
+  }
+}
+
+function resetTurnstileWidget() {
+  setTurnstileToken('');
+  if (turnstileWidgetId !== null && typeof window !== 'undefined' && window.turnstile && typeof window.turnstile.reset === 'function') {
+    try { window.turnstile.reset(turnstileWidgetId); } catch (_err) { /* ignore reset errors */ }
+  }
+}
+
+function syncTurnstileLanguage() {
+  const targetLang = lang === 'en' ? 'en' : 'es';
+  if (turnstileWidgetId === null || turnstileRenderedLang === targetLang || turnstileToken) return;
+  if (typeof window === 'undefined' || !window.turnstile || typeof window.turnstile.remove !== 'function') return;
+  try {
+    window.turnstile.remove(turnstileWidgetId);
+    turnstileWidgetId = null;
+    renderTurnstileWidget();
+  } catch (_err) { /* keep existing widget */ }
+}
+
+function initContactTurnstile() {
+  if (typeof window !== 'undefined') {
+    window.__onTurnstileLoad = () => {
+      turnstileLoadFailed = false;
+      renderTurnstileWidget();
+    };
+  }
+  const scriptEl = document.querySelector('#turnstileScript');
+  if (scriptEl && typeof scriptEl.addEventListener === 'function') {
+    scriptEl.addEventListener('error', () => { turnstileLoadFailed = true; });
+    scriptEl.addEventListener('load', () => {
+      turnstileLoadFailed = false;
+      renderTurnstileWidget();
+    });
+  }
+  if (typeof window !== 'undefined' && window.turnstile) {
+    renderTurnstileWidget();
+  }
+}
 
 async function sendContactMessage(payload) {
   if (typeof fetch !== 'function') return { ok: false, reason: 'no-fetch' };
   try {
-    // Prefer: return=minimal is required here: the public key can INSERT but has no SELECT grant.
     const res = await fetch(CONTACT_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        apikey: CONTACT_PUBLIC_KEY,
-        Authorization: 'Bearer ' + CONTACT_PUBLIC_KEY,
-        Prefer: 'return=minimal'
+        apikey: CONTACT_PUBLIC_KEY
       },
       body: JSON.stringify(payload)
     });
-    return { ok: res.ok, status: res.status };
+    let body = null;
+    if (typeof res.json === 'function') {
+      try { body = await res.json(); } catch (_err) { body = null; }
+    }
+    return {
+      ok: res.ok,
+      status: res.status,
+      error: body && typeof body.error === 'string' ? body.error : ''
+    };
   } catch (error) {
     return { ok: false, reason: 'network' };
   }
@@ -5159,7 +5253,11 @@ async function sendContactMessage(payload) {
 if (typeof window !== 'undefined') {
   window.__sendContactMessage = sendContactMessage;
   window.__contactEndpoint = CONTACT_ENDPOINT;
+  window.__turnstileSiteKey = TURNSTILE_SITE_KEY;
+  window.__setTurnstileToken = setTurnstileToken;
 }
+
+initContactTurnstile();
 
 const contactForm = document.querySelector('#contactForm');
 if (contactForm) {
@@ -5181,17 +5279,24 @@ if (contactForm) {
     // Honeypot: only bots fill a hidden field, so drop the submission silently.
     if (String(d.get('company_website') || '').trim()) return;
 
+    const activeToken = String(turnstileToken || d.get('cf-turnstile-response') || '').trim();
     const payload = {
       name: String(d.get('name') || '').trim().slice(0, 120),
       email: String(d.get('email') || '').trim().slice(0, 200),
       message: String(d.get('message') || '').trim().slice(0, 4000),
       locale: lang,
       page_url: (typeof location !== 'undefined' && location.href ? String(location.href) : '').slice(0, 300),
-      user_agent: (typeof navigator !== 'undefined' && navigator.userAgent ? String(navigator.userAgent) : '').slice(0, 400)
+      user_agent: (typeof navigator !== 'undefined' && navigator.userAgent ? String(navigator.userAgent) : '').slice(0, 400),
+      turnstileToken: activeToken
     };
 
     if (payload.name.length < 2 || payload.message.length < 10 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) {
       setContactStatus('formError', 'error');
+      return;
+    }
+
+    if (payload.turnstileToken.length < 10) {
+      setContactStatus(turnstileLoadFailed ? 'formCaptchaUnavailable' : 'formCaptchaRequired', 'error');
       return;
     }
 
@@ -5201,10 +5306,15 @@ if (contactForm) {
     const result = await sendContactMessage(payload);
 
     if (contactSubmit) { contactSubmit.disabled = false; contactSubmit.setAttribute('aria-busy', 'false'); }
+    resetTurnstileWidget();
 
     if (result.ok) {
       if (typeof contactForm.reset === 'function') contactForm.reset();
       setContactStatus('formSent', 'ok');
+    } else if (result.error === 'turnstile_failed' || result.error === 'turnstile_required') {
+      setContactStatus('formCaptchaFailed', 'error');
+    } else if (result.status === 429 || result.error === 'rate_limited') {
+      setContactStatus('formRateLimited', 'error');
     } else {
       setContactStatus('formError', 'error');
       // Degraded fallback: without fetch support, hand the message to the mail client instead.

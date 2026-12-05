@@ -1352,7 +1352,7 @@ async function runAllTests() {
     logPass('Tier 1', 'T1-SEO-05', 'ARIA Accessibility Attributes & Landmarks (skip link, main landmark, aria-live)');
   } catch (err) { logFail('Tier 1', 'T1-SEO-05', 'ARIA Accessibility Attributes & Landmarks', err); }
 
-  // 1.7 Contact Form & Mailto Fallback
+  // 1.7 Contact Form, Turnstile Anti-Bot Verification & Mailto Fallback
   try {
     const doc = parseFullDocument(portfolioHtmlContent);
     const form = doc.querySelector('#contactForm');
@@ -1360,10 +1360,14 @@ async function runAllTests() {
     const nameInput = form.querySelector('input[name="name"]');
     const emailInput = form.querySelector('input[name="email"]');
     const msgTextarea = form.querySelector('textarea[name="message"]');
+    const turnstileSlot = form.querySelector('#contactTurnstile');
+    const turnstileInput = form.querySelector('#turnstileResponse');
     assert(nameInput && nameInput.hasAttribute('required'), 'Name input must be required');
     assert(emailInput && emailInput.hasAttribute('required') && emailInput.getAttribute('type') === 'email', 'Email input must be type="email" and required');
     assert(msgTextarea && msgTextarea.hasAttribute('required'), 'Message textarea must be required');
-    logPass('Tier 1', 'T1-FRM-01', 'Contact Form Fields & Native HTML Validation Attributes');
+    assert(turnstileSlot && turnstileSlot.getAttribute('data-sitekey'), 'Turnstile container with public data-sitekey must exist');
+    assert(turnstileInput && turnstileInput.getAttribute('name') === 'cf-turnstile-response', 'Hidden Turnstile token input must exist');
+    logPass('Tier 1', 'T1-FRM-01', 'Contact Form Fields, Native HTML Validation & Turnstile Slot');
   } catch (err) { logFail('Tier 1', 'T1-FRM-01', 'Contact Form Fields & Validation', err); }
 
   try {
@@ -1377,40 +1381,43 @@ async function runAllTests() {
     nameInput.value = 'Juan Perez';
     emailInput.value = 'juan@example.com';
     msgTextarea.value = 'Hola Alessandro, me interesa tu perfil.';
+    env.win.__setTurnstileToken('0.dummy-verified-turnstile-token-123456');
 
     const calls = [];
     env.win.fetch = (url, options) => {
       calls.push({ url, options });
-      return Promise.resolve({ ok: true, status: 201, text: () => Promise.resolve('') });
+      return Promise.resolve({ ok: true, status: 201, json: () => Promise.resolve({ ok: true }) });
     };
 
     form.dispatchEvent(new env.win.Event('submit'));
 
-    assert.strictEqual(calls.length, 1, 'A valid submission must issue exactly one request');
+    assert.strictEqual(calls.length, 1, 'A valid submission with Turnstile token must issue exactly one request');
     const call = calls[0];
-    assert.strictEqual(call.url, env.win.__contactEndpoint, 'Request must target the configured Supabase endpoint');
-    assert(call.url.startsWith('https://') && call.url.endsWith('/rest/v1/contact_messages'), 'Endpoint must be the Supabase REST route for contact_messages');
-    assert.strictEqual(call.options.method, 'POST', 'Insert must use POST');
+    assert.strictEqual(call.url, env.win.__contactEndpoint, 'Request must target the configured Supabase Edge Function endpoint');
+    assert(call.url.startsWith('https://') && call.url.endsWith('/functions/v1/submit-contact'), 'Endpoint must be the Supabase Edge Function submit-contact route');
+    assert.strictEqual(call.options.method, 'POST', 'Submission must use POST');
     assert(call.options.headers.apikey, 'A publishable apikey header is required');
-    assert.strictEqual(call.options.headers.Authorization, 'Bearer ' + call.options.headers.apikey, 'Authorization must present the publishable key');
+    assert.strictEqual(call.options.headers.Authorization, undefined, 'Publishable keys must not be sent on Authorization Bearer header');
     assert.strictEqual(call.options.headers['Content-Type'], 'application/json', 'Payload must be JSON');
-    assert.strictEqual(call.options.headers.Prefer, 'return=minimal', 'Prefer: return=minimal is required (public role has no SELECT grant)');
     const body = JSON.parse(call.options.body);
     assert.strictEqual(body.name, 'Juan Perez', 'Payload must carry the trimmed name');
     assert.strictEqual(body.email, 'juan@example.com', 'Payload must carry the email');
     assert.strictEqual(body.message, 'Hola Alessandro, me interesa tu perfil.', 'Payload must carry the message');
     assert.strictEqual(body.locale, 'es', 'Payload must record the active locale');
+    assert.strictEqual(body.turnstileToken, '0.dummy-verified-turnstile-token-123456', 'Payload must carry the Turnstile verification token');
     assert.strictEqual(body.company_website, undefined, 'The honeypot must never be part of the payload');
     assert(!/sb_secret|service_role/.test(call.options.body), 'No privileged key may ever reach the client payload');
-    assert(!/sb_secret|service_role/.test(String(call.options.headers.Authorization)), 'Only a publishable key may be used for the insert');
+    assert(!/sb_secret|service_role/.test(JSON.stringify(call.options.headers)), 'Only a publishable key may be used in client headers');
 
+    await new Promise(resolve => setImmediate(resolve));
     await new Promise(resolve => setImmediate(resolve));
     assert(status.textContent.includes('Mensaje enviado'), 'Success must be announced to the user');
     assert.strictEqual(status.dataset.state, 'ok', 'Status element must expose the ok state');
-    logPass('Tier 1', 'T1-FRM-02', 'Form Submit to Supabase REST Insert (endpoint, headers, payload, success status)');
-  } catch (err) { logFail('Tier 1', 'T1-FRM-02', 'Form Submit to Supabase REST Insert', err); }
+    assert.strictEqual(form.querySelector('#turnstileResponse').value, '', 'Single-use Turnstile token must be cleared after submit');
+    logPass('Tier 1', 'T1-FRM-02', 'Form Submit to Supabase Edge Function + Turnstile Token (endpoint, headers, payload, success status)');
+  } catch (err) { logFail('Tier 1', 'T1-FRM-02', 'Form Submit to Supabase Edge Function', err); }
 
-  // 1.9b Contact form anti-spam honeypot & client-side validation
+  // 1.9b Contact form anti-spam honeypot, missing Turnstile guard & client-side validation
   try {
     const env = executeInlineScript(portfolioHtmlContent);
     const form = env.doc.querySelector('#contactForm');
@@ -1431,6 +1438,7 @@ async function runAllTests() {
     nameInput.value = 'Bot';
     emailInput.value = 'bot@example.com';
     msgTextarea.value = 'Compra barato ahora mismo';
+    env.win.__setTurnstileToken('0.dummy-verified-turnstile-token-123456');
     form.dispatchEvent(new env.win.Event('submit'));
     assert.strictEqual(calls, 0, 'Honeypot submissions must never reach the network');
 
@@ -1440,10 +1448,17 @@ async function runAllTests() {
     assert.strictEqual(calls, 0, 'Client-side validation must block malformed emails');
     assert(status.textContent.length > 0, 'A validation failure must be announced to the user');
     assert.strictEqual(status.dataset.state, 'error', 'A validation failure must expose the error state');
-    logPass('Tier 1', 'T1-FRM-03', 'Contact Form Anti-Spam Honeypot & Client Validation Guards');
+
+    emailInput.value = 'humano@example.com';
+    env.win.__setTurnstileToken('');
+    form.dispatchEvent(new env.win.Event('submit'));
+    assert.strictEqual(calls, 0, 'Missing Turnstile token must block submission before network call');
+    assert(status.textContent.includes('Turnstile'), 'Missing Turnstile error must guide the user');
+    assert.strictEqual(status.dataset.state, 'error', 'Missing Turnstile must expose error state');
+    logPass('Tier 1', 'T1-FRM-03', 'Contact Form Anti-Spam Honeypot, Turnstile Gate & Client Validation Guards');
   } catch (err) { logFail('Tier 1', 'T1-FRM-03', 'Contact Form Anti-Spam Honeypot & Validation Guards', err); }
 
-  // 1.9c Contact form failure handling & direct mailto fallback
+  // 1.9c Contact form failure handling (Turnstile rejection, network failure) & direct mailto fallback
   try {
     const env = executeInlineScript(portfolioHtmlContent);
     const form = env.doc.querySelector('#contactForm');
@@ -1452,6 +1467,15 @@ async function runAllTests() {
     form.querySelector('textarea[name="message"]').value = 'Mensaje suficientemente largo.';
     const status = form.querySelector('#contactStatus');
 
+    env.win.__setTurnstileToken('0.invalid-turnstile-token-999999');
+    env.win.fetch = () => Promise.resolve({ ok: false, status: 403, json: () => Promise.resolve({ ok: false, error: 'turnstile_failed' }) });
+    form.dispatchEvent(new env.win.Event('submit'));
+    await new Promise(resolve => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(status.dataset.state, 'error', 'Turnstile rejection must surface an error state');
+    assert(status.textContent.includes('alessandro.altamirano23@gmail.com'), 'Turnstile failure must offer direct email fallback');
+
+    env.win.__setTurnstileToken('0.valid-turnstile-token-offline-test');
     env.win.fetch = () => Promise.reject(new Error('offline'));
     form.dispatchEvent(new env.win.Event('submit'));
     await new Promise(resolve => setImmediate(resolve));
@@ -1462,7 +1486,7 @@ async function runAllTests() {
     const fallback = form.querySelector('a[href="mailto:alessandro.altamirano23@gmail.com"]');
     assert(fallback, 'A direct mailto link must remain available as an alternative');
     assert.strictEqual(fallback.getAttribute('href'), 'mailto:alessandro.altamirano23@gmail.com');
-    logPass('Tier 1', 'T1-FRM-04', 'Contact Form Failure Handling & Direct Mailto Fallback');
+    logPass('Tier 1', 'T1-FRM-04', 'Contact Form Failure Handling (Turnstile/Network) & Direct Mailto Fallback');
   } catch (err) { logFail('Tier 1', 'T1-FRM-04', 'Contact Form Failure Handling & Mailto Fallback', err); }
 
   try {
@@ -2540,9 +2564,10 @@ async function runAllTests() {
     nameInput.value = 'O\'Connor & "Sons" <Test>';
     emailInput.value = 'test+123@example.com';
     msgTextarea.value = 'Line 1\nLine 2 & <tag>';
+    env.win.__setTurnstileToken('0.special-chars-turnstile-token-123');
 
     const calls = [];
-    env.win.fetch = (url, options) => { calls.push({ url, options }); return Promise.resolve({ ok: true, status: 201 }); };
+    env.win.fetch = (url, options) => { calls.push({ url, options }); return Promise.resolve({ ok: true, status: 201, json: () => Promise.resolve({ ok: true }) }); };
     form.dispatchEvent(new env.win.Event('submit'));
 
     assert.strictEqual(calls.length, 1, 'Special characters must not break the submission flow');
@@ -3092,7 +3117,12 @@ async function runAllTests() {
     assert(scriptSrcMatch, 'CSP meta must define script-src directive');
     const scriptSrc = scriptSrcMatch[1];
     assert(scriptSrc.includes('https://cdn.vercel-insights.com'), 'CSP script-src must contain https://cdn.vercel-insights.com');
+    assert(scriptSrc.includes('https://challenges.cloudflare.com'), 'CSP script-src must contain https://challenges.cloudflare.com');
     assert(!scriptSrc.includes("'unsafe-inline'"), "CSP script-src must NOT contain 'unsafe-inline'");
+    const connectSrcMatch = cspContent.match(/(?:^|;)\s*connect-src\s+([^;]+)/i);
+    assert(connectSrcMatch && connectSrcMatch[1].includes('https://challenges.cloudflare.com'), 'CSP connect-src must contain https://challenges.cloudflare.com');
+    const frameSrcMatch = cspContent.match(/(?:^|;)\s*frame-src\s+([^;]+)/i);
+    assert(frameSrcMatch && frameSrcMatch[1].includes('https://challenges.cloudflare.com'), 'CSP frame-src must contain https://challenges.cloudflare.com');
 
     const scripts = srcDoc.querySelectorAll('script');
     assert(scripts.length > 0, 'src/index.html must contain script elements');

@@ -3718,6 +3718,17 @@ h4 {
   overflow: hidden;
 }
 
+.turnstile-wrap {
+  min-height: 65px;
+  margin-top: 2px;
+  max-width: 100%;
+}
+
+.turnstile-slot {
+  max-width: 100%;
+  min-height: 65px;
+}
+
 /* --- Footer --- */
 footer {
   display: flex;

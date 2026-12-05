@@ -31,14 +31,14 @@ Repórtalas por aquí:
 - ✅ Dependabot Alerts + Security Updates
 - ✅ Code Scanning (CodeQL)
 
-## Formulario de contacto (Supabase)
+## Formulario de contacto (Supabase + Cloudflare Turnstile)
 
-- El formulario público inserta en la tabla `contact_messages` del proyecto Supabase `portfolio-contact`.
-- La clave expuesta en el cliente es una **publishable key** (rol `anon`); nunca se usa `service_role` ni `sb_secret` en el navegador.
-- RLS activado con política **solo INSERT** para `anon`/`authenticated`: la clave pública no puede leer, modificar ni borrar mensajes.
-- Restricciones de longitud/formato en la propia tabla (`name`, `email`, `message`, `locale`) más honeypot y validación en cliente como primera barrera anti-spam.
-- El origen de Supabase debe permanecer en `connect-src` del CSP en `vercel.json`, `src/_headers` y el meta de `src/index.html`.
-- Si se rota el proyecto Supabase hay que actualizar endpoint y clave en `src/script.js`, regenerar `dist/` y repetir las tres superficies del CSP.
+- El formulario público envía los mensajes a la Edge Function `submit-contact` del proyecto Supabase `portfolio-contact`, nunca directamente a PostgREST desde el navegador.
+- Cada envío exige un token válido de **Cloudflare Turnstile** (`sitekey` público en el cliente; `TURNSTILE_SECRET_KEY` guardado solo como secreto en Supabase Edge Functions) verificado server-side contra `challenges.cloudflare.com/turnstile/v0/siteverify` con validación de `hostname` y límite de ráfaga por IP.
+- La clave expuesta en el cliente es únicamente la **publishable key** (`apikey`) y el **Site Key** público de Turnstile; nunca se usa `service_role`, `sb_secret` ni `TURNSTILE_SECRET_KEY` en el navegador.
+- En la tabla `contact_messages`, RLS bloquea accesos públicos directos (`anon`/`authenticated` sin `INSERT` ni `SELECT`); únicamente la Edge Function inserta en servidor tras validar Turnstile, honeypot y restricciones de longitud/formato.
+- Los orígenes `https://vrwcaeujnxdiseczbqvu.supabase.co` y `https://challenges.cloudflare.com` deben mantenerse sincronizados en el CSP de `vercel.json`, `src/_headers` y el meta de `src/index.html`.
+- Si se rota el proyecto Supabase o el widget de Turnstile, hay que actualizar `CONTACT_ENDPOINT`/`CONTACT_PUBLIC_KEY`/`TURNSTILE_SITE_KEY` en `src/script.js` y `data-sitekey` en `src/index.html`, regenerar `dist/` y mantener sincronizadas las tres superficies del CSP.
 
 ## Buenas prácticas al contribuir
 
