@@ -5097,18 +5097,20 @@ function initCrtMonitorHardware() {
 
   if (powerBtn && casing) {
     powerBtn.addEventListener('click', () => {
-      const isOff = casing.classList.toggle('crt-powered-off');
-      powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-      if (statusEl) {
-        statusEl.textContent = isOff ? 'OFF' : 'ON';
-      }
+      const nextEnabled = casing.classList.contains('crt-powered-off');
       if (typeof window.__toggleCrt === 'function') {
-        window.__toggleCrt(!isOff);
+        window.__toggleCrt(nextEnabled);
+      } else {
+        const isOff = casing.classList.toggle('crt-powered-off');
+        powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
+        if (statusEl) {
+          statusEl.textContent = isOff ? 'OFF' : 'ON';
+        }
+        if (powerLed) {
+          powerLed.classList.toggle('standby', isOff);
+        }
       }
       if (typeof playKeySound === 'function') playKeySound('enter');
-      if (powerLed) {
-        powerLed.classList.toggle('standby', isOff);
-      }
     });
   }
 
@@ -6869,6 +6871,8 @@ function initThreeUiCrtSystem() {
   const overlay = document.getElementById('crtScreenOverlay');
   const toggleBtn = document.getElementById('crtToggle');
   const powerBtn = document.getElementById('crtPowerBtn');
+  const powerLed = document.getElementById('crtPowerLed');
+  const casing = document.getElementById('crtMonitorCasing');
   const statusEl = document.getElementById('crtStatus');
   const host = document.getElementById('threeuiCrtBackground');
   const canvas = document.getElementById('threeuiCrtCanvas');
@@ -7006,6 +7010,12 @@ function initThreeUiCrtSystem() {
     }
     if (powerBtn) {
       powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
+    }
+    if (casing) {
+      casing.classList.toggle('crt-powered-off', !isEnabled);
+    }
+    if (powerLed) {
+      powerLed.classList.toggle('standby', !isEnabled);
     }
     if (isEnabled) {
       triggerCrtBoot();
