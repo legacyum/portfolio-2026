@@ -17745,8 +17745,11 @@ function initCrtMonitorHardware() {
 
   if (powerBtn && casing) {
     powerBtn.addEventListener('click', () => {
-      const nextEnabled = casing.classList.contains('crt-powered-off');
       if (typeof window.__toggleCrt === 'function') {
+        const currentEnabled = window.__crtSystem && typeof window.__crtSystem.getState === 'function'
+          ? Boolean(window.__crtSystem.getState())
+          : !casing.classList.contains('crt-powered-off');
+        const nextEnabled = !currentEnabled;
         window.__toggleCrt(nextEnabled);
       } else {
         const isOff = casing.classList.toggle('crt-powered-off');
@@ -19642,17 +19645,6 @@ function initThreeUiCrtSystem() {
       }
       if (toggleBtn && statusEl) statusEl.textContent = 'OFF';
     }
-  }
-
-  function setCrtState(enable) {
-    isEnabled = typeof enable === 'boolean' ? enable : !isEnabled;
-    try {
-      localStorage.setItem('portfolio_crt_enabled', isEnabled ? 'true' : 'false');
-    } catch (_) {}
-    if (isEnabled) {
-      ensureCrtMounted();
-    }
-    updateUiState();
     if (statusEl) {
       statusEl.textContent = isEnabled ? 'ON' : 'OFF';
     }
@@ -19665,6 +19657,17 @@ function initThreeUiCrtSystem() {
     if (powerLed) {
       powerLed.classList.toggle('standby', !isEnabled);
     }
+  }
+
+  function setCrtState(enable) {
+    isEnabled = typeof enable === 'boolean' ? enable : !isEnabled;
+    try {
+      localStorage.setItem('portfolio_crt_enabled', isEnabled ? 'true' : 'false');
+    } catch (_) {}
+    if (isEnabled) {
+      ensureCrtMounted();
+    }
+    updateUiState();
     if (isEnabled) {
       triggerCrtBoot();
     }

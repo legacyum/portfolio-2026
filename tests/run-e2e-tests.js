@@ -3204,26 +3204,27 @@ async function runAllTests() {
     assert(casing, '#crtMonitorCasing must exist');
     assert.strictEqual(typeof env.win.__toggleCrt, 'function', 'window.__toggleCrt must be exposed');
 
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', 'Initial #crtPowerBtn aria-pressed must be true');
+    assert.strictEqual(env.win.__crtSystem.getState(), false, 'Initial CRT state must be false');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', 'Initial #crtPowerBtn aria-pressed must match initial OFF state');
     assert.strictEqual(crtStatus.textContent.trim(), 'OFF', 'Initial #crtStatus must stay OFF on load');
+    assert(casing.classList.contains('crt-powered-off'), 'Initial #crtMonitorCasing must have crt-powered-off class when CRT is OFF');
+    assert(powerLed.classList.contains('standby'), 'Initial #crtPowerLed must have standby class when CRT is OFF');
 
     powerBtn.dispatchEvent(new env.win.Event('click'));
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '#crtPowerBtn click 1 must set aria-pressed to false');
-    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 1 must set #crtStatus to OFF');
-    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must gain crt-powered-off class');
-    assert(powerLed.classList.contains('standby'), '#crtPowerLed must gain standby class when powered off');
-
-    powerBtn.dispatchEvent(new env.win.Event('click'));
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 2 must set aria-pressed to true');
-    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 2 must set #crtStatus to ON');
-    assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class');
+    assert.strictEqual(env.win.__crtSystem.getState(), true, '#crtPowerBtn click 1 must turn CRT ON');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 1 must set aria-pressed to true');
+    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 1 must set #crtStatus to ON');
+    assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class on click 1');
     assert(!powerLed.classList.contains('standby'), '#crtPowerLed must remove standby class when powered on');
+    assert(env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 1 must add crt-active class on body');
 
     powerBtn.dispatchEvent(new env.win.Event('click'));
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false');
-    assert.strictEqual(crtStatus.textContent.trim(), 'OFF');
-    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must regain crt-powered-off class');
-    assert(powerLed.classList.contains('standby'), '#crtPowerLed must regain standby class');
+    assert.strictEqual(env.win.__crtSystem.getState(), false, '#crtPowerBtn click 2 must turn CRT OFF');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '#crtPowerBtn click 2 must set aria-pressed to false');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 2 must set #crtStatus to OFF');
+    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must regain crt-powered-off class on click 2');
+    assert(powerLed.classList.contains('standby'), '#crtPowerLed must regain standby class when powered off');
+    assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 2 must remove crt-active class on body');
 
     const crtOn = env.win.__toggleCrt();
     assert.strictEqual(crtOn, true, '__toggleCrt() from false must return true');
@@ -3383,7 +3384,11 @@ async function runAllTests() {
 
     const preloaderB = envB.doc.querySelector('#preloader');
     const skipBtnB = envB.doc.querySelector('#preloaderSkip');
+    const casingB = envB.doc.querySelector('#crtMonitorCasing');
+    const powerLedB = envB.doc.querySelector('#crtPowerLed');
     assert(envB.doc.body.classList.contains('crt-active'), 'Saved-on CRT must apply body.crt-active immediately');
+    assert(casingB && !casingB.classList.contains('crt-powered-off'), 'Saved-on CRT must initialize #crtMonitorCasing without crt-powered-off');
+    assert(powerLedB && !powerLedB.classList.contains('standby'), 'Saved-on CRT must initialize #crtPowerLed without standby');
     assert.strictEqual(spyB.state.mountCalls.length, 0, 'Saved-on CRT must not call mountThreeUiCrt while #preloader is visible');
 
     skipBtnB.dispatchEvent(new envB.win.Event('click'));
