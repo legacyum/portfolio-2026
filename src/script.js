@@ -5097,15 +5097,23 @@ function initCrtMonitorHardware() {
 
   if (powerBtn && casing) {
     powerBtn.addEventListener('click', () => {
-      const isOff = casing.classList.toggle('crt-powered-off');
-      powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-      if (statusEl) {
-        statusEl.textContent = isOff ? 'OFF' : 'ON';
+      if (typeof window.__toggleCrt === 'function') {
+        const currentEnabled = window.__crtSystem && typeof window.__crtSystem.getState === 'function'
+          ? Boolean(window.__crtSystem.getState())
+          : !casing.classList.contains('crt-powered-off');
+        const nextEnabled = !currentEnabled;
+        window.__toggleCrt(nextEnabled);
+      } else {
+        const isOff = casing.classList.toggle('crt-powered-off');
+        powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
+        if (statusEl) {
+          statusEl.textContent = isOff ? 'OFF' : 'ON';
+        }
+        if (powerLed) {
+          powerLed.classList.toggle('standby', isOff);
+        }
       }
       if (typeof playKeySound === 'function') playKeySound('enter');
-      if (powerLed) {
-        powerLed.classList.toggle('standby', isOff);
-      }
     });
   }
 
@@ -5352,9 +5360,33 @@ if (yearEl) {
 // ReactBits Depth-Text 3D Preloader Controller
 // Multi-layer 3D extrusion, mouse-driven parallax and system boot progression
 // ==========================================================================
+let preloaderCompleted = false;
+const preloaderDoneCallbacks = [];
+
+function onPreloaderComplete(cb) {
+  if (typeof cb !== 'function') return;
+  if (preloaderCompleted) {
+    cb();
+    return;
+  }
+  preloaderDoneCallbacks.push(cb);
+}
+
+function notifyPreloaderComplete() {
+  if (preloaderCompleted) return;
+  preloaderCompleted = true;
+  const cbs = preloaderDoneCallbacks.splice(0, preloaderDoneCallbacks.length);
+  for (let i = 0; i < cbs.length; i++) {
+    try { cbs[i](); } catch (_) {}
+  }
+}
+
 function initPreloader() {
   const preloader = document.getElementById('preloader');
-  if (!preloader) return;
+  if (!preloader) {
+    notifyPreloaderComplete();
+    return;
+  }
 
   const stage = document.getElementById('depthTextStage');
   const container = document.getElementById('depthTextContainer');
@@ -5401,6 +5433,7 @@ function initPreloader() {
       if (preloader) {
         preloader.style.display = 'none';
       }
+      notifyPreloaderComplete();
     }, 700);
   }
 
@@ -6841,6 +6874,8 @@ function initThreeUiCrtSystem() {
   const overlay = document.getElementById('crtScreenOverlay');
   const toggleBtn = document.getElementById('crtToggle');
   const powerBtn = document.getElementById('crtPowerBtn');
+  const powerLed = document.getElementById('crtPowerLed');
+  const casing = document.getElementById('crtMonitorCasing');
   const statusEl = document.getElementById('crtStatus');
   const host = document.getElementById('threeuiCrtBackground');
   const canvas = document.getElementById('threeuiCrtCanvas');
@@ -6876,26 +6911,37 @@ function initThreeUiCrtSystem() {
     return hueDeg;
   };
 
-  // Mount ThreeUI CrtBackground if available
+  // Lazy-mount ThreeUI CrtBackground only when CRT mode is enabled
   let crtInstance = null;
-  if (host && canvas && typeof mountThreeUiCrt === 'function') {
-    crtInstance = mountThreeUiCrt(host, canvas, {
-      variant: 'terminal',
-      showLog: false,
-      speed: 1.00,
-      typeSpeed: 1.00,
-      motion: 1.00,
-      hue: updateThemeHues(),
-      saturation: 1.00,
-      brightness: 1.00,
-      opacity: 0.85
-    });
+  const pendingCrtOptions = {};
+
+  function ensureCrtMounted() {
+    if (crtInstance || !isEnabled) return crtInstance;
+    if (host && canvas && typeof mountThreeUiCrt === 'function') {
+      const mountOptions = Object.assign({
+        variant: 'terminal',
+        showLog: false,
+        speed: 1.00,
+        typeSpeed: 1.00,
+        motion: 1.00,
+        hue: updateThemeHues(),
+        saturation: 1.00,
+        brightness: 1.00,
+        opacity: 0.85
+      }, pendingCrtOptions);
+      if (!Object.prototype.hasOwnProperty.call(pendingCrtOptions, 'hue')) {
+        mountOptions.hue = updateThemeHues();
+      }
+      crtInstance = mountThreeUiCrt(host, canvas, mountOptions);
+    }
+    return crtInstance;
   }
 
   // React to theme changes dynamically
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
     const themeObserver = new MutationObserver(() => {
       const hue = updateThemeHues();
+      pendingCrtOptions.hue = hue;
       if (crtInstance) {
         crtInstance.update({ hue });
       }
@@ -6951,6 +6997,18 @@ function initThreeUiCrtSystem() {
       }
       if (toggleBtn && statusEl) statusEl.textContent = 'OFF';
     }
+    if (statusEl) {
+      statusEl.textContent = isEnabled ? 'ON' : 'OFF';
+    }
+    if (powerBtn) {
+      powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
+    }
+    if (casing) {
+      casing.classList.toggle('crt-powered-off', !isEnabled);
+    }
+    if (powerLed) {
+      powerLed.classList.toggle('standby', !isEnabled);
+    }
   }
 
   function setCrtState(enable) {
@@ -6958,13 +7016,10 @@ function initThreeUiCrtSystem() {
     try {
       localStorage.setItem('portfolio_crt_enabled', isEnabled ? 'true' : 'false');
     } catch (_) {}
+    if (isEnabled) {
+      ensureCrtMounted();
+    }
     updateUiState();
-    if (statusEl) {
-      statusEl.textContent = isEnabled ? 'ON' : 'OFF';
-    }
-    if (powerBtn) {
-      powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
-    }
     if (isEnabled) {
       triggerCrtBoot();
     }
@@ -6978,9 +7033,13 @@ function initThreeUiCrtSystem() {
     replayBoot: triggerCrtBoot,
     getState: () => isEnabled,
     setVariant: (variant) => {
+      pendingCrtOptions.variant = variant;
       if (crtInstance) crtInstance.update({ variant });
     },
     updateOptions: (opts) => {
+      if (opts && typeof opts === 'object') {
+        Object.assign(pendingCrtOptions, opts);
+      }
       if (crtInstance) crtInstance.update(opts);
     },
     getInstance: () => crtInstance
@@ -6993,8 +7052,14 @@ function initThreeUiCrtSystem() {
   updateUiState();
   updateThemeHues();
 
-  // Play cathode ray tube boot flash on initialization
+  // Play cathode ray tube boot flash on initialization and defer WebGL mount until preloader clears
   if (isEnabled) {
+    onPreloaderComplete(() => {
+      if (isEnabled) {
+        ensureCrtMounted();
+        updateUiState();
+      }
+    });
     setTimeout(triggerCrtBoot, 120);
   }
 }
@@ -7218,7 +7283,7 @@ function closeCatModal() {
   modal.classList.remove('show');
 }
 
-var cat3DInitialized = false;
+var cat3DInitialized = Boolean(cat3DInitialized);
 
 function initCat3D() {
   if (cat3DInitialized) return;
@@ -7226,14 +7291,14 @@ function initCat3D() {
     const stage = document.getElementById('cat3DStage');
     const box = stage ? stage.querySelector('.cat-glyph-box') : null;
     const fallback = stage ? stage.querySelector('#cat3DFallback') : null;
-    const mini = stage && window.Cat3DMini ? window.Cat3DMini.mount(stage) : null;
-    if (!stage || !box || (!mini && !fallback)) {
+    if (!stage || !box || (!fallback && !window.Cat3DMini)) {
       cat3DInitialized = false;
       return;
     }
-    if (mini) {
-      cat3DInitialized = true;
-    }
+    cat3DInitialized = true;
+
+    let mini = null;
+    let cat3DMountAttempted = false;
 
     let timeoutId = null;
     let isVisible = false;
@@ -7422,6 +7487,9 @@ function initCat3D() {
       modeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         catMode = catMode === '3d' ? 'ascii' : catMode === 'ascii' ? 'hybrid' : '3d';
+        if (catMode === '3d' || catMode === 'hybrid') {
+          ensureCat3DMounted();
+        }
         if (mini && typeof mini.setMode === 'function') mini.setMode(catMode);
         modeBtn.textContent = catMode.toUpperCase();
       });
@@ -7922,6 +7990,7 @@ function initCat3D() {
         arrivalIntervalId = null;
       }
       if (andDock) {
+        ensureCat3DMounted();
         isReturningHome = true;
         say('Volviendo a casa...');
         currentCardSurface = null;
@@ -8231,6 +8300,51 @@ function initCat3D() {
     const summonBtn = document.getElementById('summonCatBtn');
     if (summonBtn) summonBtn.addEventListener('click', () => showCat(true));
 
+    function ensureCat3DMounted() {
+      if (mini) return mini;
+      if (cat3DMountAttempted) return null;
+      if (!stage || !window.Cat3DMini || typeof window.Cat3DMini.mount !== 'function') return null;
+      cat3DMountAttempted = true;
+      mini = window.Cat3DMini.mount(stage);
+      window.__catMini = mini;
+      if (mini) {
+        if (typeof mini.setMode === 'function') {
+          mini.setMode(catMode);
+        }
+        if (typeof mini.setRoaming === 'function') {
+          mini.setRoaming(isRoaming);
+        }
+        if (typeof mini.setPose === 'function') {
+          mini.setPose(isCatSleeping ? 'sleep' : isCatPetting ? 'pet' : isRoaming ? (roamState === 'walking' ? 'walk' : 'sit') : 'play');
+        }
+        if (isVisible) {
+          if (typeof mini.show === 'function') mini.show();
+          if (document.hidden && typeof mini.pause === 'function') {
+            mini.pause();
+          }
+        } else if (typeof mini.hide === 'function') {
+          mini.hide();
+        }
+        if (fallback) {
+          fallback.classList.remove('is-active', 'fallback-happy');
+        }
+      }
+      return mini;
+    }
+
+    function scheduleIdleCat3DMount() {
+      if (cat3DMountAttempted || mini) return;
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => {
+          ensureCat3DMounted();
+        }, { timeout: 2000 });
+      } else {
+        setTimeout(() => {
+          ensureCat3DMounted();
+        }, 120);
+      }
+    }
+
     window.__catMini = mini;
     window.__summonCat = () => showCat(true);
     window.__hideCat = hideCat;
@@ -8272,6 +8386,10 @@ function initCat3D() {
       return null;
     };
     window.__setCatMode = (mode) => {
+      catMode = mode;
+      if (mode === '3d' || mode === 'hybrid') {
+        ensureCat3DMounted();
+      }
       if (mini && typeof mini.setMode === 'function') {
         mini.setMode(mode);
         if (modeBtn) modeBtn.textContent = mode.toUpperCase();
@@ -8295,13 +8413,14 @@ function initCat3D() {
     // El compañero abre siempre en recorrido ASCII, no en la pose 3D estática.
     showCat(true);
     startRoaming();
+    onPreloaderComplete(scheduleIdleCat3DMount);
   } catch (e) {}
 }
 
 function tryInitCat3D() {
-  if (typeof window !== 'undefined' && window.__catMini) return;
+  if (cat3DInitialized) return;
   initCat3D();
-  if (typeof window !== 'undefined' && !window.__catMini) {
+  if (!cat3DInitialized) {
     setTimeout(initCat3D, 250);
   }
 }
