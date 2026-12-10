@@ -92,9 +92,9 @@ function startEdgeTestServer(handler) {
         res.writeHead(webRes.status, resHeaders);
         const resBody = Buffer.from(await webRes.arrayBuffer());
         res.end(resBody);
-      } catch (err) {
+      } catch {
         res.writeHead(500, { 'Content-Type': 'text/plain' });
-        res.end(String(err));
+        res.end('Internal test server error');
       }
     });
     server.once('error', reject);
