@@ -34,3 +34,7 @@ scratch/
 output/
 artifacts/
 
+# Stitch CLI local workspace binding and sync state
+.stitch.json
+.stitch/
+
