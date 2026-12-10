@@ -3204,45 +3204,44 @@ async function runAllTests() {
     assert(casing, '#crtMonitorCasing must exist');
     assert.strictEqual(typeof env.win.__toggleCrt, 'function', 'window.__toggleCrt must be exposed');
 
-    assert.strictEqual(env.win.__crtSystem.getState(), false, 'Initial CRT state must be false');
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', 'Initial #crtPowerBtn aria-pressed must match initial OFF state');
+    assert.strictEqual(env.win.__crtSystem.getState(), false, 'Initial CRT visual state must be false');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', 'Initial #crtPowerBtn aria-pressed must be true (screen powered on)');
     assert.strictEqual(crtStatus.textContent.trim(), 'OFF', 'Initial #crtStatus must stay OFF on load');
-    assert(casing.classList.contains('crt-powered-off'), 'Initial #crtMonitorCasing must have crt-powered-off class when CRT is OFF');
-    assert(powerLed.classList.contains('standby'), 'Initial #crtPowerLed must have standby class when CRT is OFF');
+    assert(!casing.classList.contains('crt-powered-off'), 'Initial #crtMonitorCasing must NOT be powered off on cold load');
+    assert(!powerLed.classList.contains('standby'), 'Initial #crtPowerLed must NOT be in standby on cold load');
+    assert(!env.doc.body.classList.contains('crt-active'), 'Initial body must NOT have crt-active (clean modern view)');
 
     powerBtn.dispatchEvent(new env.win.Event('click'));
-    assert.strictEqual(env.win.__crtSystem.getState(), true, '#crtPowerBtn click 1 must turn CRT ON');
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 1 must set aria-pressed to true');
-    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 1 must set #crtStatus to ON');
-    assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class on click 1');
+    assert.strictEqual(env.win.__crtSystem.getState(), false, '#crtPowerBtn click 1 must NOT enable CRT visual mode');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '#crtPowerBtn click 1 must set aria-pressed to false');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 1 must set #crtStatus to OFF');
+    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must gain crt-powered-off class on click 1');
+    assert(powerLed.classList.contains('standby'), '#crtPowerLed must gain standby class when powered off');
+    assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 1 must NOT add crt-active class on body');
+
+    powerBtn.dispatchEvent(new env.win.Event('click'));
+    assert.strictEqual(env.win.__crtSystem.getState(), false, '#crtPowerBtn click 2 must NOT force CRT visual mode on');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 2 must set aria-pressed to true');
+    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 2 must set #crtStatus to ON');
+    assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class on click 2');
     assert(!powerLed.classList.contains('standby'), '#crtPowerLed must remove standby class when powered on');
-    assert(env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 1 must add crt-active class on body');
-
-    powerBtn.dispatchEvent(new env.win.Event('click'));
-    assert.strictEqual(env.win.__crtSystem.getState(), false, '#crtPowerBtn click 2 must turn CRT OFF');
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '#crtPowerBtn click 2 must set aria-pressed to false');
-    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 2 must set #crtStatus to OFF');
-    assert(casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must regain crt-powered-off class on click 2');
-    assert(powerLed.classList.contains('standby'), '#crtPowerLed must regain standby class when powered off');
-    assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 2 must remove crt-active class on body');
+    assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 2 must keep clean modern view without crt-active');
 
     const crtOn = env.win.__toggleCrt();
     assert.strictEqual(crtOn, true, '__toggleCrt() from false must return true');
     assert.strictEqual(crtStatus.textContent.trim(), 'ON', '__toggleCrt() ON must update #crtStatus to ON');
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '__toggleCrt() ON must sync #crtPowerBtn aria-pressed to true');
     assert(env.doc.body.classList.contains('crt-active'), '__toggleCrt() ON must add crt-active class on body');
-    assert(!casing.classList.contains('crt-powered-off'), '__toggleCrt() ON must remove crt-powered-off from #crtMonitorCasing');
-    assert(!powerLed.classList.contains('standby'), '__toggleCrt() ON must remove standby from #crtPowerLed');
+    assert(!casing.classList.contains('crt-powered-off'), '__toggleCrt() ON must keep #crtMonitorCasing powered on');
 
     const crtOff = env.win.__toggleCrt();
     assert.strictEqual(crtOff, false, '__toggleCrt() from true must return false');
     assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '__toggleCrt() OFF must update #crtStatus to OFF');
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '__toggleCrt() OFF must sync #crtPowerBtn aria-pressed to false');
     assert(!env.doc.body.classList.contains('crt-active'), '__toggleCrt() OFF must remove crt-active class on body');
-    assert(casing.classList.contains('crt-powered-off'), '__toggleCrt() OFF must add crt-powered-off to #crtMonitorCasing');
-    assert(powerLed.classList.contains('standby'), '__toggleCrt() OFF must add standby to #crtPowerLed');
+    assert(!casing.classList.contains('crt-powered-off'), '__toggleCrt() OFF must NOT power off #crtMonitorCasing');
 
-    logPass('Tier 4', 'T4-SCN-14', 'CRT Power Switch (#crtPowerBtn) & __toggleCrt Bidirectional Status/ARIA/Casing/LED Sync');
+    logPass('Tier 4', 'T4-SCN-14', 'CRT Power Switch (#crtPowerBtn) Decoupled from CRT Overlay & __toggleCrt Status/ARIA Sync');
   } catch (err) { logFail('Tier 4', 'T4-SCN-14', 'CRT Power Switch & __toggleCrt Sync', err); }
 
   // 4.15 Cat 3D Roaming Toggle & Hardware-Accelerated translate3d Transform Lifecycle
@@ -3341,9 +3340,18 @@ async function runAllTests() {
     const preloaderA = envA.doc.querySelector('#preloader');
     const skipBtnA = envA.doc.querySelector('#preloaderSkip');
     const powerBtnA = envA.doc.querySelector('#crtPowerBtn');
-    assert(preloaderA && skipBtnA && powerBtnA, 'Preloader and #crtPowerBtn must exist');
+    const casingA = envA.doc.querySelector('#crtMonitorCasing');
+    assert(preloaderA && skipBtnA && powerBtnA && casingA, 'Preloader, #crtPowerBtn and #crtMonitorCasing must exist');
+    assert(!casingA.classList.contains('crt-powered-off'), 'Cold load must keep #crtMonitorCasing powered on');
+    assert(!envA.doc.body.classList.contains('crt-active'), 'Cold load must stay in clean modern view without crt-active');
     assert.strictEqual(spyA.state.mountCalls.length, 0, 'mountThreeUiCrt must not run during cold load while #preloader is visible');
     assert.strictEqual(catSpyA.state.mountCalls, 0, 'Cat3DMini.mount must not run synchronously while #preloader is visible');
+
+    // Physical power switch toggles screen power without mounting or enabling CRT WebGL
+    powerBtnA.dispatchEvent(new envA.win.Event('click')); // screen OFF
+    powerBtnA.dispatchEvent(new envA.win.Event('click')); // screen ON
+    assert.strictEqual(spyA.state.mountCalls.length, 0, '#crtPowerBtn must not trigger mountThreeUiCrt');
+    assert(!envA.doc.body.classList.contains('crt-active'), '#crtPowerBtn must not activate body.crt-active');
 
     // Pre-mount options must not trigger mount and must merge into first mount
     envA.win.__crtSystem.setVariant('cinematic');
@@ -3366,8 +3374,8 @@ async function runAllTests() {
     // Repeated toggles and option updates must never duplicate mountThreeUiCrt
     envA.win.__toggleCrt(false);
     envA.win.__toggleCrt(true);
-    powerBtnA.dispatchEvent(new envA.win.Event('click')); // OFF
-    powerBtnA.dispatchEvent(new envA.win.Event('click')); // ON
+    envA.win.__toggleCrt(false);
+    envA.win.__toggleCrt(true);
     envA.win.__crtSystem.setVariant('terminal');
     assert.strictEqual(spyA.state.mountCalls.length, 1, 'Repeated CRT toggles and option updates must not duplicate mountThreeUiCrt');
     assert(spyA.state.pauseCount >= 2, 'Disabling CRT must pause the mounted instance');
