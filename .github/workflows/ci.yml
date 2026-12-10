@@ -23,3 +23,5 @@ jobs:
         run: node tests/server-security-tests.js
       - name: Run Three.js PropertyBinding security tests
         run: node tests/three-property-binding-security-tests.js
+      - name: Run submit-contact Edge Function security tests
+        run: node tests/submit-contact-security-tests.js
