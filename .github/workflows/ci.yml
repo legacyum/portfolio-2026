@@ -25,3 +25,5 @@ jobs:
         run: node tests/three-property-binding-security-tests.js
       - name: Run submit-contact Edge Function security tests
         run: node tests/submit-contact-security-tests.js
+      - name: Run Cosmos texture streaming tests
+        run: node tests/cosmos-texture-streaming-tests.js
