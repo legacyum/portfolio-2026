@@ -107,11 +107,13 @@ try {
 // Inline vendor scripts with data-vendor marker so they are NOT picked as the
 // first plain <script> (E2E harness executes the first plain script as the app).
 // Because src/index.html loads optional WebGL engines on demand, any vendor script
-// not present as a tag in indexHtml is injected right before asciify/script.js
-// so dist/portfolio-mejorado.html remains a self-contained offline bundle.
-const deferredVendorBlocks = [];
+// not present as a tag in indexHtml is injected in its original position around
+// asciify-vanilla.js so dist/portfolio-mejorado.html remains a self-contained
+// offline bundle with minimal diffs.
+const deferredBeforeAsciify = [];
+const deferredAfterAsciify = [];
 
-function inlineVendor(relPath, dataAttr) {
+function inlineVendor(relPath, dataAttr, fallbackBucket) {
   try {
     const content = fs.readFileSync(path.join(SRC_DIR, relPath), 'utf8');
     const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -119,28 +121,29 @@ function inlineVendor(relPath, dataAttr) {
     const block = `<script ${dataAttr}>\n${content}\n  </script>`;
     if (re.test(distHtml)) {
       distHtml = distHtml.replace(re, () => block);
-    } else {
-      deferredVendorBlocks.push(block);
+    } else if (fallbackBucket) {
+      fallbackBucket.push(block);
     }
   } catch (e) {
     console.warn(`Warning: could not inline ${relPath}: ${e.message}`);
   }
 }
 
-inlineVendor('vendor/three.min.js', 'data-vendor="three"');
-inlineVendor('vendor/OrbitControls.js', 'data-vendor="orbit-controls"');
-inlineVendor('vendor/cosmos-engine.js', 'data-vendor="cosmos"');
-inlineVendor('cat3d-mini.js', 'data-vendor="cat3d-mini"');
-inlineVendor('vendor/crt-engine.js', 'data-vendor="crt"');
+inlineVendor('vendor/three.min.js', 'data-vendor="three"', deferredBeforeAsciify);
+inlineVendor('vendor/OrbitControls.js', 'data-vendor="orbit-controls"', deferredBeforeAsciify);
+inlineVendor('vendor/cosmos-engine.js', 'data-vendor="cosmos"', deferredBeforeAsciify);
+inlineVendor('vendor/crt-engine.js', 'data-vendor="crt"', deferredAfterAsciify);
+inlineVendor('cat3d-mini.js', 'data-vendor="cat3d-mini"', deferredAfterAsciify);
 
 // Inline the Asciify vendor engine. The data-canvasui-asciify attribute is
 // load-bearing for the E2E suite: run-e2e-tests.js executes the FIRST plain
 // `<script>` block it finds in the bundle, which must stay the app script.
 const asciifyBlock = `<script data-canvasui-asciify>\n${asciifyJs}\n  </script>`;
-const injectedPrefix = deferredVendorBlocks.length ? `${deferredVendorBlocks.join('\n  ')}\n  ` : '';
+const injectedPrefix = deferredBeforeAsciify.length ? `${deferredBeforeAsciify.join('\n  ')}\n  ` : '';
+const injectedSuffix = deferredAfterAsciify.length ? `\n  ${deferredAfterAsciify.join('\n  ')}` : '';
 distHtml = distHtml.replace(
   /<script src="vendor\/asciify-vanilla\.js"[^>]*><\/script>/i,
-  () => `${injectedPrefix}${asciifyBlock}`
+  () => `${injectedPrefix}${asciifyBlock}${injectedSuffix}`
 );
 
 // Replace script.js script tag with inline <script> — MUST remain the first plain script
