@@ -6871,7 +6871,7 @@ function initThreeUiCrtSystem() {
   const canvas = document.getElementById('threeuiCrtCanvas');
   const bootFlash = document.getElementById('crtBootFlash');
 
-  // El monitor abre apagado; el usuario puede activarlo luego desde los controles físicos.
+  // El efecto visual CRT inicia desactivado (vista moderna limpia con pantalla encendida).
   let isEnabled = false;
 
   try {
