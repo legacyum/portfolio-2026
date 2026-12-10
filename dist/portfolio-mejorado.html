@@ -6140,6 +6140,21 @@ cursor: grab;
 .cosmos-canvas-wrap:active {
 cursor: grabbing;
 }
+.cosmos-lazy-status {
+position: absolute;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 24px;
+text-align: center;
+font-family: "DM Mono", monospace;
+font-size: 13px;
+letter-spacing: 0.06em;
+color: var(--accent, #c9ff62);
+background: rgba(6, 10, 8, 0.88);
+z-index: 2;
+}
 .cosmos-hud-card {
 position: absolute;
 top: 18px;
@@ -12754,6 +12769,8 @@ const T = {
     cosmosFpsLabel: 'renderizado fluido',
     cosmosBodiesLabel: 'física & órbitas',
     launchCosmos: 'explorar en 3D',
+    cosmosLoading: 'CARGANDO MOTOR 3D COSMIC ATLAS...',
+    cosmosLoadError: 'No se pudo cargar el motor 3D de Cosmic Atlas en este momento. Intenta nuevamente.',
     recruiterTitle: 'Perfil en 60 segundos',
     recruiterCta: 'perfil para reclutadores · 60 s',
     back: 'volver a terminal',
@@ -12958,6 +12975,8 @@ const T = {
     cosmosFpsLabel: 'smooth rendering',
     cosmosBodiesLabel: 'physics & orbits',
     launchCosmos: 'explore in 3D',
+    cosmosLoading: 'LOADING COSMIC ATLAS 3D ENGINE...',
+    cosmosLoadError: 'Unable to load the 3D Cosmic Atlas engine right now. Please try again.',
     recruiterTitle: 'Profile in 60 seconds',
     recruiterCta: 'recruiter profile · 60 sec',
     back: 'back to terminal',
@@ -17745,23 +17764,15 @@ function initCrtMonitorHardware() {
 
   if (powerBtn && casing) {
     powerBtn.addEventListener('click', () => {
-      if (typeof window.__toggleCrt === 'function') {
-        const currentEnabled = window.__crtSystem && typeof window.__crtSystem.getState === 'function'
-          ? Boolean(window.__crtSystem.getState())
-          : !casing.classList.contains('crt-powered-off');
-        const nextEnabled = !currentEnabled;
-        window.__toggleCrt(nextEnabled);
-      } else {
-        const isOff = casing.classList.toggle('crt-powered-off');
-        powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-        if (statusEl) {
-          statusEl.textContent = isOff ? 'OFF' : 'ON';
-        }
-        if (powerLed) {
-          powerLed.classList.toggle('standby', isOff);
-        }
+      const isOff = casing.classList.toggle('crt-powered-off');
+      powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
+      if (statusEl) {
+        statusEl.textContent = isOff ? 'OFF' : 'ON';
       }
       if (typeof playKeySound === 'function') playKeySound('enter');
+      if (powerLed) {
+        powerLed.classList.toggle('standby', isOff);
+      }
     });
   }
 
@@ -19550,11 +19561,15 @@ function loadScriptOnce(src, isReady) {
         return;
       }
       existing.addEventListener('load', () => {
+        if (existing.dataset) existing.dataset.loaded = 'true';
         loadedScriptUrls.add(src);
         resolve();
       }, { once: true });
       existing.addEventListener('error', () => {
         dynamicScriptPromises.delete(src);
+        if (existing.parentNode && typeof existing.parentNode.removeChild === 'function') {
+          try { existing.parentNode.removeChild(existing); } catch (_) {}
+        }
         reject(new Error('Failed to load script: ' + src));
       }, { once: true });
       return;
@@ -19637,14 +19652,12 @@ function initThreeUiCrtSystem() {
   const overlay = document.getElementById('crtScreenOverlay');
   const toggleBtn = document.getElementById('crtToggle');
   const powerBtn = document.getElementById('crtPowerBtn');
-  const powerLed = document.getElementById('crtPowerLed');
-  const casing = document.getElementById('crtMonitorCasing');
   const statusEl = document.getElementById('crtStatus');
   const host = document.getElementById('threeuiCrtBackground');
   const canvas = document.getElementById('threeuiCrtCanvas');
   const bootFlash = document.getElementById('crtBootFlash');
 
-  // El monitor abre apagado; el usuario puede activarlo luego desde los controles físicos.
+  // El modo visual CRT inicia desactivado (vista moderna limpia); se activa vía __toggleCrt o comando "crt on".
   let isEnabled = false;
 
   try {
@@ -19779,18 +19792,6 @@ function initThreeUiCrtSystem() {
       }
       if (toggleBtn && statusEl) statusEl.textContent = 'OFF';
     }
-    if (statusEl) {
-      statusEl.textContent = isEnabled ? 'ON' : 'OFF';
-    }
-    if (powerBtn) {
-      powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
-    }
-    if (casing) {
-      casing.classList.toggle('crt-powered-off', !isEnabled);
-    }
-    if (powerLed) {
-      powerLed.classList.toggle('standby', !isEnabled);
-    }
   }
 
   function setCrtState(enable) {
@@ -19802,6 +19803,12 @@ function initThreeUiCrtSystem() {
       ensureCrtMounted();
     }
     updateUiState();
+    if (statusEl) {
+      statusEl.textContent = isEnabled ? 'ON' : 'OFF';
+    }
+    if (powerBtn) {
+      powerBtn.setAttribute('aria-pressed', isEnabled ? 'true' : 'false');
+    }
     if (isEnabled) {
       triggerCrtBoot();
     }
@@ -19875,7 +19882,6 @@ function setCosmosStatusMessage(container, message, isError = false) {
   if (!statusEl && typeof document !== 'undefined' && document.createElement) {
     statusEl = document.createElement('div');
     statusEl.className = 'cosmos-lazy-status';
-    statusEl.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:"DM Mono",monospace;font-size:13px;letter-spacing:0.06em;color:var(--accent,#c9ff62);background:rgba(6,10,8,0.88);z-index:2;';
     container.appendChild(statusEl);
   }
   if (statusEl) {
@@ -19926,10 +19932,8 @@ function openCosmosModal() {
     return;
   }
 
-  setCosmosStatusMessage(
-    container,
-    lang === 'en' ? 'LOADING COSMIC ATLAS 3D ENGINE...' : 'CARGANDO MOTOR 3D COSMIC ATLAS...'
-  );
+  const cosmosStrings = T[lang] || T.es;
+  setCosmosStatusMessage(container, cosmosStrings.cosmosLoading);
 
   loadCosmosEngines()
     .then(() => {
@@ -19942,13 +19946,8 @@ function openCosmosModal() {
       if (openToken !== cosmosOpenToken || !isCosmosModalOpen(modal)) {
         return;
       }
-      setCosmosStatusMessage(
-        container,
-        lang === 'en'
-          ? 'Unable to load the 3D Cosmic Atlas engine right now. Please try again.'
-          : 'No se pudo cargar el motor 3D de Cosmic Atlas en este momento. Intenta nuevamente.',
-        true
-      );
+      const errStrings = T[lang] || T.es;
+      setCosmosStatusMessage(container, errStrings.cosmosLoadError, true);
     });
 }
 
