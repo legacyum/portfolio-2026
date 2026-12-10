@@ -8445,7 +8445,7 @@ display: none;
   // Epoch J2000 reference (Jan 1, 2000 12:00 UTC)
   const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
 
-  let scene, camera, renderer, controls;
+  let scene, camera, renderer, controls, textureLoader;
   let animationFrameId = null;
   let container = null;
   let bodiesMap = new Map();
@@ -8513,30 +8513,49 @@ display: none;
 
     // Starfield Background Sphere
     const starsGeo = new THREE.SphereGeometry(600, 24, 24);
-    const textureLoader = new THREE.TextureLoader();
-    
-    // Fast initial load with low tier, then upgrade smoothly
-    const starsTex = textureLoader.load(getTexturePath('stars.webp', 'lo'), (tex) => {
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 3);
-      // Upgrade to mid in background
-      setTimeout(() => {
-        textureLoader.load(getTexturePath('stars.webp', 'mid'), (upgTex) => {
-          upgTex.wrapS = THREE.RepeatWrapping;
-          upgTex.wrapT = THREE.RepeatWrapping;
-          upgTex.repeat.set(3, 3);
-          starsMat.map = upgTex;
-          starsMat.needsUpdate = true;
-        });
-      }, 500);
-    });
+    textureLoader = new THREE.TextureLoader();
 
+    // Fast initial load with low tier, then upgrade smoothly
     const starsMat = new THREE.MeshBasicMaterial({
-      map: starsTex,
       side: THREE.BackSide,
       color: 0x8899bb
     });
+
+    function applyStarsTexture(tex) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      const prevTex = starsMat.map;
+      starsMat.map = tex;
+      starsMat.needsUpdate = true;
+      if (prevTex && prevTex !== tex && typeof prevTex.dispose === 'function') {
+        prevTex.dispose();
+      }
+    }
+
+    const starsTex = textureLoader.load(
+      getTexturePath('stars.webp', 'lo'),
+      (tex) => {
+        applyStarsTexture(tex);
+        // Upgrade to mid in background
+        setTimeout(() => {
+          textureLoader.load(getTexturePath('stars.webp', 'mid'), (upgTex) => {
+            applyStarsTexture(upgTex);
+          });
+        }, 500);
+      },
+      undefined,
+      () => {
+        // Fallback to mid if lo fails
+        textureLoader.load(getTexturePath('stars.webp', 'mid'), (midTex) => {
+          applyStarsTexture(midTex);
+        });
+      }
+    );
+    if (!starsMat.map) {
+      starsMat.map = starsTex;
+    }
+
     const starfield = new THREE.Mesh(starsGeo, starsMat);
     scene.add(starfield);
 
@@ -8548,12 +8567,23 @@ display: none;
     CELESTIAL_BODIES.forEach(data => {
       const group = new THREE.Group();
       let mesh;
+      let mainMat;
+      let cloudMat = null;
+      let atmoMat = null;
+      let ringMat = null;
+      const textureSlots = [];
 
       if (data.id === 'sun') {
         const geo = new THREE.SphereGeometry(data.radius, 40, 40);
-        const tex = textureLoader.load(getTexturePath(data.texture, 'mid'));
-        const mat = new THREE.MeshBasicMaterial({ map: tex });
-        mesh = new THREE.Mesh(geo, mat);
+        mainMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(data.color) });
+        mesh = new THREE.Mesh(geo, mainMat);
+        textureSlots.push({
+          name: data.texture,
+          material: mainMat,
+          resetColor: true,
+          tier: 'none',
+          midLoading: false
+        });
 
         const glowGeo = new THREE.SphereGeometry(data.radius * 1.12, 28, 28);
         const glowMat = new THREE.MeshBasicMaterial({
@@ -8566,24 +8596,24 @@ display: none;
       } else {
         const geo = new THREE.SphereGeometry(data.radius, 32, 32);
         // Fast initial material with base color
-        const mat = new THREE.MeshStandardMaterial({
+        mainMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(data.color),
           roughness: 0.82,
           metalness: 0.05
         });
-        mesh = new THREE.Mesh(geo, mat);
-
-        // Stream texture asynchronously without blocking frame render
-        textureLoader.load(getTexturePath(data.texture, 'mid'), (tex) => {
-          mat.map = tex;
-          mat.color.setHex(0xffffff);
-          mat.needsUpdate = true;
+        mesh = new THREE.Mesh(geo, mainMat);
+        textureSlots.push({
+          name: data.texture,
+          material: mainMat,
+          resetColor: true,
+          tier: 'none',
+          midLoading: false
         });
 
         // Earth Clouds
         if (data.clouds) {
           const cloudGeo = new THREE.SphereGeometry(data.radius * 1.02, 32, 32);
-          const cloudMat = new THREE.MeshStandardMaterial({
+          cloudMat = new THREE.MeshStandardMaterial({
             transparent: true,
             opacity: 0.45,
             blending: THREE.AdditiveBlending
@@ -8591,26 +8621,30 @@ display: none;
           const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
           mesh.add(cloudMesh);
           data._cloudMesh = cloudMesh;
-
-          textureLoader.load(getTexturePath(data.clouds, 'mid'), (cTex) => {
-            cloudMat.map = cTex;
-            cloudMat.needsUpdate = true;
+          textureSlots.push({
+            name: data.clouds,
+            material: cloudMat,
+            resetColor: false,
+            tier: 'none',
+            midLoading: false
           });
         }
 
         // Venus Atmosphere
         if (data.atmosphere) {
           const atmoGeo = new THREE.SphereGeometry(data.radius * 1.015, 32, 32);
-          const atmoMat = new THREE.MeshStandardMaterial({
+          atmoMat = new THREE.MeshStandardMaterial({
             transparent: true,
             opacity: 0.55
           });
           const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
           mesh.add(atmoMesh);
-
-          textureLoader.load(getTexturePath(data.atmosphere, 'mid'), (aTex) => {
-            atmoMat.map = aTex;
-            atmoMat.needsUpdate = true;
+          textureSlots.push({
+            name: data.atmosphere,
+            material: atmoMat,
+            resetColor: false,
+            tier: 'none',
+            midLoading: false
           });
         }
 
@@ -8626,7 +8660,7 @@ display: none;
             const normalized = (dist - data.radius * 1.35) / (data.radius * 2.5 - data.radius * 1.35);
             uvs.setXY(i, normalized, 0.5);
           }
-          const ringMat = new THREE.MeshStandardMaterial({
+          ringMat = new THREE.MeshStandardMaterial({
             side: THREE.DoubleSide,
             transparent: true,
             opacity: 0.92,
@@ -8635,10 +8669,12 @@ display: none;
           const ringMesh = new THREE.Mesh(ringGeo, ringMat);
           ringMesh.rotation.x = Math.PI / 2.3;
           mesh.add(ringMesh);
-
-          textureLoader.load(getTexturePath(data.ring, 'mid'), (rTex) => {
-            ringMat.map = rTex;
-            ringMat.needsUpdate = true;
+          textureSlots.push({
+            name: data.ring,
+            material: ringMat,
+            resetColor: false,
+            tier: 'none',
+            midLoading: false
           });
         }
       }
@@ -8661,11 +8697,58 @@ display: none;
       }
 
       scene.add(group);
-      bodiesMap.set(data.id, {
+      const entry = {
         data,
         group,
         mesh,
-        angle: calculatePlanetAngle(data, simTimeMs)
+        angle: calculatePlanetAngle(data, simTimeMs),
+        materials: {
+          main: mainMat,
+          clouds: cloudMat,
+          atmosphere: atmoMat,
+          ring: ringMat
+        },
+        textureSlots,
+        upgradeState: 'idle' // 'idle' | 'loading' | 'loaded'
+      };
+      bodiesMap.set(data.id, entry);
+
+      // Stream low-tier textures asynchronously; fall back to mid if lo fails
+      textureSlots.forEach(slot => {
+        const loTex = textureLoader.load(
+          getTexturePath(slot.name, 'lo'),
+          (tex) => {
+            applyTextureToSlot(slot, tex, 'lo');
+          },
+          undefined,
+          () => {
+            if (loTex && loTex !== slot.material.map && typeof loTex.dispose === 'function') {
+              loTex.dispose();
+            }
+            if (slot.tier === 'mid' || slot.midLoading) return;
+            slot.midLoading = true;
+            textureLoader.load(
+              getTexturePath(slot.name, 'mid'),
+              (midTex) => {
+                slot.midLoading = false;
+                applyTextureToSlot(slot, midTex, 'mid');
+                if (entry.textureSlots.every(s => s.tier === 'mid')) {
+                  entry.upgradeState = 'loaded';
+                }
+              },
+              undefined,
+              () => {
+                slot.midLoading = false;
+              }
+            );
+          }
+        );
+        if (data.id === 'sun' && slot.material === mainMat && !slot.material.map) {
+          slot.material.map = loTex;
+          if (slot.resetColor && slot.material.color) {
+            slot.material.color.setHex(0xffffff);
+          }
+        }
       });
     });
 
@@ -8741,10 +8824,75 @@ display: none;
     renderer.setSize(width, height);
   }
 
+  function applyTextureToSlot(slot, tex, tier) {
+    // Prevent a late lo response from downgrading an already-applied mid texture
+    if (tier === 'lo' && slot.tier === 'mid') {
+      if (tex && typeof tex.dispose === 'function') {
+        tex.dispose();
+      }
+      return;
+    }
+    const prevTex = slot.material.map;
+    slot.material.map = tex;
+    if (slot.resetColor && slot.material.color) {
+      slot.material.color.setHex(0xffffff);
+    }
+    slot.material.needsUpdate = true;
+    slot.tier = tier;
+    if (prevTex && prevTex !== tex && typeof prevTex.dispose === 'function') {
+      prevTex.dispose();
+    }
+  }
+
+  function upgradeBodyTextures(id) {
+    const entry = bodiesMap.get(id);
+    if (!entry || !textureLoader) return;
+    if (entry.upgradeState === 'loading' || entry.upgradeState === 'loaded') return;
+
+    const pendingSlots = entry.textureSlots.filter(slot => slot.tier !== 'mid' && !slot.midLoading);
+    if (pendingSlots.length === 0) {
+      if (entry.textureSlots.every(slot => slot.tier === 'mid')) {
+        entry.upgradeState = 'loaded';
+      }
+      return;
+    }
+
+    entry.upgradeState = 'loading';
+    let remaining = pendingSlots.length;
+    let hadError = false;
+
+    pendingSlots.forEach(slot => {
+      slot.midLoading = true;
+      textureLoader.load(
+        getTexturePath(slot.name, 'mid'),
+        (midTex) => {
+          slot.midLoading = false;
+          applyTextureToSlot(slot, midTex, 'mid');
+          remaining -= 1;
+          if (remaining === 0) {
+            entry.upgradeState = entry.textureSlots.every(s => s.tier === 'mid')
+              ? 'loaded'
+              : (hadError ? 'idle' : 'loading');
+          }
+        },
+        undefined,
+        () => {
+          slot.midLoading = false;
+          hadError = true;
+          remaining -= 1;
+          if (remaining === 0) {
+            entry.upgradeState = entry.textureSlots.every(s => s.tier === 'mid') ? 'loaded' : 'idle';
+          }
+        }
+      );
+    });
+  }
+
   function focusBody(id, immediate) {
     const target = bodiesMap.get(id);
     if (!target) return;
     focusedBodyId = id;
+    upgradeBodyTextures(id);
 
     const bodyData = target.data;
     const currentWorldPos = new THREE.Vector3();
