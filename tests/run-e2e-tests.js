@@ -3204,8 +3204,8 @@ async function runAllTests() {
     assert(casing, '#crtMonitorCasing must exist');
     assert.strictEqual(typeof env.win.__toggleCrt, 'function', 'window.__toggleCrt must be exposed');
 
-    assert.strictEqual(env.win.__crtSystem.getState(), false, 'Initial CRT visual state must be false');
-    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', 'Initial #crtPowerBtn aria-pressed must be true (screen powered on)');
+    assert.strictEqual(env.win.__crtSystem.getState(), false, 'Initial CRT visual mode state must be false');
+    assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', 'Initial #crtPowerBtn aria-pressed must be true (screen starts powered ON)');
     assert.strictEqual(crtStatus.textContent.trim(), 'OFF', 'Initial #crtStatus must stay OFF on load');
     assert(!casing.classList.contains('crt-powered-off'), 'Initial #crtMonitorCasing must NOT be powered off on cold load');
     assert(!powerLed.classList.contains('standby'), 'Initial #crtPowerLed must NOT be in standby on cold load');
@@ -3224,7 +3224,7 @@ async function runAllTests() {
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 2 must set aria-pressed to true');
     assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 2 must set #crtStatus to ON');
     assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class on click 2');
-    assert(!powerLed.classList.contains('standby'), '#crtPowerLed must remove standby class when powered on');
+    assert(!powerLed.classList.contains('standby'), '#crtPowerLed must remove standby class when powered back on');
     assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 2 must keep clean modern view without crt-active');
 
     const crtOn = env.win.__toggleCrt();
@@ -3233,6 +3233,7 @@ async function runAllTests() {
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '__toggleCrt() ON must sync #crtPowerBtn aria-pressed to true');
     assert(env.doc.body.classList.contains('crt-active'), '__toggleCrt() ON must add crt-active class on body');
     assert(!casing.classList.contains('crt-powered-off'), '__toggleCrt() ON must keep #crtMonitorCasing powered on');
+    assert(!powerLed.classList.contains('standby'), '__toggleCrt() ON must keep #crtPowerLed active');
 
     const crtOff = env.win.__toggleCrt();
     assert.strictEqual(crtOff, false, '__toggleCrt() from true must return false');
@@ -3240,8 +3241,9 @@ async function runAllTests() {
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'false', '__toggleCrt() OFF must sync #crtPowerBtn aria-pressed to false');
     assert(!env.doc.body.classList.contains('crt-active'), '__toggleCrt() OFF must remove crt-active class on body');
     assert(!casing.classList.contains('crt-powered-off'), '__toggleCrt() OFF must NOT power off #crtMonitorCasing');
+    assert(!powerLed.classList.contains('standby'), '__toggleCrt() OFF must NOT put #crtPowerLed in standby');
 
-    logPass('Tier 4', 'T4-SCN-14', 'CRT Power Switch (#crtPowerBtn) Decoupled from CRT Overlay & __toggleCrt Status/ARIA Sync');
+    logPass('Tier 4', 'T4-SCN-14', 'Decoupled Physical Screen Power (#crtPowerBtn) & Optional CRT Visual Mode (__toggleCrt) Sync');
   } catch (err) { logFail('Tier 4', 'T4-SCN-14', 'CRT Power Switch & __toggleCrt Sync', err); }
 
   // 4.15 Cat 3D Roaming Toggle & Hardware-Accelerated translate3d Transform Lifecycle
@@ -3341,17 +3343,19 @@ async function runAllTests() {
     const skipBtnA = envA.doc.querySelector('#preloaderSkip');
     const powerBtnA = envA.doc.querySelector('#crtPowerBtn');
     const casingA = envA.doc.querySelector('#crtMonitorCasing');
-    assert(preloaderA && skipBtnA && powerBtnA && casingA, 'Preloader, #crtPowerBtn and #crtMonitorCasing must exist');
-    assert(!casingA.classList.contains('crt-powered-off'), 'Cold load must keep #crtMonitorCasing powered on');
-    assert(!envA.doc.body.classList.contains('crt-active'), 'Cold load must stay in clean modern view without crt-active');
+    const powerLedA = envA.doc.querySelector('#crtPowerLed');
+    assert(preloaderA && skipBtnA && powerBtnA && casingA && powerLedA, 'Preloader and CRT hardware elements must exist');
+    assert(!casingA.classList.contains('crt-powered-off'), 'Screen must start powered ON in clean modern view when CRT visual mode is OFF');
+    assert(!powerLedA.classList.contains('standby'), 'Power LED must start active when CRT visual mode is OFF');
+    assert(!envA.doc.body.classList.contains('crt-active'), 'body.crt-active must stay OFF on cold load');
     assert.strictEqual(spyA.state.mountCalls.length, 0, 'mountThreeUiCrt must not run during cold load while #preloader is visible');
     assert.strictEqual(catSpyA.state.mountCalls, 0, 'Cat3DMini.mount must not run synchronously while #preloader is visible');
 
-    // Physical power switch toggles screen power without mounting or enabling CRT WebGL
+    // Physical power switch must stay decoupled and must not mount CRT WebGL
     powerBtnA.dispatchEvent(new envA.win.Event('click')); // screen OFF
     powerBtnA.dispatchEvent(new envA.win.Event('click')); // screen ON
-    assert.strictEqual(spyA.state.mountCalls.length, 0, '#crtPowerBtn must not trigger mountThreeUiCrt');
-    assert(!envA.doc.body.classList.contains('crt-active'), '#crtPowerBtn must not activate body.crt-active');
+    assert.strictEqual(spyA.state.mountCalls.length, 0, 'Clicking #crtPowerBtn must not mount mountThreeUiCrt');
+    assert(!envA.doc.body.classList.contains('crt-active'), 'Clicking #crtPowerBtn must not enable body.crt-active');
 
     // Pre-mount options must not trigger mount and must merge into first mount
     envA.win.__crtSystem.setVariant('cinematic');
@@ -3411,6 +3415,143 @@ async function runAllTests() {
 
     logPass('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating (Preloader Deferral, Saved-On Mount, One-Shot Toggle Guard)');
   } catch (err) { logFail('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating & One-Shot Toggle Guard', err); }
+
+  // 4.17 On-Demand WebGL Script Loading, Dependency Ordering, Deduplication & Fallbacks
+  try {
+    assert(indexHtmlContent, 'src/index.html must exist');
+    const srcDoc = parseFullDocument(indexHtmlContent);
+    const eagerSrcs = srcDoc.querySelectorAll('script[src]').map(s => s.getAttribute('src'));
+    for (const forbidden of [
+      'vendor/three.min.js',
+      'vendor/OrbitControls.js',
+      'vendor/cosmos-engine.js',
+      'vendor/crt-engine.js',
+      'cat3d-mini.js'
+    ]) {
+      assert(!eagerSrcs.includes(forbidden), `src/index.html must NOT eagerly load ${forbidden}`);
+    }
+    assert(eagerSrcs.includes('vendor/asciify-vanilla.js'), 'src/index.html must keep vendor/asciify-vanilla.js');
+    assert(eagerSrcs.includes('script.js'), 'src/index.html must keep script.js');
+
+    const flushMicrotasks = async (rounds = 6) => {
+      for (let i = 0; i < rounds; i++) {
+        await Promise.resolve();
+      }
+    };
+
+    // Execute modular src/script.js against src/index.html with zero preloaded WebGL globals
+    const { win, doc } = createBrowserContext(indexHtmlContent);
+    win.requestIdleCallback = (cb) => setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 50 }), 10);
+    const context = vm.createContext(win);
+    vm.runInContext(scriptJsContent, context);
+
+    const getInjectedScripts = () => doc.head.querySelectorAll('script[data-lazy-src]');
+    assert.strictEqual(getInjectedScripts().length, 0, 'Cold load must inject zero lazy scripts while #preloader is visible and CRT is off');
+
+    // Physical monitor starts powered ON in clean modern view and #crtPowerBtn must NOT inject vendor/crt-engine.js
+    const casing17 = doc.querySelector('#crtMonitorCasing');
+    const powerBtn17 = doc.querySelector('#crtPowerBtn');
+    assert(casing17 && !casing17.classList.contains('crt-powered-off'), 'Cold load must start with screen powered ON (no crt-powered-off)');
+    assert(!doc.body.classList.contains('crt-active'), 'Cold load must keep body.crt-active disabled');
+    powerBtn17.dispatchEvent(new win.Event('click'));
+    powerBtn17.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(getInjectedScripts().length, 0, 'Clicking #crtPowerBtn must NOT inject vendor/crt-engine.js');
+
+    // 1. Enabling CRT via __toggleCrt injects vendor/crt-engine.js once; toggling off before load cancels mount; toggling back on reuses cached load
+    let crtMountCalls = [];
+    win.__toggleCrt(true);
+    assert.strictEqual(doc.body.classList.contains('crt-active'), true, 'CRT UI state updates synchronously while script loads');
+    win.__crtSystem.setVariant('cinematic');
+    win.__toggleCrt(false);
+    win.__toggleCrt(true);
+    const crtScripts = getInjectedScripts().filter(s => s.getAttribute('data-lazy-src') === 'vendor/crt-engine.js');
+    assert.strictEqual(crtScripts.length, 1, 'Repeated CRT toggles must inject vendor/crt-engine.js only once');
+
+    win.mountThreeUiCrt = (host, canvas, opts) => {
+      crtMountCalls.push({ host, canvas, opts: { ...opts } });
+      return { update: () => {}, pause: () => {}, resume: () => {} };
+    };
+    crtScripts[0].dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    assert.strictEqual(crtMountCalls.length, 1, 'CRT must mount once after vendor/crt-engine.js loads');
+    assert.strictEqual(crtMountCalls[0].opts.variant, 'cinematic', 'Pending CRT variant must be applied after async load');
+
+    // 2. Opening Cosmic Atlas loads three.min.js -> OrbitControls.js -> cosmos-engine.js strictly in order
+    const openCosmosBtn = doc.querySelector('#openCosmosBtn');
+    const closeCosmosBtn = doc.querySelector('#closeCosmosBtn');
+    const cosmosModal = doc.querySelector('#cosmosModal');
+    const cosmosRail = doc.querySelector('#cosmosPlanetRail');
+    assert(openCosmosBtn && closeCosmosBtn && cosmosModal && cosmosRail, 'Cosmic Atlas modal controls must exist');
+
+    openCosmosBtn.dispatchEvent(new win.Event('click'));
+    assert(cosmosModal.hasAttribute('open'), '#cosmosModal must open immediately');
+    await flushMicrotasks();
+
+    let lazySrcs = getInjectedScripts().map(s => s.getAttribute('data-lazy-src'));
+    assert(lazySrcs.includes('vendor/three.min.js'), 'Cosmic Atlas must inject vendor/three.min.js first');
+    assert(!lazySrcs.includes('vendor/OrbitControls.js'), 'OrbitControls.js must wait until three.min.js finishes');
+    assert(!lazySrcs.includes('vendor/cosmos-engine.js'), 'cosmos-engine.js must wait until OrbitControls.js finishes');
+
+    // Finish three.min.js -> OrbitControls.js should now be injected
+    win.THREE = {};
+    getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/three.min.js').dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    lazySrcs = getInjectedScripts().map(s => s.getAttribute('data-lazy-src'));
+    assert(lazySrcs.includes('vendor/OrbitControls.js'), 'OrbitControls.js must inject after three.min.js loads');
+    assert(!lazySrcs.includes('vendor/cosmos-engine.js'), 'cosmos-engine.js must still wait for OrbitControls.js');
+
+    // Close modal BEFORE cosmos-engine.js finishes -> initialization must be ignored!
+    win.THREE.OrbitControls = function OrbitControls() {};
+    getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/OrbitControls.js').dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    const cosmosScript = getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/cosmos-engine.js');
+    assert(cosmosScript, 'cosmos-engine.js must inject after OrbitControls.js loads');
+
+    let cosmosInitCalls = 0;
+    win.CosmicAtlas = {
+      getBodies: () => [{ id: 'sun', name: 'Sol', enName: 'Sun', color: '#ffd166' }],
+      init: () => { cosmosInitCalls++; },
+      pause: () => {}
+    };
+    closeCosmosBtn.dispatchEvent(new win.Event('click'));
+    cosmosScript.dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    assert.strictEqual(cosmosInitCalls, 0, 'CosmicAtlas.init must be ignored if modal was closed before load finished');
+
+    // Re-open modal now that CosmicAtlas is loaded -> populates rail and initializes once
+    openCosmosBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(cosmosInitCalls, 1, 'Re-opening Cosmic Atlas after load must initialize immediately');
+    assert(cosmosRail.innerHTML.includes('data-body-id="sun"'), '#cosmosPlanetRail must be populated after load');
+
+    // 3. Cat 3D loads cat3d-mini.js (reusing cached three.min.js) and keeps #cat3DFallback active on failure
+    const fallback = doc.querySelector('#cat3DFallback');
+    assert(fallback && fallback.classList.contains('is-active'), '#cat3DFallback must be active before Cat3D mounts');
+    win.__setCatMode('3d');
+    await flushMicrotasks();
+    const threeScripts = getInjectedScripts().filter(s => s.getAttribute('data-lazy-src') === 'vendor/three.min.js');
+    assert.strictEqual(threeScripts.length, 1, 'vendor/three.min.js must not be loaded twice when Cat3D requests it');
+    const catScript = getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'cat3d-mini.js');
+    assert(catScript, 'cat3d-mini.js must be injected on 3D mode request');
+
+    // Simulate script load error -> fallback remains active and failed script element is removed
+    catScript.dispatchEvent(new win.Event('error'));
+    await flushMicrotasks();
+    assert(fallback.classList.contains('is-active'), '#cat3DFallback must stay active when cat3d-mini.js fails to load');
+    assert(!getInjectedScripts().some(s => s.getAttribute('data-lazy-src') === 'cat3d-mini.js'), 'Failed lazy script element must be cleaned up to allow retry');
+
+    // 4. Edge case: pre-existing <script data-lazy-src> firing error is also removed from DOM for clean retry
+    const staleCatScript = doc.createElement('script');
+    staleCatScript.setAttribute('src', 'cat3d-mini.js');
+    staleCatScript.setAttribute('data-lazy-src', 'cat3d-mini.js');
+    doc.head.appendChild(staleCatScript);
+    win.__setCatMode('3d');
+    await flushMicrotasks();
+    staleCatScript.dispatchEvent(new win.Event('error'));
+    await flushMicrotasks();
+    assert(!getInjectedScripts().some(s => s.getAttribute('data-lazy-src') === 'cat3d-mini.js'), 'Pre-existing failed <script data-lazy-src> node must be removed from DOM');
+
+    logPass('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading (Zero Cold-Load Tags, Dependency Order, Cancellation & Fallbacks)');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading & Dependency Order', err); }
 
   // =========================================================================
   // TEST REPORT SUMMARY

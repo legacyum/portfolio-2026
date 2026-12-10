@@ -6140,6 +6140,21 @@ cursor: grab;
 .cosmos-canvas-wrap:active {
 cursor: grabbing;
 }
+.cosmos-lazy-status {
+position: absolute;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 24px;
+text-align: center;
+font-family: "DM Mono", monospace;
+font-size: 13px;
+letter-spacing: 0.06em;
+color: var(--accent, #c9ff62);
+background: rgba(6, 10, 8, 0.88);
+z-index: 2;
+}
 .cosmos-hud-card {
 position: absolute;
 top: 18px;
@@ -12754,6 +12769,8 @@ const T = {
     cosmosFpsLabel: 'renderizado fluido',
     cosmosBodiesLabel: 'física & órbitas',
     launchCosmos: 'explorar en 3D',
+    cosmosLoading: 'CARGANDO MOTOR 3D COSMIC ATLAS...',
+    cosmosLoadError: 'No se pudo cargar el motor 3D de Cosmic Atlas en este momento. Intenta nuevamente.',
     recruiterTitle: 'Perfil en 60 segundos',
     recruiterCta: 'perfil para reclutadores · 60 s',
     back: 'volver a terminal',
@@ -12958,6 +12975,8 @@ const T = {
     cosmosFpsLabel: 'smooth rendering',
     cosmosBodiesLabel: 'physics & orbits',
     launchCosmos: 'explore in 3D',
+    cosmosLoading: 'LOADING COSMIC ATLAS 3D ENGINE...',
+    cosmosLoadError: 'Unable to load the 3D Cosmic Atlas engine right now. Please try again.',
     recruiterTitle: 'Profile in 60 seconds',
     recruiterCta: 'recruiter profile · 60 sec',
     back: 'back to terminal',
@@ -19507,6 +19526,125 @@ function initAsciifyBackground() {
 }
 
 // =========================================================================
+// On-Demand Same-Origin Script Loader (CSP script-src 'self' compliant)
+// =========================================================================
+const dynamicScriptPromises = new Map();
+const loadedScriptUrls = new Set();
+
+function loadScriptOnce(src, isReady) {
+  if (typeof isReady === 'function') {
+    try {
+      if (isReady()) {
+        loadedScriptUrls.add(src);
+        return Promise.resolve();
+      }
+    } catch (_) {}
+  }
+  if (loadedScriptUrls.has(src)) {
+    return Promise.resolve();
+  }
+  if (dynamicScriptPromises.has(src)) {
+    return dynamicScriptPromises.get(src);
+  }
+  if (typeof document === 'undefined' || !document.createElement || (!document.head && !document.body)) {
+    return Promise.reject(new Error('Document unavailable to load ' + src));
+  }
+
+  const promise = new Promise((resolve, reject) => {
+    const existing = typeof document.querySelector === 'function'
+      ? document.querySelector(`script[data-lazy-src="${src}"]`)
+      : null;
+    if (existing) {
+      if (existing.dataset && existing.dataset.loaded === 'true') {
+        loadedScriptUrls.add(src);
+        resolve();
+        return;
+      }
+      existing.addEventListener('load', () => {
+        if (existing.dataset) existing.dataset.loaded = 'true';
+        loadedScriptUrls.add(src);
+        resolve();
+      }, { once: true });
+      existing.addEventListener('error', () => {
+        dynamicScriptPromises.delete(src);
+        if (existing.parentNode && typeof existing.parentNode.removeChild === 'function') {
+          try { existing.parentNode.removeChild(existing); } catch (_) {}
+        }
+        reject(new Error('Failed to load script: ' + src));
+      }, { once: true });
+      return;
+    }
+
+    const scriptEl = document.createElement('script');
+    scriptEl.setAttribute('src', src);
+    scriptEl.async = true;
+    scriptEl.setAttribute('data-lazy-src', src);
+
+    const onLoad = () => {
+      if (scriptEl.dataset) scriptEl.dataset.loaded = 'true';
+      loadedScriptUrls.add(src);
+      resolve();
+    };
+    const onError = () => {
+      dynamicScriptPromises.delete(src);
+      if (scriptEl.parentNode && typeof scriptEl.parentNode.removeChild === 'function') {
+        try { scriptEl.parentNode.removeChild(scriptEl); } catch (_) {}
+      }
+      reject(new Error('Failed to load script: ' + src));
+    };
+
+    scriptEl.addEventListener('load', onLoad, { once: true });
+    scriptEl.addEventListener('error', onError, { once: true });
+    (document.head || document.body).appendChild(scriptEl);
+  });
+
+  dynamicScriptPromises.set(src, promise);
+  return promise;
+}
+
+function loadScriptsInOrder(descriptors) {
+  let chain = Promise.resolve();
+  for (let i = 0; i < descriptors.length; i++) {
+    const { src, isReady } = descriptors[i];
+    chain = chain.then(() => loadScriptOnce(src, isReady));
+  }
+  return chain;
+}
+
+function getMountThreeUiCrtFn() {
+  if (typeof mountThreeUiCrt === 'function') return mountThreeUiCrt;
+  if (typeof window !== 'undefined' && typeof window.mountThreeUiCrt === 'function') {
+    return window.mountThreeUiCrt;
+  }
+  return null;
+}
+
+function loadCrtEngine() {
+  return loadScriptOnce('vendor/crt-engine.js', () => Boolean(getMountThreeUiCrtFn()));
+}
+
+function loadCosmosEngines() {
+  if (typeof window !== 'undefined' && window.CosmicAtlas) {
+    return Promise.resolve();
+  }
+  return loadScriptsInOrder([
+    { src: 'vendor/three.min.js', isReady: () => typeof window !== 'undefined' && typeof window.THREE !== 'undefined' },
+    { src: 'vendor/OrbitControls.js', isReady: () => typeof window !== 'undefined' && Boolean(window.THREE && window.THREE.OrbitControls) },
+    { src: 'vendor/cosmos-engine.js', isReady: () => typeof window !== 'undefined' && Boolean(window.CosmicAtlas) }
+  ]);
+}
+
+function loadCat3DEngines() {
+  if (typeof window !== 'undefined' && window.Cat3DMini && typeof window.Cat3DMini.mount === 'function') {
+    return Promise.resolve();
+  }
+  return loadScriptsInOrder([
+    { src: 'vendor/three.min.js', isReady: () => typeof window !== 'undefined' && typeof window.THREE !== 'undefined' },
+    { src: 'cat3d-mini.js', isReady: () => typeof window !== 'undefined' && Boolean(window.Cat3DMini && typeof window.Cat3DMini.mount === 'function') }
+  ]);
+}
+
+// =========================================================================
 // ThreeUI CRT Fullscreen Optical Lens & WebGL Background Controller
 // Fallout / RobCo Terminal Mode: Permanent authentic CRT experience
 // =========================================================================
@@ -19519,7 +19657,7 @@ function initThreeUiCrtSystem() {
   const canvas = document.getElementById('threeuiCrtCanvas');
   const bootFlash = document.getElementById('crtBootFlash');
 
-  // El efecto visual CRT inicia desactivado (vista moderna limpia con pantalla encendida).
+  // El modo visual CRT inicia desactivado (vista moderna limpia con pantalla encendida); se activa vía __toggleCrt o comando "crt on".
   let isEnabled = false;
 
   try {
@@ -19549,13 +19687,14 @@ function initThreeUiCrtSystem() {
     return hueDeg;
   };
 
-  // Lazy-mount ThreeUI CrtBackground only when CRT mode is enabled
+  // Lazy-load and mount ThreeUI CrtBackground only when CRT mode is enabled
   let crtInstance = null;
   const pendingCrtOptions = {};
 
-  function ensureCrtMounted() {
+  function mountCrtInstance() {
     if (crtInstance || !isEnabled) return crtInstance;
-    if (host && canvas && typeof mountThreeUiCrt === 'function') {
+    const mountFn = getMountThreeUiCrtFn();
+    if (host && canvas && mountFn) {
       const mountOptions = Object.assign({
         variant: 'terminal',
         showLog: false,
@@ -19570,8 +19709,26 @@ function initThreeUiCrtSystem() {
       if (!Object.prototype.hasOwnProperty.call(pendingCrtOptions, 'hue')) {
         mountOptions.hue = updateThemeHues();
       }
-      crtInstance = mountThreeUiCrt(host, canvas, mountOptions);
+      crtInstance = mountFn(host, canvas, mountOptions);
     }
+    return crtInstance;
+  }
+
+  function ensureCrtMounted() {
+    if (crtInstance || !isEnabled) return crtInstance;
+    if (getMountThreeUiCrtFn()) {
+      return mountCrtInstance();
+    }
+    if (!host || !canvas) return null;
+    loadCrtEngine()
+      .then(() => {
+        if (!isEnabled || crtInstance) return;
+        mountCrtInstance();
+        updateUiState();
+      })
+      .catch(() => {
+        // Keep CSS CRT overlays active when WebGL engine cannot be loaded
+      });
     return crtInstance;
   }
 
@@ -19713,6 +19870,50 @@ if (document.readyState === 'loading') {
 // =========================================================================
 // Cosmic Atlas 3D Modal Controller
 // =========================================================================
+let cosmosOpenToken = 0;
+
+function isCosmosModalOpen(modal) {
+  return Boolean(modal && (modal.open || (typeof modal.hasAttribute === 'function' && modal.hasAttribute('open'))));
+}
+
+function setCosmosStatusMessage(container, message, isError = false) {
+  if (!container) return;
+  let statusEl = container.querySelector('.cosmos-lazy-status');
+  if (!statusEl && typeof document !== 'undefined' && document.createElement) {
+    statusEl = document.createElement('div');
+    statusEl.className = 'cosmos-lazy-status';
+    container.appendChild(statusEl);
+  }
+  if (statusEl) {
+    statusEl.setAttribute('role', isError ? 'alert' : 'status');
+    statusEl.textContent = message;
+  }
+}
+
+function clearCosmosStatusMessage(container) {
+  const statusEl = container && container.querySelector ? container.querySelector('.cosmos-lazy-status') : null;
+  if (statusEl && statusEl.parentNode) {
+    statusEl.parentNode.removeChild(statusEl);
+  }
+}
+
+function populateAndInitCosmos(container) {
+  clearCosmosStatusMessage(container);
+  const rail = document.querySelector('#cosmosPlanetRail');
+  if (rail && window.CosmicAtlas) {
+    const bodies = window.CosmicAtlas.getBodies();
+    rail.innerHTML = bodies.map(b => `
+      <button type="button" class="cosmos-chip${b.id === 'sun' ? ' active' : ''}" data-body-id="${b.id}" style="--chip-color: ${b.color}">
+        <span class="cosmos-chip-dot"></span>
+        <span class="cosmos-chip-name">${lang === 'en' ? (b.enName || b.name) : b.name}</span>
+      </button>
+    `).join('');
+  }
+  if (window.CosmicAtlas) {
+    window.CosmicAtlas.init(container);
+  }
+}
+
 function openCosmosModal() {
   const modal = document.querySelector('#cosmosModal');
   const container = document.querySelector('#cosmosCanvasContainer');
@@ -19724,25 +19925,34 @@ function openCosmosModal() {
     modal.setAttribute('open', '');
   }
 
-  // Populate Planet Rail Buttons
-  const rail = document.querySelector('#cosmosPlanetRail');
-  if (rail && window.CosmicAtlas) {
-    const bodies = window.CosmicAtlas.getBodies();
-    rail.innerHTML = bodies.map(b => `
-      <button type="button" class="cosmos-chip${b.id === 'sun' ? ' active' : ''}" data-body-id="${b.id}" style="--chip-color: ${b.color}">
-        <span class="cosmos-chip-dot"></span>
-        <span class="cosmos-chip-name">${lang === 'en' ? (b.enName || b.name) : b.name}</span>
-      </button>
-    `).join('');
+  const openToken = ++cosmosOpenToken;
+
+  if (window.CosmicAtlas) {
+    populateAndInitCosmos(container);
+    return;
   }
 
-  // Instant zero-lag activation
-  if (window.CosmicAtlas) {
-    window.CosmicAtlas.init(container);
-  }
+  const cosmosStrings = T[lang] || T.es;
+  setCosmosStatusMessage(container, cosmosStrings.cosmosLoading);
+
+  loadCosmosEngines()
+    .then(() => {
+      if (openToken !== cosmosOpenToken || !isCosmosModalOpen(modal) || !window.CosmicAtlas) {
+        return;
+      }
+      populateAndInitCosmos(container);
+    })
+    .catch(() => {
+      if (openToken !== cosmosOpenToken || !isCosmosModalOpen(modal)) {
+        return;
+      }
+      const errStrings = T[lang] || T.es;
+      setCosmosStatusMessage(container, errStrings.cosmosLoadError, true);
+    });
 }
 
 function closeCosmosModal() {
+  cosmosOpenToken++;
   const modal = document.querySelector('#cosmosModal');
   if (!modal) return;
   if (typeof modal.close === 'function') {
@@ -19765,6 +19975,12 @@ function initCosmosIntegration() {
 
   modal?.addEventListener('click', e => {
     if (e.target === modal) closeCosmosModal();
+  });
+  modal?.addEventListener('close', () => {
+    cosmosOpenToken++;
+    if (window.CosmicAtlas) {
+      window.CosmicAtlas.pause();
+    }
   });
 
   // Planet selection from rail
@@ -20932,7 +21148,9 @@ function initCat3D() {
     const summonBtn = document.getElementById('summonCatBtn');
     if (summonBtn) summonBtn.addEventListener('click', () => showCat(true));
 
-    function ensureCat3DMounted() {
+    let cat3DLoading = false;
+
+    function mountCat3DInstance() {
       if (mini) return mini;
       if (cat3DMountAttempted) return null;
       if (!stage || !window.Cat3DMini || typeof window.Cat3DMini.mount !== 'function') return null;
@@ -20961,6 +21179,26 @@ function initCat3D() {
           fallback.classList.remove('is-active', 'fallback-happy');
         }
       }
+      return mini;
+    }
+
+    function ensureCat3DMounted() {
+      if (mini) return mini;
+      if (cat3DMountAttempted) return null;
+      if (window.Cat3DMini && typeof window.Cat3DMini.mount === 'function') {
+        return mountCat3DInstance();
+      }
+      if (cat3DLoading || !stage) return null;
+      cat3DLoading = true;
+      loadCat3DEngines()
+        .then(() => {
+          cat3DLoading = false;
+          mountCat3DInstance();
+        })
+        .catch(() => {
+          cat3DLoading = false;
+          // Keep #cat3DFallback ASCII companion active when 3D scripts fail to load
+        });
       return mini;
     }
 
