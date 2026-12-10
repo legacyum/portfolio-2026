@@ -3404,6 +3404,123 @@ async function runAllTests() {
     logPass('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating (Preloader Deferral, Saved-On Mount, One-Shot Toggle Guard)');
   } catch (err) { logFail('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating & One-Shot Toggle Guard', err); }
 
+  // 4.17 On-Demand WebGL Script Loading, Dependency Ordering, Deduplication & Fallbacks
+  try {
+    assert(indexHtmlContent, 'src/index.html must exist');
+    const srcDoc = parseFullDocument(indexHtmlContent);
+    const eagerSrcs = srcDoc.querySelectorAll('script[src]').map(s => s.getAttribute('src'));
+    for (const forbidden of [
+      'vendor/three.min.js',
+      'vendor/OrbitControls.js',
+      'vendor/cosmos-engine.js',
+      'vendor/crt-engine.js',
+      'cat3d-mini.js'
+    ]) {
+      assert(!eagerSrcs.includes(forbidden), `src/index.html must NOT eagerly load ${forbidden}`);
+    }
+    assert(eagerSrcs.includes('vendor/asciify-vanilla.js'), 'src/index.html must keep vendor/asciify-vanilla.js');
+    assert(eagerSrcs.includes('script.js'), 'src/index.html must keep script.js');
+
+    const flushMicrotasks = async (rounds = 6) => {
+      for (let i = 0; i < rounds; i++) {
+        await Promise.resolve();
+      }
+    };
+
+    // Execute modular src/script.js against src/index.html with zero preloaded WebGL globals
+    const { win, doc } = createBrowserContext(indexHtmlContent);
+    win.requestIdleCallback = (cb) => setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 50 }), 10);
+    const context = vm.createContext(win);
+    vm.runInContext(scriptJsContent, context);
+
+    const getInjectedScripts = () => doc.head.querySelectorAll('script[data-lazy-src]');
+    assert.strictEqual(getInjectedScripts().length, 0, 'Cold load must inject zero lazy scripts while #preloader is visible and CRT is off');
+
+    // 1. Enabling CRT injects vendor/crt-engine.js once; toggling off before load cancels mount; toggling back on reuses cached load
+    let crtMountCalls = [];
+    win.__toggleCrt(true);
+    assert.strictEqual(doc.body.classList.contains('crt-active'), true, 'CRT UI state updates synchronously while script loads');
+    win.__crtSystem.setVariant('cinematic');
+    win.__toggleCrt(false);
+    win.__toggleCrt(true);
+    const crtScripts = getInjectedScripts().filter(s => s.getAttribute('data-lazy-src') === 'vendor/crt-engine.js');
+    assert.strictEqual(crtScripts.length, 1, 'Repeated CRT toggles must inject vendor/crt-engine.js only once');
+
+    win.mountThreeUiCrt = (host, canvas, opts) => {
+      crtMountCalls.push({ host, canvas, opts: { ...opts } });
+      return { update: () => {}, pause: () => {}, resume: () => {} };
+    };
+    crtScripts[0].dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    assert.strictEqual(crtMountCalls.length, 1, 'CRT must mount once after vendor/crt-engine.js loads');
+    assert.strictEqual(crtMountCalls[0].opts.variant, 'cinematic', 'Pending CRT variant must be applied after async load');
+
+    // 2. Opening Cosmic Atlas loads three.min.js -> OrbitControls.js -> cosmos-engine.js strictly in order
+    const openCosmosBtn = doc.querySelector('#openCosmosBtn');
+    const closeCosmosBtn = doc.querySelector('#closeCosmosBtn');
+    const cosmosModal = doc.querySelector('#cosmosModal');
+    const cosmosRail = doc.querySelector('#cosmosPlanetRail');
+    assert(openCosmosBtn && closeCosmosBtn && cosmosModal && cosmosRail, 'Cosmic Atlas modal controls must exist');
+
+    openCosmosBtn.dispatchEvent(new win.Event('click'));
+    assert(cosmosModal.hasAttribute('open'), '#cosmosModal must open immediately');
+    await flushMicrotasks();
+
+    let lazySrcs = getInjectedScripts().map(s => s.getAttribute('data-lazy-src'));
+    assert(lazySrcs.includes('vendor/three.min.js'), 'Cosmic Atlas must inject vendor/three.min.js first');
+    assert(!lazySrcs.includes('vendor/OrbitControls.js'), 'OrbitControls.js must wait until three.min.js finishes');
+    assert(!lazySrcs.includes('vendor/cosmos-engine.js'), 'cosmos-engine.js must wait until OrbitControls.js finishes');
+
+    // Finish three.min.js -> OrbitControls.js should now be injected
+    win.THREE = {};
+    getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/three.min.js').dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    lazySrcs = getInjectedScripts().map(s => s.getAttribute('data-lazy-src'));
+    assert(lazySrcs.includes('vendor/OrbitControls.js'), 'OrbitControls.js must inject after three.min.js loads');
+    assert(!lazySrcs.includes('vendor/cosmos-engine.js'), 'cosmos-engine.js must still wait for OrbitControls.js');
+
+    // Close modal BEFORE cosmos-engine.js finishes -> initialization must be ignored!
+    win.THREE.OrbitControls = function OrbitControls() {};
+    getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/OrbitControls.js').dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    const cosmosScript = getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'vendor/cosmos-engine.js');
+    assert(cosmosScript, 'cosmos-engine.js must inject after OrbitControls.js loads');
+
+    let cosmosInitCalls = 0;
+    win.CosmicAtlas = {
+      getBodies: () => [{ id: 'sun', name: 'Sol', enName: 'Sun', color: '#ffd166' }],
+      init: () => { cosmosInitCalls++; },
+      pause: () => {}
+    };
+    closeCosmosBtn.dispatchEvent(new win.Event('click'));
+    cosmosScript.dispatchEvent(new win.Event('load'));
+    await flushMicrotasks();
+    assert.strictEqual(cosmosInitCalls, 0, 'CosmicAtlas.init must be ignored if modal was closed before load finished');
+
+    // Re-open modal now that CosmicAtlas is loaded -> populates rail and initializes once
+    openCosmosBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(cosmosInitCalls, 1, 'Re-opening Cosmic Atlas after load must initialize immediately');
+    assert(cosmosRail.innerHTML.includes('data-body-id="sun"'), '#cosmosPlanetRail must be populated after load');
+
+    // 3. Cat 3D loads cat3d-mini.js (reusing cached three.min.js) and keeps #cat3DFallback active on failure
+    const fallback = doc.querySelector('#cat3DFallback');
+    assert(fallback && fallback.classList.contains('is-active'), '#cat3DFallback must be active before Cat3D mounts');
+    win.__setCatMode('3d');
+    await flushMicrotasks();
+    const threeScripts = getInjectedScripts().filter(s => s.getAttribute('data-lazy-src') === 'vendor/three.min.js');
+    assert.strictEqual(threeScripts.length, 1, 'vendor/three.min.js must not be loaded twice when Cat3D requests it');
+    const catScript = getInjectedScripts().find(s => s.getAttribute('data-lazy-src') === 'cat3d-mini.js');
+    assert(catScript, 'cat3d-mini.js must be injected on 3D mode request');
+
+    // Simulate script load error -> fallback remains active and failed script element is removed
+    catScript.dispatchEvent(new win.Event('error'));
+    await flushMicrotasks();
+    assert(fallback.classList.contains('is-active'), '#cat3DFallback must stay active when cat3d-mini.js fails to load');
+    assert(!getInjectedScripts().some(s => s.getAttribute('data-lazy-src') === 'cat3d-mini.js'), 'Failed lazy script element must be cleaned up to allow retry');
+
+    logPass('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading (Zero Cold-Load Tags, Dependency Order, Cancellation & Fallbacks)');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading & Dependency Order', err); }
+
   // =========================================================================
   // TEST REPORT SUMMARY
   // =========================================================================
