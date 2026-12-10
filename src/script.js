@@ -5093,7 +5093,6 @@ function initCrtMonitorHardware() {
   const casing = document.querySelector('#crtMonitorCasing');
   const powerBtn = document.querySelector('#crtPowerBtn');
   const powerLed = document.querySelector('#crtPowerLed');
-  const statusEl = document.querySelector('#crtStatus');
   const fullscreenBtn = document.querySelector('#crtFullscreenBtn');
   const fullscreenIcon = document.querySelector('#crtFullscreenIcon');
   const fullscreenLabel = document.querySelector('#crtFullscreenLabel');
@@ -5103,9 +5102,6 @@ function initCrtMonitorHardware() {
     powerBtn.addEventListener('click', () => {
       const isOff = casing.classList.toggle('crt-powered-off');
       powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-      if (statusEl) {
-        statusEl.textContent = isOff ? 'OFF' : 'ON';
-      }
       if (typeof playKeySound === 'function') playKeySound('enter');
       if (powerLed) {
         powerLed.classList.toggle('standby', isOff);
@@ -6994,16 +6990,13 @@ function initThreeUiCrtSystem() {
   const canvas = document.getElementById('threeuiCrtCanvas');
   const bootFlash = document.getElementById('crtBootFlash');
 
-  // El modo visual CRT inicia desactivado (vista moderna limpia con pantalla encendida); se activa vía __toggleCrt o comando "crt on".
+  // El modo visual CRT siempre inicia en OFF (vista moderna limpia con pantalla encendida).
+  // Limpia cualquier clave heredada en localStorage (p. ej. guardada por una versión previa)
+  // para que ningún navegador quede atrapado en modo CRT ON; solo se activa en sesión vía "crt on" / __toggleCrt(true).
   let isEnabled = false;
 
   try {
-    const saved = localStorage.getItem('portfolio_crt_enabled');
-    if (saved === 'true') {
-      isEnabled = true;
-    } else if (saved === 'false') {
-      isEnabled = false;
-    }
+    localStorage.removeItem('portfolio_crt_enabled');
   } catch (_) {}
 
   // Update theme colors and dynamic phosphor hue for images & 3D canvases
@@ -7177,16 +7170,8 @@ function initThreeUiCrtSystem() {
 
   updateUiState();
   updateThemeHues();
-
-  // Play cathode ray tube boot flash on initialization and defer WebGL mount until preloader clears
-  if (isEnabled) {
-    onPreloaderComplete(() => {
-      if (isEnabled) {
-        ensureCrtMounted();
-        updateUiState();
-      }
-    });
-    setTimeout(triggerCrtBoot, 120);
+  if (statusEl) {
+    statusEl.textContent = 'OFF';
   }
 }
 

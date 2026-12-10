@@ -17904,7 +17904,6 @@ function initCrtMonitorHardware() {
   const casing = document.querySelector('#crtMonitorCasing');
   const powerBtn = document.querySelector('#crtPowerBtn');
   const powerLed = document.querySelector('#crtPowerLed');
-  const statusEl = document.querySelector('#crtStatus');
   const fullscreenBtn = document.querySelector('#crtFullscreenBtn');
   const fullscreenIcon = document.querySelector('#crtFullscreenIcon');
   const fullscreenLabel = document.querySelector('#crtFullscreenLabel');
@@ -17914,9 +17913,6 @@ function initCrtMonitorHardware() {
     powerBtn.addEventListener('click', () => {
       const isOff = casing.classList.toggle('crt-powered-off');
       powerBtn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-      if (statusEl) {
-        statusEl.textContent = isOff ? 'OFF' : 'ON';
-      }
       if (typeof playKeySound === 'function') playKeySound('enter');
       if (powerLed) {
         powerLed.classList.toggle('standby', isOff);
@@ -19805,16 +19801,13 @@ function initThreeUiCrtSystem() {
   const canvas = document.getElementById('threeuiCrtCanvas');
   const bootFlash = document.getElementById('crtBootFlash');
 
-  // El modo visual CRT inicia desactivado (vista moderna limpia con pantalla encendida); se activa vía __toggleCrt o comando "crt on".
+  // El modo visual CRT siempre inicia en OFF (vista moderna limpia con pantalla encendida).
+  // Limpia cualquier clave heredada en localStorage (p. ej. guardada por una versión previa)
+  // para que ningún navegador quede atrapado en modo CRT ON; solo se activa en sesión vía "crt on" / __toggleCrt(true).
   let isEnabled = false;
 
   try {
-    const saved = localStorage.getItem('portfolio_crt_enabled');
-    if (saved === 'true') {
-      isEnabled = true;
-    } else if (saved === 'false') {
-      isEnabled = false;
-    }
+    localStorage.removeItem('portfolio_crt_enabled');
   } catch (_) {}
 
   // Update theme colors and dynamic phosphor hue for images & 3D canvases
@@ -19988,16 +19981,8 @@ function initThreeUiCrtSystem() {
 
   updateUiState();
   updateThemeHues();
-
-  // Play cathode ray tube boot flash on initialization and defer WebGL mount until preloader clears
-  if (isEnabled) {
-    onPreloaderComplete(() => {
-      if (isEnabled) {
-        ensureCrtMounted();
-        updateUiState();
-      }
-    });
-    setTimeout(triggerCrtBoot, 120);
+  if (statusEl) {
+    statusEl.textContent = 'OFF';
   }
 }
 
@@ -21507,7 +21492,7 @@ if (typeof document !== 'undefined') {
     <div class="cyber-vignette"></div>
   </div>
   <!-- ThreeUI CrtBackground WebGL Zion Terminal Layer (Variant: terminal) -->
-  <div id="threeuiCrtBackground" class="threeui-background crt crt-terminal" aria-hidden="true">
+  <div id="threeuiCrtBackground" class="threeui-background crt crt-terminal is-off" aria-hidden="true">
     <canvas id="threeuiCrtCanvas"></canvas>
   </div>
   <canvas id="cyber-canvas" aria-hidden="true"></canvas>
@@ -21519,7 +21504,7 @@ if (typeof document !== 'undefined') {
   </div>
   <div class="noise" aria-hidden="true"></div>
   <!-- ThreeUI CRT Fullscreen Optical Lens System -->
-  <div id="crtScreenOverlay" class="crt-screen-overlay" aria-hidden="true">
+  <div id="crtScreenOverlay" class="crt-screen-overlay is-off" aria-hidden="true">
     <div class="crt-scanlines"></div>
     <div class="crt-grille"></div>
     <div class="crt-vignette-bezel"></div>

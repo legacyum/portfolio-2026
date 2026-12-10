@@ -3222,7 +3222,7 @@ async function runAllTests() {
     powerBtn.dispatchEvent(new env.win.Event('click'));
     assert.strictEqual(env.win.__crtSystem.getState(), false, '#crtPowerBtn click 2 must NOT force CRT visual mode on');
     assert.strictEqual(powerBtn.getAttribute('aria-pressed'), 'true', '#crtPowerBtn click 2 must set aria-pressed to true');
-    assert.strictEqual(crtStatus.textContent.trim(), 'ON', '#crtPowerBtn click 2 must set #crtStatus to ON');
+    assert.strictEqual(crtStatus.textContent.trim(), 'OFF', '#crtPowerBtn click 2 must keep #crtStatus as OFF while CRT visual mode is disabled');
     assert(!casing.classList.contains('crt-powered-off'), '#crtMonitorCasing must remove crt-powered-off class on click 2');
     assert(!powerLed.classList.contains('standby'), '#crtPowerLed must remove standby class when powered back on');
     assert(!env.doc.body.classList.contains('crt-active'), '#crtPowerBtn click 2 must keep clean modern view without crt-active');
@@ -3386,11 +3386,13 @@ async function runAllTests() {
     assert(spyA.state.resumeCount >= 3, 'Enabling CRT must resume the mounted instance');
     assert(spyA.state.updateCalls.some(o => o.variant === 'terminal'), 'Post-mount setVariant must forward to crtInstance.update');
 
-    // Scenario B: Returning visitor with portfolio_crt_enabled='true' in localStorage ->
-    // 0 mounts while #preloader is visible, mounts exactly once after preloader completes.
+    // Scenario B: Stale portfolio_crt_enabled='true' in localStorage (e.g. left over from earlier sessions) ->
+    // automatically cleared on boot so page ALWAYS starts in clean modern view (CRT OFF, 0 WebGL mounts),
+    // and only mounts mountThreeUiCrt once if explicitly toggled on in-session.
     const spyB = createCrtSpy();
+    const storageB = createMockStorage({ portfolio_crt_enabled: 'true' });
     const envB = executeInlineScript(portfolioHtmlContent, (win) => {
-      win.localStorage = createMockStorage({ portfolio_crt_enabled: 'true' });
+      win.localStorage = storageB;
       win.mountThreeUiCrt = spyB.fn;
     });
 
@@ -3398,22 +3400,28 @@ async function runAllTests() {
     const skipBtnB = envB.doc.querySelector('#preloaderSkip');
     const casingB = envB.doc.querySelector('#crtMonitorCasing');
     const powerLedB = envB.doc.querySelector('#crtPowerLed');
-    assert(envB.doc.body.classList.contains('crt-active'), 'Saved-on CRT must apply body.crt-active immediately');
-    assert(casingB && !casingB.classList.contains('crt-powered-off'), 'Saved-on CRT must initialize #crtMonitorCasing without crt-powered-off');
-    assert(powerLedB && !powerLedB.classList.contains('standby'), 'Saved-on CRT must initialize #crtPowerLed without standby');
-    assert.strictEqual(spyB.state.mountCalls.length, 0, 'Saved-on CRT must not call mountThreeUiCrt while #preloader is visible');
+    const crtStatusB = envB.doc.querySelector('#crtStatus');
+    assert.strictEqual(storageB.getItem('portfolio_crt_enabled'), null, 'Stale portfolio_crt_enabled must be cleared on boot');
+    assert.strictEqual(envB.win.__crtSystem.getState(), false, 'CRT must always boot OFF even when stale localStorage had true');
+    assert(!envB.doc.body.classList.contains('crt-active'), 'Stale localStorage must NOT enable body.crt-active on boot');
+    assert.strictEqual(crtStatusB.textContent.trim(), 'OFF', '#crtStatus must stay OFF on boot even with stale localStorage');
+    assert(casingB && !casingB.classList.contains('crt-powered-off'), 'Monitor casing must start powered ON');
+    assert(powerLedB && !powerLedB.classList.contains('standby'), 'Power LED must start active');
+    assert.strictEqual(spyB.state.mountCalls.length, 0, 'mountThreeUiCrt must not run while #preloader is visible');
 
     skipBtnB.dispatchEvent(new envB.win.Event('click'));
     await new Promise(resolve => setTimeout(resolve, 760));
     assert.strictEqual(preloaderB.style.display, 'none', 'Scenario B #preloader must hide after completion');
-    assert.strictEqual(spyB.state.mountCalls.length, 1, 'Saved-on CRT must mount mountThreeUiCrt exactly once after #preloader hides');
+    assert.strictEqual(spyB.state.mountCalls.length, 0, 'mountThreeUiCrt must remain unmounted after #preloader hides when CRT boots OFF');
 
-    // Subsequent toggles on returning visitor must not duplicate mounts
+    // Explicit in-session CRT enable still mounts lazily once and toggles cleanly
+    assert.strictEqual(envB.win.__toggleCrt(true), true, 'Explicit __toggleCrt(true) must enable CRT in-session');
+    assert.strictEqual(spyB.state.mountCalls.length, 1, 'Explicit __toggleCrt(true) must mount mountThreeUiCrt once');
     envB.win.__toggleCrt(false);
     envB.win.__toggleCrt(true);
-    assert.strictEqual(spyB.state.mountCalls.length, 1, 'Repeated toggles after saved-on mount must not duplicate mountThreeUiCrt');
+    assert.strictEqual(spyB.state.mountCalls.length, 1, 'Repeated toggles must not duplicate mountThreeUiCrt');
 
-    logPass('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating (Preloader Deferral, Saved-On Mount, One-Shot Toggle Guard)');
+    logPass('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating (Clean CRT-OFF Boot, Stale localStorage Purge, One-Shot Toggle Guard)');
   } catch (err) { logFail('Tier 4', 'T4-SCN-16', 'Lazy WebGL Mount Gating & One-Shot Toggle Guard', err); }
 
   // 4.17 On-Demand WebGL Script Loading, Dependency Ordering, Deduplication & Fallbacks
