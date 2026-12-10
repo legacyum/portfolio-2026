@@ -10,6 +10,9 @@ const ALLOWED_HOSTNAMES = new Set([
   "alessandroaltamirano.dev",
   "www.alessandroaltamirano.dev",
   "portfolio-alessandro-2026.vercel.app",
+]);
+
+const LOCALHOST_HOSTNAMES = new Set([
   "localhost",
   "127.0.0.1",
 ]);
@@ -24,9 +27,19 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
 const ipHits = new Map<string, number[]>();
 
+function isLocalhostAllowed(): boolean {
+  return Deno.env.get("ALLOW_LOCALHOST_ORIGINS")?.trim() === "true";
+}
+
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return true;
-  return ALLOWED_ORIGINS.has(origin) || LOCALHOST_ORIGIN_RE.test(origin);
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  return isLocalhostAllowed() && LOCALHOST_ORIGIN_RE.test(origin);
+}
+
+function isAllowedHostname(hostname: string): boolean {
+  return ALLOWED_HOSTNAMES.has(hostname) ||
+    (isLocalhostAllowed() && LOCALHOST_HOSTNAMES.has(hostname));
 }
 
 function corsHeadersFor(origin: string | null): Record<string, string> {
@@ -219,7 +232,7 @@ Deno.serve(async (req: Request) => {
   const verifiedHost = typeof verifyOutcome.hostname === "string"
     ? verifyOutcome.hostname.toLowerCase()
     : "";
-  if (!verifyOutcome.success || !ALLOWED_HOSTNAMES.has(verifiedHost)) {
+  if (!verifyOutcome.success || !isAllowedHostname(verifiedHost)) {
     console.warn("submit-contact: Turnstile rejected", {
       success: verifyOutcome.success,
       hostname: verifiedHost,
