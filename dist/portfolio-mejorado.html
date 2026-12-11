@@ -176,10 +176,72 @@ color: #050806;
 background: var(--accent);
 box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.45);
 }
+.error-stage {
+display: grid;
+grid-template-columns: minmax(0, 1.12fr) minmax(260px, 0.88fr);
+align-items: center;
+gap: clamp(28px, 4.5vw, 64px);
+align-self: center;
+}
 .error-panel {
 align-self: center;
 max-width: 720px;
-padding: clamp(34px, 7vw, 86px) 0;
+padding: clamp(24px, 5vw, 64px) 0;
+}
+.error-visual {
+position: relative;
+margin: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+isolation: isolate;
+}
+.error-visual-aura {
+position: absolute;
+inset: 12%;
+z-index: -1;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--accent-rgb), 0.04) 48%, transparent 72%);
+filter: blur(18px);
+pointer-events: none;
+}
+.error-visual picture {
+position: relative;
+display: block;
+width: min(440px, 100%);
+aspect-ratio: 1 / 1;
+border-radius: 14px;
+overflow: hidden;
+background: #050706;
+border: 1px solid rgba(var(--accent-rgb), 0.22);
+box-shadow:
+0 24px 56px rgba(0, 0, 0, 0.72),
+0 0 36px rgba(var(--accent-rgb), 0.08),
+inset 0 0 24px rgba(var(--accent-rgb), 0.05);
+animation: errorCrtFloat 6.5s ease-in-out infinite;
+}
+.error-visual img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+.error-visual-caption {
+margin-top: 14px;
+padding: 5px 12px;
+border: 1px solid rgba(var(--accent-rgb), 0.28);
+background: rgba(7, 10, 8, 0.82);
+color: rgba(var(--accent-rgb), 0.88);
+font-family: "Share Tech Mono", "DM Mono", monospace;
+font-size: 9px;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+backdrop-filter: blur(8px);
+}
+@keyframes errorCrtFloat {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-7px); }
 }
 .error-code {
 margin: 14px 0 -0.12em;
@@ -233,6 +295,19 @@ flex: 0 0 auto;
 0% { transform: translateY(-70vh); opacity: 0; }
 12%, 88% { opacity: 1; }
 100% { transform: translateY(70vh); opacity: 0; }
+}
+@media (max-width: 860px) {
+.error-stage {
+grid-template-columns: 1fr;
+gap: 18px;
+}
+.error-visual {
+order: -1;
+padding-top: 12px;
+}
+.error-visual picture {
+width: min(300px, 82vw);
+}
 }
 @media (max-width: 600px) {
 .error-page {
@@ -2261,6 +2336,7 @@ height: 100%;
 width: 100%;
 height: 100%;
 object-fit: cover;
+object-position: 55% center;
 display: block;
 filter: saturate(0.9) contrast(1.08);
 transition: transform 0.6s;
@@ -2369,14 +2445,150 @@ margin-top: 16px;
 }
 .compact {
 position: relative;
+display: flex;
+flex-direction: column;
 padding: 32px;
+overflow: hidden;
+}
+.case-visual {
+position: relative;
+margin: -32px -32px 22px;
+aspect-ratio: 16 / 9;
+overflow: hidden;
+background: #060a07;
+border-bottom: 1px solid rgba(var(--accent-rgb), 0.2);
+isolation: isolate;
+}
+.case-visual::after {
+content: "";
+position: absolute;
+inset: 0;
+z-index: 2;
+background:
+linear-gradient(180deg, rgba(6, 10, 7, 0.12) 0%, rgba(6, 10, 7, 0.04) 52%, rgba(7, 11, 8, 0.88) 100%),
+radial-gradient(ellipse at center, transparent 58%, rgba(4, 7, 5, 0.52) 100%);
+pointer-events: none;
+}
+.case-visual-bg {
+position: absolute;
+inset: -12%;
+z-index: 0;
+background-image:
+radial-gradient(circle at 50% 48%, rgba(var(--accent-rgb), 0.16), transparent 62%),
+linear-gradient(rgba(var(--accent-rgb), 0.08) 1px, transparent 1px),
+linear-gradient(90deg, rgba(var(--accent-rgb), 0.08) 1px, transparent 1px);
+background-size: 100% 100%, 28px 28px, 28px 28px;
+transform: translate3d(calc(var(--shift-x, 0px) * -0.75), calc(var(--shift-y, 0px) * -0.75), 0) scale(1.06);
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform;
+pointer-events: none;
+}
+.case-visual-media {
+position: relative;
+z-index: 1;
+display: block;
+width: 100%;
+height: 100%;
+transform: translate3d(calc(var(--shift-x, 0px) * 1.15), calc(var(--shift-y, 0px) * 1.15), 0) scale(1.07);
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform;
+}
+.case-visual-media img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+filter: contrast(1.05) saturate(0.96);
+transition: filter 0.4s ease;
+}
+.compact:hover .case-visual-media img {
+filter: contrast(1.09) saturate(1.05);
+}
+body[data-theme="cyan"] .case-visual--tintable .case-visual-media img {
+filter: hue-rotate(96deg) saturate(1.08) contrast(1.05);
+}
+body[data-theme="amber"] .case-visual--tintable .case-visual-media img {
+filter: hue-rotate(-40deg) saturate(1.12) contrast(1.05);
+}
+.case-visual-glare {
+position: absolute;
+inset: 0;
+z-index: 2;
+opacity: 0;
+background: radial-gradient(280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(var(--accent-rgb), 0.18), transparent 65%);
+transition: opacity 0.28s ease;
+pointer-events: none;
+}
+.compact:hover .case-visual-glare {
+opacity: 1;
+}
+.case-visual-hud {
+position: absolute;
+inset: 12px;
+z-index: 3;
+display: flex;
+align-items: flex-end;
+justify-content: flex-start;
+transform: translate3d(calc(var(--shift-x, 0px) * -1.45), calc(var(--shift-y, 0px) * -1.45), 0);
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform;
+pointer-events: none;
+}
+.case-visual-corner {
+position: absolute;
+width: 10px;
+height: 10px;
+border-color: rgba(var(--accent-rgb), 0.45);
+border-style: solid;
+border-width: 0;
+transition: border-color 0.25s ease, opacity 0.25s ease;
+opacity: 0.72;
+}
+.compact:hover .case-visual-corner {
+border-color: var(--accent);
+opacity: 1;
+}
+.case-visual-corner.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.case-visual-corner.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.case-visual-corner.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.case-visual-corner.br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.case-visual-tag {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+padding: 5px 10px;
+border: 1px solid rgba(var(--accent-rgb), 0.34);
+background: rgba(5, 9, 6, 0.78);
+color: var(--accent);
+font-family: "Share Tech Mono", "DM Mono", monospace;
+font-size: 9.5px;
+font-weight: 600;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.case-visual-tag .cv-dot {
+width: 5px;
+height: 5px;
+border-radius: 50%;
+background: var(--accent);
+box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
 }
 .case-number {
 position: absolute;
-top: 19px;
-right: 19px;
-color: var(--faint);
+top: 16px;
+right: 16px;
+z-index: 4;
+padding: 3px 8px;
+border: 1px solid rgba(var(--accent-rgb), 0.28);
+background: rgba(5, 9, 6, 0.74);
+color: var(--accent);
 font-size: 10px;
+letter-spacing: 0.08em;
+backdrop-filter: blur(6px);
+-webkit-backdrop-filter: blur(6px);
 }
 .compact h3 {
 max-width: 430px;
@@ -5989,6 +6201,9 @@ min-height: 265px;
 .compact {
 padding: 23px;
 }
+.case-visual {
+margin: -23px -23px 18px;
+}
 .snapshot {
 grid-template-columns: 1fr;
 }
@@ -6037,6 +6252,15 @@ padding: 22px 20px;
 }
 }
 @media (prefers-reduced-motion: reduce) {
+.case-visual-bg,
+.case-visual-media,
+.case-visual-hud,
+.error-visual picture,
+.error-visual img {
+transform: none !important;
+animation: none !important;
+transition: none !important;
+}
 *,
 *::before,
 *::after {
@@ -21767,6 +21991,21 @@ if (typeof document !== 'undefined') {
         <article class="case featured tilt-card reveal" style="--stagger:0"><div class="media"><picture><source srcset="assets/primax-power-bi-dashboard.webp" type="image/webp"><img src="assets/primax-power-bi-dashboard.png" alt="Estación de trabajo con dashboard de Power BI para PRIMAX en un monitor" loading="lazy" decoding="async" width="800" height="450"></picture><span class="media-tag">01 / POWER BI</span></div><div class="case-content"><p class="case-kicker" data-t="primaxKicker">INTELIGENCIA TERRITORIAL &amp; CONTROL B2B · PRIMAX ECUADOR</p><h3 data-t="primaxTitle">Dashboard de Ubicación de Clientes y Asignación de Asesores por Región</h3><p data-t="primaxText">Dashboard interactivo en Power BI para que los asesores comerciales ubiquen a sus clientes por región en el mapa, verificando asesores en Primax Solutions y auditando 100–200 facturas en SAP.</p><ul class="tags"><li>Power BI</li><li>Primax Solutions</li><li>Power Query</li><li>DAX</li><li>SAP ERP</li></ul><div class="result"><strong>01</strong><span data-t="primaxResult">Geolocalización ágil de clientes para la fuerza de ventas y 100% de cumplimiento en SLA operativo.</span></div><div class="case-actions"><span class="badge-internal" data-t="primaxScope">Proyecto de impacto interno · PRIMAX Ecuador</span><button class="text-link case-deep-btn" data-case="primax" type="button"><span data-t="viewStar">ver desglose técnico STAR</span> ↗</button></div></div></article>
         <div class="case-grid">
           <article class="case compact tilt-card reveal" style="--stagger:1">
+            <div class="case-visual case-visual--tintable" aria-hidden="false">
+              <div class="case-visual-bg" aria-hidden="true"></div>
+              <picture class="case-visual-media">
+                <source srcset="assets/case-etl.webp" type="image/webp">
+                <img src="assets/case-etl.png" alt="Pipeline ETL en Python procesando datos logísticos hacia reportes ejecutivos y despacho automático" loading="lazy" decoding="async" width="960" height="540" />
+              </picture>
+              <div class="case-visual-glare" aria-hidden="true"></div>
+              <div class="case-visual-hud" aria-hidden="true">
+                <span class="case-visual-corner tl"></span>
+                <span class="case-visual-corner tr"></span>
+                <span class="case-visual-corner bl"></span>
+                <span class="case-visual-corner br"></span>
+                <span class="case-visual-tag"><span class="cv-dot"></span>02 / ETL · PYTHON</span>
+              </div>
+            </div>
             <div class="case-number">02</div>
             <p class="case-kicker" data-t="etlKicker">ETL & DATA PIPELINE · PYTHON</p>
             <h3 data-t="etlTitle">Automatización de reportes logísticos (ETL)</h3>
@@ -21780,6 +22019,21 @@ if (typeof document !== 'undefined') {
             </div>
           </article>
           <article class="case compact tilt-card reveal" style="--stagger:2">
+            <div class="case-visual" aria-hidden="false">
+              <div class="case-visual-bg" aria-hidden="true"></div>
+              <picture class="case-visual-media">
+                <source srcset="assets/case-ml.webp" type="image/webp">
+                <img src="assets/case-ml.png" alt="Motor industrial con sensores de telemetría predictiva y gráfica ROC-AUC de clasificación de fallas" loading="lazy" decoding="async" width="960" height="540" />
+              </picture>
+              <div class="case-visual-glare" aria-hidden="true"></div>
+              <div class="case-visual-hud" aria-hidden="true">
+                <span class="case-visual-corner tl"></span>
+                <span class="case-visual-corner tr"></span>
+                <span class="case-visual-corner bl"></span>
+                <span class="case-visual-corner br"></span>
+                <span class="case-visual-tag"><span class="cv-dot"></span>03 / ML · ROC-AUC</span>
+              </div>
+            </div>
             <div class="case-number">03</div>
             <p class="case-kicker">MACHINE LEARNING · GITHUB</p>
             <h3 data-t="machineTitle">Análisis predictivo de fallas en máquinas</h3>
@@ -21792,6 +22046,21 @@ if (typeof document !== 'undefined') {
             </div>
           </article>
           <article class="case compact tilt-card reveal" style="--stagger:3">
+            <div class="case-visual case-visual--tintable" aria-hidden="false">
+              <div class="case-visual-bg" aria-hidden="true"></div>
+              <picture class="case-visual-media">
+                <source srcset="assets/case-vasmad.webp" type="image/webp">
+                <img src="assets/case-vasmad.png" alt="Diorama isométrico de almacén logístico optimizado con zonas 5S, planificación MRP y flujos automatizados" loading="lazy" decoding="async" width="960" height="540" />
+              </picture>
+              <div class="case-visual-glare" aria-hidden="true"></div>
+              <div class="case-visual-hud" aria-hidden="true">
+                <span class="case-visual-corner tl"></span>
+                <span class="case-visual-corner tr"></span>
+                <span class="case-visual-corner bl"></span>
+                <span class="case-visual-corner br"></span>
+                <span class="case-visual-tag"><span class="cv-dot"></span>04 / MRP · 5S</span>
+              </div>
+            </div>
             <div class="case-number">04</div>
             <p class="case-kicker" data-t="vasmadKicker">LOGÍSTICA · PROYECTO APLICADO</p>
             <h3 data-t="vasmadTitle">Optimización logística y automatización</h3>
@@ -21803,6 +22072,21 @@ if (typeof document !== 'undefined') {
             </div>
           </article>
           <article class="case compact tilt-card reveal" style="--stagger:4">
+            <div class="case-visual" aria-hidden="false">
+              <div class="case-visual-bg" aria-hidden="true"></div>
+              <picture class="case-visual-media">
+                <source srcset="assets/case-cosmos.webp" type="image/webp">
+                <img src="assets/case-cosmos.png" alt="Visualización orbital 3D en WebGL del sistema solar Cosmic Atlas con el Sol, Tierra, Marte y Saturno" loading="lazy" decoding="async" width="960" height="540" />
+              </picture>
+              <div class="case-visual-glare" aria-hidden="true"></div>
+              <div class="case-visual-hud" aria-hidden="true">
+                <span class="case-visual-corner tl"></span>
+                <span class="case-visual-corner tr"></span>
+                <span class="case-visual-corner bl"></span>
+                <span class="case-visual-corner br"></span>
+                <span class="case-visual-tag"><span class="cv-dot"></span>05 / WEBGL · 3D</span>
+              </div>
+            </div>
             <div class="case-number">05</div>
             <p class="case-kicker" data-t="cosmosKicker">3D WEBGL & ASTROFÍSICA · THREE.JS</p>
             <h3 data-t="cosmosTitle">Cosmic Atlas — Sistema Solar Interactivo 3D</h3>

@@ -21,17 +21,27 @@
       <span>ALTAMIRANO<span>.SYS</span></span>
     </a>
 
-    <section class="error-panel" aria-labelledby="error-title">
-      <p class="eyebrow">$ route_check --status</p>
-      <p class="error-code" aria-hidden="true">404</p>
-      <h1 id="error-title">Ruta no<br><em>encontrada.</em></h1>
-      <p class="error-message">La dirección solicitada no existe o fue movida. El portafolio sigue operativo.</p>
-      <div class="error-actions">
-        <a class="button primary" href="/"><span>volver al inicio</span><span aria-hidden="true">←</span></a>
-        <a class="button ghost" href="mailto:alessandro.altamirano23@gmail.com"><span>contactar</span><span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="error-status"><span class="dot" aria-hidden="true"></span>SISTEMA DISPONIBLE · LIMA, PERÚ</p>
-    </section>
+    <div class="error-stage">
+      <section class="error-panel" aria-labelledby="error-title">
+        <p class="eyebrow">$ route_check --status</p>
+        <p class="error-code" aria-hidden="true">404</p>
+        <h1 id="error-title">Ruta no<br><em>encontrada.</em></h1>
+        <p class="error-message">La dirección solicitada no existe o fue movida. El portafolio sigue operativo.</p>
+        <div class="error-actions">
+          <a class="button primary" href="/"><span>volver al inicio</span><span aria-hidden="true">←</span></a>
+          <a class="button ghost" href="mailto:alessandro.altamirano23@gmail.com"><span>contactar</span><span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="error-status"><span class="dot" aria-hidden="true"></span>SISTEMA DISPONIBLE · LIMA, PERÚ</p>
+      </section>
+      <figure class="error-visual">
+        <div class="error-visual-aura" aria-hidden="true"></div>
+        <picture>
+          <source srcset="/assets/404-crt-signal.webp" type="image/webp" />
+          <img src="/assets/404-crt-signal.png" alt="Monitor CRT retro mostrando 404 NO SIGNAL con un gatito robótico encima y un cable desconectado" width="800" height="800" loading="eager" decoding="async" />
+        </picture>
+        <figcaption class="error-visual-caption">ROBCO CRT-OS // SIGNAL_LOST</figcaption>
+      </figure>
+    </div>
   </main>
 </body>
 </html>
