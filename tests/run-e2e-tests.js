@@ -1908,7 +1908,14 @@ async function runAllTests() {
     const output = env.doc.querySelector('#output');
     input.value = 'education';
     form.dispatchEvent(new env.win.Event('submit'));
-    assert(!output.innerHTML.includes('drive.google.com') && output.innerHTML.includes('credentials python'), 'CLI education output must open credentials in-page instead of external Drive links');
+    const outputHosts = (output.innerHTML.match(/https?:\/\/[^\s"'<>]+/gi) || []).map(u => {
+      try { return new URL(u).hostname.toLowerCase(); } catch { return ''; }
+    });
+    assert(
+      !outputHosts.some(h => h === 'drive.google.com' || h.endsWith('.drive.google.com')) &&
+      output.innerHTML.includes('credentials python'),
+      'CLI education output must open credentials in-page instead of external Drive links'
+    );
     input.value = 'credentials nasa';
     form.dispatchEvent(new env.win.Event('submit'));
     assert(modal.open && stage.innerHTML.includes('assets/credentials/nasa-space-apps.jpg'), 'CLI credentials nasa command must open NASA certificate in #credentialModal');
@@ -3116,16 +3123,19 @@ async function runAllTests() {
     const cspMeta = srcDoc.querySelector('meta[http-equiv="Content-Security-Policy"]');
     assert(cspMeta, 'src/index.html must include Content-Security-Policy meta tag');
     const cspContent = cspMeta.getAttribute('content') || '';
-    const scriptSrcMatch = cspContent.match(/(?:^|;)\s*script-src\s+([^;]+)/i);
-    assert(scriptSrcMatch, 'CSP meta must define script-src directive');
-    const scriptSrc = scriptSrcMatch[1];
-    assert(scriptSrc.includes('https://cdn.vercel-insights.com'), 'CSP script-src must contain https://cdn.vercel-insights.com');
-    assert(scriptSrc.includes('https://challenges.cloudflare.com'), 'CSP script-src must contain https://challenges.cloudflare.com');
-    assert(!scriptSrc.includes("'unsafe-inline'"), "CSP script-src must NOT contain 'unsafe-inline'");
-    const connectSrcMatch = cspContent.match(/(?:^|;)\s*connect-src\s+([^;]+)/i);
-    assert(connectSrcMatch && connectSrcMatch[1].includes('https://challenges.cloudflare.com'), 'CSP connect-src must contain https://challenges.cloudflare.com');
-    const frameSrcMatch = cspContent.match(/(?:^|;)\s*frame-src\s+([^;]+)/i);
-    assert(frameSrcMatch && frameSrcMatch[1].includes('https://challenges.cloudflare.com'), 'CSP frame-src must contain https://challenges.cloudflare.com');
+    const parseCspTokens = (directive) => {
+      const m = cspContent.match(new RegExp(`(?:^|;)\\s*${directive}\\s+([^;]+)`, 'i'));
+      return m ? new Set(m[1].trim().split(/\s+/)) : null;
+    };
+    const scriptSrcTokens = parseCspTokens('script-src');
+    assert(scriptSrcTokens, 'CSP meta must define script-src directive');
+    assert(scriptSrcTokens.has('https://cdn.vercel-insights.com'), 'CSP script-src must contain https://cdn.vercel-insights.com');
+    assert(scriptSrcTokens.has('https://challenges.cloudflare.com'), 'CSP script-src must contain https://challenges.cloudflare.com');
+    assert(!scriptSrcTokens.has("'unsafe-inline'"), "CSP script-src must NOT contain 'unsafe-inline'");
+    const connectSrcTokens = parseCspTokens('connect-src');
+    assert(connectSrcTokens && connectSrcTokens.has('https://challenges.cloudflare.com'), 'CSP connect-src must contain https://challenges.cloudflare.com');
+    const frameSrcTokens = parseCspTokens('frame-src');
+    assert(frameSrcTokens && frameSrcTokens.has('https://challenges.cloudflare.com'), 'CSP frame-src must contain https://challenges.cloudflare.com');
 
     const scripts = srcDoc.querySelectorAll('script');
     assert(scripts.length > 0, 'src/index.html must contain script elements');
@@ -3560,6 +3570,129 @@ async function runAllTests() {
 
     logPass('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading (Zero Cold-Load Tags, Dependency Order, Cancellation & Fallbacks)');
   } catch (err) { logFail('Tier 4', 'T4-SCN-17', 'On-Demand WebGL Script Loading & Dependency Order', err); }
+
+  // 4.18 Cat 3D Live Customizer, Motion Preservation on Footer Click & Clean Default Pedestal
+  try {
+    const env = executeInlineScript(portfolioHtmlContent);
+    const { doc, win } = env;
+    const summonBtn = doc.querySelector('#summonCatBtn');
+    const customizer = doc.querySelector('#catCustomizer');
+    const stage = doc.querySelector('#cat3DStage');
+    const toolbar = doc.querySelector('#catMiniToolbar');
+    assert(summonBtn, '#summonCatBtn footer button must exist');
+    assert(customizer, '#catCustomizer non-modal dialog must exist');
+    assert(toolbar && toolbar.getAttribute('role') === 'toolbar', '#catMiniToolbar must have role="toolbar"');
+    assert.strictEqual(typeof win.__openCatCustomizer, 'function', '__openCatCustomizer hook must exist');
+    assert.strictEqual(typeof win.__setCatAccessory, 'function', '__setCatAccessory hook must exist');
+    assert.strictEqual(typeof win.__setCatShowBase, 'function', '__setCatShowBase hook must exist');
+    assert.strictEqual(typeof win.__getCatConfig, 'function', '__getCatConfig hook must exist');
+
+    // Initial config: roaming active, clean floor (pedestal OFF by default), followMouse ON, no ASCII flash
+    const initCfg = win.__getCatConfig();
+    assert.strictEqual(initCfg.roaming, true, 'Cat must be roaming initially');
+    assert.strictEqual(initCfg.showBase, false, 'Neon pedestal must be OFF by default so nothing unexpected appears underneath');
+    assert.strictEqual(initCfg.followMouse, true, 'Follow mouse must be ON by default');
+    assert(stage.classList.contains('cat-loading-3d'), '#cat3DStage must hold cat-loading-3d while waiting for 3D mount so fallback text does not flash on reload');
+
+    // Follow-mouse toggle (customizer + quick toolbar + CLI) and restore pill after hiding
+    const followToggle = doc.querySelector('#catFollowToggle');
+    const followBtn = doc.querySelector('#catFollowBtn');
+    const restorePill = doc.querySelector('#catRestorePill');
+    const restoreBtn = doc.querySelector('#catRestoreBtn');
+    assert(followToggle && followBtn && restorePill && restoreBtn, 'Follow mouse and restore pill controls must exist');
+    assert(restorePill.hasAttribute('hidden'), '#catRestorePill must be hidden while cat is visible');
+
+    followToggle.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(win.__getCatConfig().followMouse, false, 'Clicking #catFollowToggle must disable followMouse');
+    followBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(win.__getCatConfig().followMouse, true, 'Clicking #catFollowBtn must re-enable followMouse');
+
+    // Hover lock freezes locomotion while pointer is over stage/toolbar and quick mode button switches ASCII -> 3D directly
+    const modeBtn = doc.querySelector('#catModeBtn');
+    assert(modeBtn, '#catModeBtn quick toggle must exist');
+    stage.dispatchEvent(new win.Event('mouseenter'));
+    assert(stage.classList.contains('cat-hover-lock'), 'Hovering #cat3DStage must engage cat-hover-lock so toolbar stays steady');
+    assert.strictEqual(win.__getCatConfig().mode, 'ascii', 'Default mode must start as ascii');
+    modeBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(win.__getCatConfig().mode, '3d', 'First click on #catModeBtn from ASCII must switch directly to 3D');
+    assert.strictEqual(modeBtn.textContent, '3D', '#catModeBtn label must update to 3D');
+    modeBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(win.__getCatConfig().mode, 'hybrid', 'Second click on #catModeBtn must switch to hybrid');
+    modeBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(win.__getCatConfig().mode, 'ascii', 'Third click on #catModeBtn must cycle back to ascii');
+
+    // Hiding cat shows restore pill; restoring brings cat back roaming with followMouse intact
+    win.__hideCat();
+    assert(!stage.classList.contains('cat-hover-lock'), 'Hiding cat must clear cat-hover-lock');
+    assert(!restorePill.hasAttribute('hidden'), '#catRestorePill must appear when cat is hidden');
+    restoreBtn.dispatchEvent(new win.Event('click'));
+    assert(restorePill.hasAttribute('hidden'), '#catRestorePill must hide once cat is restored');
+    assert.strictEqual(win.__isCatRoaming(), true, 'Restoring cat via #catRestoreBtn must resume roaming');
+    assert.strictEqual(win.__getCatConfig().followMouse, true, 'Restoring cat must preserve followMouse=true');
+
+    // Clicking "gatito 3D" in footer must NOT stop roaming and MUST open the live customizer
+    summonBtn.dispatchEvent(new win.Event('click'));
+    assert(customizer.hasAttribute('open'), 'Clicking #summonCatBtn must open #catCustomizer');
+    assert.strictEqual(win.__isCatRoaming(), true, 'Clicking #summonCatBtn must keep the cat roaming instead of freezing it');
+    assert(stage.classList.contains('cat-visible'), '#cat3DStage must remain visible when opening customizer');
+
+    // Customize visual style, fur coat, eye color, collar, 3D accessory, base toggle, size & speed
+    const btn3d = customizer.querySelector('[data-cat-mode="3d"]');
+    const btnCalico = customizer.querySelector('[data-cat-fur="calico"]');
+    const btnCrown = customizer.querySelector('[data-cat-acc="crown"]');
+    const btnEyeCyan = customizer.querySelector('[data-cat-eye="#63e6ff"]');
+    const btnCollarGold = customizer.querySelector('[data-cat-collar="#ffce64"]');
+    const baseToggle = doc.querySelector('#catBaseToggle');
+    const soundToggle = doc.querySelector('#catSoundToggle');
+    assert(btn3d && btnCalico && btnCrown && btnEyeCyan && btnCollarGold && baseToggle && soundToggle, 'All customizer controls must exist');
+
+    btn3d.dispatchEvent(new win.Event('click'));
+    btnCalico.dispatchEvent(new win.Event('click'));
+    btnCrown.dispatchEvent(new win.Event('click'));
+    btnEyeCyan.dispatchEvent(new win.Event('click'));
+    btnCollarGold.dispatchEvent(new win.Event('click'));
+    baseToggle.dispatchEvent(new win.Event('click'));
+    soundToggle.dispatchEvent(new win.Event('click'));
+
+    const updatedCfg = win.__getCatConfig();
+    assert.strictEqual(updatedCfg.mode, '3d', 'Mode must update to 3d');
+    assert.strictEqual(updatedCfg.fur, 'calico', 'Fur must update to calico');
+    assert.strictEqual(updatedCfg.accessory, 'crown', 'Accessory must update to crown');
+    assert.strictEqual(updatedCfg.eyeColor, '#63e6ff', 'Eye color must update');
+    assert.strictEqual(updatedCfg.collarColor, '#ffce64', 'Collar color must update');
+    assert.strictEqual(updatedCfg.showBase, true, 'Pedestal toggle must turn showBase ON');
+    assert.strictEqual(updatedCfg.sound, false, 'Sound toggle must turn sound OFF');
+
+    // Language toggle live-updates customizer labels (ES -> EN)
+    const langBtn = doc.querySelector('#language');
+    const custTitle = doc.querySelector('#catCustomizerTitle');
+    langBtn.dispatchEvent(new win.Event('click'));
+    assert.strictEqual(custTitle.textContent, 'Customize 3D Cat', 'Customizer heading must translate to English');
+
+    // Reset button restores clean defaults (pedestal OFF, orange fur, no accessory)
+    const resetBtn = doc.querySelector('#catResetBtn');
+    resetBtn.dispatchEvent(new win.Event('click'));
+    const resetCfg = win.__getCatConfig();
+    assert.strictEqual(resetCfg.showBase, false, 'Reset must restore showBase=false');
+    assert.strictEqual(resetCfg.accessory, 'none', 'Reset must restore accessory=none');
+    assert.strictEqual(resetCfg.fur, 'orange', 'Reset must restore fur=orange');
+
+    // CLI commands cat acc & cat custom work cleanly
+    const input = doc.querySelector('#input');
+    const form = doc.querySelector('#command');
+    const output = doc.querySelector('#output');
+    input.value = 'cat acc visor';
+    form.dispatchEvent(new win.Event('submit'));
+    assert(output.innerHTML.includes('VISOR'), 'CLI cat acc visor must confirm accessory');
+    assert.strictEqual(win.__getCatConfig().accessory, 'visor', 'CLI cat acc visor must update accessory state');
+
+    // Close customizer button closes cleanly
+    const closeCustBtn = doc.querySelector('#closeCatCustomizerBtn');
+    closeCustBtn.dispatchEvent(new win.Event('click'));
+    assert(!customizer.hasAttribute('open'), 'Clicking #closeCatCustomizerBtn must close #catCustomizer');
+
+    logPass('Tier 4', 'T4-SCN-18', 'Cat 3D Live Customizer, Motion Continuity on Footer Click, Clean Default Floor & CLI Sync');
+  } catch (err) { logFail('Tier 4', 'T4-SCN-18', 'Cat 3D Live Customizer & Motion Continuity', err); }
 
   // =========================================================================
   // TEST REPORT SUMMARY

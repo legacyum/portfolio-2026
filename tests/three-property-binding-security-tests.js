@@ -15,5 +15,13 @@ for(const f of files){let text=fs.readFileSync(f,'utf8'),script;if(f.endsWith('.
  root.material=new T.MeshBasicMaterial();T.PropertyBinding.create(root,'.material.opacity').setValue([0.25],0);assert.strictEqual(root.material.opacity,0.25,f+' material opacity');
  let valid=T.PropertyBinding.create(root,'.position[x]');valid.setValue([3],0);assert.strictEqual(root.position.x,3,f+' position');
  let b2=T.PropertyBinding.create(root,'.position');b2.setValue([4,5,6],0);assert.deepStrictEqual([root.position.x,root.position.y,root.position.z],[4,5,6],f+' vector');
+ assert(!script.includes('4294967295*Math.random()'),f+' generateUUID must not use Math.random()');
+ let u1=T.MathUtils.generateUUID(),u2=T.MathUtils.generateUUID();
+ assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(u1),f+' valid fallback UUID v4');
+ assert.notStrictEqual(u1,u2,f+' unique fallback UUIDs');
+ let grvCalls=0,cCtx={exports:{},module:{exports:{}},console:{error(){},warn(){},log(){}},crypto:{getRandomValues(arr){grvCalls++;require('crypto').randomFillSync(arr);return arr;}}};cCtx.module.exports=cCtx.exports;vm.runInNewContext(script,cCtx,{filename:f});
+ let cu=cCtx.exports.MathUtils.generateUUID();
+ assert(grvCalls>=1,f+' generateUUID must use crypto.getRandomValues when available');
+ assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cu),f+' valid CSPRNG UUID v4');
  console.log('PASS',f);
 }
