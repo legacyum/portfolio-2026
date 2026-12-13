@@ -7587,6 +7587,15 @@ dialog::backdrop {
   gap: 6px !important;
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 /* --- Procedural & Animated 3D Cat Companion inside CRT --- */
 #cat3DStage {
   position: absolute;
@@ -7595,11 +7604,12 @@ dialog::backdrop {
   width: 195px;
   height: 180px;
   z-index: 60 !important;
-  pointer-events: auto;
-  opacity: 1;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
   transform: none;
   transform-origin: 85% 95%;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.3s ease;
   will-change: transform, opacity;
 }
 
@@ -7609,8 +7619,173 @@ body.crt-active #cat3DStage {
 
 #cat3DStage.cat-visible {
   opacity: 1 !important;
+  visibility: visible;
   transform: none;
   pointer-events: auto !important;
+}
+
+/* Prevent raw text ASCII kaomoji from flashing during initial 3D WebGL boot */
+#cat3DStage.cat-loading-3d .cat3d-fallback {
+  opacity: 0 !important;
+  animation: none !important;
+  pointer-events: none !important;
+}
+
+#cat3DStage.cat-loading-3d .cat3d-mini-toolbar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Subtle floating restore pill shown only when the user hides the cat */
+.cat-restore-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  background: rgba(8, 13, 11, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(var(--accent-rgb), 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.cat-restore-pill[hidden] {
+  display: none !important;
+}
+
+.cat-restore-btn,
+.cat-restore-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 28px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text, #e8f2ea);
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cat-restore-gear {
+  min-inline-size: 28px;
+  padding: 4px 6px;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .cat-restore-btn:hover,
+  .cat-restore-gear:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: var(--accent);
+  }
+}
+
+.cat-restore-btn:focus-visible,
+.cat-restore-gear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Compact quick-access toolbar floating above the cat on hover/focus */
+.cat3d-mini-toolbar {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  background: rgba(8, 13, 11, 0.92);
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 12px rgba(var(--accent-rgb), 0.18);
+  backdrop-filter: blur(8px);
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* Invisible hover bridge so sliding pointer from cat up to toolbar never drops :hover */
+.cat3d-mini-toolbar::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: -8px;
+  bottom: -14px;
+  z-index: -1;
+}
+
+#cat3DStage:hover .cat3d-mini-toolbar,
+#cat3DStage:focus-within .cat3d-mini-toolbar,
+#cat3DStage.cat-hover-lock .cat3d-mini-toolbar,
+#cat3DStage.cat-toolbar-open .cat3d-mini-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.cat3d-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text, #e8f2ea);
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .cat3d-mini-btn:hover {
+    background: rgba(var(--accent-rgb), 0.22);
+    border-color: rgba(var(--accent-rgb), 0.55);
+    color: var(--accent);
+  }
+}
+
+.cat3d-mini-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cat3d-mini-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #060a08;
+  border-color: var(--accent);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cat3d-mini-toolbar {
+    opacity: 0.94;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .cat3d-mini-btn {
+    min-inline-size: 30px;
+    min-block-size: 30px;
+    font-size: 11px;
+  }
 }
 
 #cat3DStage.cat-roaming {
@@ -7849,6 +8024,7 @@ body.crt-active #cat3DStage {
   position: absolute;
   top: -12px;
   left: 50%;
+  right: auto;
   transform: translateX(-50%) translateY(4px) scale(0.88);
   background: rgba(8, 12, 10, 0.94);
   border: 1px solid var(--accent);
@@ -7862,7 +8038,7 @@ body.crt-active #cat3DStage {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 1.4, 0.4, 1);
-  z-index: 12;
+  z-index: 85;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 10px rgba(var(--accent-rgb), 0.3);
 }
 
@@ -8007,6 +8183,432 @@ body.crt-active #cat3DStage {
   }
 }
 
+/* ==========================================================================
+   Cat 3D Interactive Non-Modal Customizer Panel (#catCustomizer)
+   ========================================================================== */
+#cat3DStage:hover .cat-speech-bubble.is-active,
+#cat3DStage:focus-within .cat-speech-bubble.is-active,
+#cat3DStage.cat-hover-lock .cat-speech-bubble.is-active,
+#cat3DStage.cat-toolbar-open .cat-speech-bubble.is-active {
+  top: -58px;
+}
+
+.cat-customizer {
+  position: fixed;
+  inset: auto auto 20px 20px;
+  margin: 0;
+  padding: 0;
+  width: min(358px, calc(100vw - 24px));
+  max-height: min(88vh, 720px);
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  border-radius: 12px;
+  background: rgba(8, 12, 11, 0.95);
+  color: var(--text, #e8f2ea);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 24px rgba(var(--accent-rgb), 0.16);
+  backdrop-filter: blur(14px);
+  z-index: 1005;
+  overflow: hidden;
+  font-family: "DM Mono", ui-monospace, monospace;
+}
+
+.cat-customizer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cat-cust-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px;
+  background: rgba(var(--accent-rgb), 0.06);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.22);
+}
+
+.cat-cust-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cat-cust-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  flex-shrink: 0;
+}
+
+.cat-cust-header h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-cust-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cat-cust-icon-btn,
+.cat-cust-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text, #e8f2ea);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cat-cust-icon-btn:hover,
+  .cat-cust-close-btn:hover {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.cat-cust-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cat-cust-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cat-cust-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cat-cust-label {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted, rgba(232, 242, 234, 0.65));
+}
+
+.cat-cust-value {
+  font-size: 10.5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cat-cust-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cat-cust-acc-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cat-cust-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cat-cust-btn,
+.cat-cust-seg,
+.cat-cust-toggle,
+.cat-cust-lab-btn,
+.cat-cust-hide-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 30px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
+  background: rgba(var(--accent-rgb), 0.05);
+  color: var(--text, #e8f2ea);
+  font-family: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cat-cust-btn:hover,
+  .cat-cust-seg:hover,
+  .cat-cust-toggle:hover,
+  .cat-cust-lab-btn:hover,
+  .cat-cust-hide-btn:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.6);
+  }
+}
+
+.cat-cust-btn[aria-pressed="true"],
+.cat-cust-seg[aria-pressed="true"] {
+  background: var(--accent);
+  color: #060a08;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.cat-cust-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.cat-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, var(--sw, #db771f) 58%, var(--sw2, #f5dec0) 58%);
+  cursor: pointer;
+}
+
+.cat-swatch--neon {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45);
+}
+
+.cat-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #080c0b, 0 0 0 4px var(--accent);
+}
+
+.cat-swatch-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--accent-rgb), 0.65);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cat-swatch-picker input[type="color"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.cat-cust-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cat-cust-two-col > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cat-cust-mini-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cat-mini-sw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--sw, rgba(var(--accent-rgb), 0.14));
+  color: var(--text, #e8f2ea);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-mini-sw--auto,
+.cat-mini-sw--none {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--accent);
+}
+
+.cat-mini-sw[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #080c0b, 0 0 0 3.5px var(--accent);
+}
+
+.cat-cust-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted, rgba(232, 242, 234, 0.72));
+}
+
+.cat-cust-slider-row[hidden] {
+  display: none;
+}
+
+.cat-cust-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.cat-cust-slider-row output {
+  min-width: 34px;
+  text-align: right;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cat-cust-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cat-cust-toggles > :first-child {
+  grid-column: 1 / -1;
+}
+
+.cat-cust-toggle {
+  justify-content: space-between;
+  padding: 6px 9px;
+}
+
+.cat-cust-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--muted, #9aa8a0);
+}
+
+.cat-cust-toggle[aria-pressed="true"] {
+  border-color: rgba(var(--accent-rgb), 0.65);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.cat-cust-toggle[aria-pressed="true"] .cat-cust-pill {
+  background: var(--accent);
+  color: #060a08;
+}
+
+.cat-cust-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted, rgba(232, 242, 234, 0.72));
+}
+
+.cat-cust-name-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text, #e8f2ea);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.cat-cust-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  background: rgba(0, 0, 0, 0.35);
+  border-top: 1px solid rgba(var(--accent-rgb), 0.2);
+}
+
+.cat-cust-lab-btn {
+  flex: 1;
+  border-color: rgba(var(--accent-rgb), 0.5);
+  color: var(--accent);
+}
+
+.cat-cust-hide-btn {
+  color: var(--muted, rgba(232, 242, 234, 0.72));
+}
+
+.cat-customizer :is(button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .cat-customizer {
+    inset: auto 10px 10px 10px;
+    width: auto;
+    max-height: 62vh;
+  }
+  .cat-cust-acc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (pointer: coarse) {
+  .cat-cust-btn,
+  .cat-cust-seg,
+  .cat-cust-toggle,
+  .cat-cust-lab-btn,
+  .cat-cust-hide-btn {
+    min-block-size: 38px;
+  }
+  .cat-cust-icon-btn,
+  .cat-cust-close-btn {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #cat3DStage {
     transition: opacity 0.25s ease;
@@ -8014,6 +8616,7 @@ body.crt-active #cat3DStage {
     animation: none !important;
   }
   #cat3DStage.cat-visible { transform: none !important; }
+  .cat3d-mini-toolbar { transition: none; }
   .cat-glyph-loader,
   .cat3d-fallback.is-active { animation: none; }
 }

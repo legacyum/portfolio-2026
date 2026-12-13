@@ -152,8 +152,15 @@
           </div>
           
           <!-- Gato 3D RobCo Companion — procedural Three.js mini-canvas en pantalla CRT -->
-          <div id="cat3DStage" aria-hidden="true" role="region" aria-label="Gatito 3D RobCo Companion">
-            <div class="cat-glyph-box cat3d-surface" role="button" tabindex="0" aria-label="Gatito 3D interactivo, clic para acariciar, doble clic para jugar">
+          <div id="cat3DStage" class="cat-loading-3d" aria-hidden="true" role="region" aria-label="Gatito 3D RobCo Companion">
+            <div class="cat3d-mini-toolbar" id="catMiniToolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Controles rápidos del gatito 3D" aria-controls="cat3DStage">
+              <button type="button" class="cat3d-mini-btn" id="catCustomizeBtn" aria-label="Personalizar gatito 3D" title="Personalizar">⚙</button>
+              <button type="button" class="cat3d-mini-btn" id="catWalkBtn" aria-pressed="true" aria-label="Alternar paseo libre" title="Pasear / Base">🐾</button>
+              <button type="button" class="cat3d-mini-btn" id="catFollowBtn" aria-pressed="true" aria-label="Alternar seguimiento al mouse" title="Seguir mouse">🖱</button>
+              <button type="button" class="cat3d-mini-btn" id="catModeBtn" aria-label="Cambiar estilo 3D o ASCII" title="3D / ASCII / Híbrido">ASCII</button>
+              <button type="button" class="cat3d-mini-btn" id="catCloseStageBtn" aria-label="Ocultar gatito" title="Ocultar">✕</button>
+            </div>
+            <div class="cat-glyph-box cat3d-surface" role="button" tabindex="0" aria-label="Gatito 3D interactivo, clic para acariciar, arrastra para mover">
               <canvas id="cat3DCanvas" role="img" aria-label="Gatito 3D procedural RobCo"></canvas>
               <pre id="cat3DFallback" class="cat3d-fallback" aria-hidden="true"> /\_/\
 ( o.o )
@@ -162,6 +169,13 @@
               <div id="catSleepBubble" class="cat-sleep-bubble" aria-hidden="true">Zzz...</div>
               <div id="catHeartContainer" class="cat-heart-container" aria-hidden="true"></div>
             </div>
+          </div>
+          <div id="catRestorePill" class="cat-restore-pill" hidden role="group" aria-label="Mostrar gatito 3D">
+            <button type="button" class="cat-restore-btn" id="catRestoreBtn">
+              <span aria-hidden="true">🐾</span>
+              <span data-t="catRestoreShow">Sacar gatito</span>
+            </button>
+            <button type="button" class="cat-restore-gear" id="catRestoreCustomizeBtn" aria-label="Personalizar gatito 3D" title="Personalizar">⚙</button>
           </div>
 
           <!-- Scrollable Viewport holding the entire full portfolio -->
@@ -804,7 +818,142 @@
       </div>
     </div>
   </dialog>
-  <dialog id="catModal" class="cosmos-modal" aria-labelledby="catModalTitle">
+  <dialog id="catCustomizer" class="cat-customizer" aria-labelledby="catCustomizerTitle">
+    <div class="cat-cust-header">
+      <div class="cat-cust-title-wrap">
+        <span class="cat-cust-dot" aria-hidden="true"></span>
+        <h2 id="catCustomizerTitle" data-t="catCustTitle">Personalizar Gatito 3D</h2>
+      </div>
+      <div class="cat-cust-header-actions">
+        <button type="button" class="cat-cust-icon-btn" id="catRandomBtn" aria-label="Combinación aleatoria" title="Aleatorio">🎲</button>
+        <button type="button" class="cat-cust-icon-btn" id="catResetBtn" aria-label="Restablecer valores" title="Restablecer">↺</button>
+        <button type="button" class="cat-cust-close-btn" id="closeCatCustomizerBtn" aria-label="Cerrar personalizador" autofocus>✕</button>
+      </div>
+    </div>
+    <div class="cat-cust-body">
+      <div class="cat-cust-section">
+        <span class="cat-cust-label" data-t="catCustActions">Acciones &amp; Movimiento</span>
+        <div class="cat-cust-chips">
+          <button type="button" class="cat-cust-btn" id="catCustRoamBtn" aria-pressed="true" data-t="catCustRoamOn">Paseando 🐾</button>
+          <button type="button" class="cat-cust-btn" id="catPetBtn" data-t="catCustPet">Acariciar ♥</button>
+          <button type="button" class="cat-cust-btn" id="catYarnBtn" data-t="catCustYarn">Ovillo 🧶</button>
+          <button type="button" class="cat-cust-btn" id="catSleepBtn" aria-pressed="false" data-t="catCustSleep">Siesta Zzz</button>
+        </div>
+      </div>
+
+      <div class="cat-cust-section">
+        <span class="cat-cust-label" data-t="catCustRender">Estilo visual</span>
+        <div class="cat-cust-segmented" role="group" aria-label="Estilo de renderizado">
+          <button type="button" class="cat-cust-seg" data-cat-mode="3d" aria-pressed="false">3D Toon</button>
+          <button type="button" class="cat-cust-seg" data-cat-mode="ascii" aria-pressed="true">ASCII</button>
+          <button type="button" class="cat-cust-seg" data-cat-mode="hybrid" aria-pressed="false" data-t="catCustHybrid">Híbrido</button>
+        </div>
+        <label class="cat-cust-slider-row" id="catAsciiDensityRow">
+          <span data-t="catCustDensity">Densidad ASCII</span>
+          <input type="range" id="catAsciiCellRange" min="5" max="13" step="1" value="8" />
+          <output id="catAsciiCellVal" for="catAsciiCellRange">8px</output>
+        </label>
+      </div>
+
+      <div class="cat-cust-section">
+        <div class="cat-cust-row-head">
+          <span class="cat-cust-label" data-t="catCustFur">Pelaje</span>
+          <span class="cat-cust-value" id="catFurCurrentLabel">Naranja</span>
+        </div>
+        <div class="cat-cust-swatches" id="catFurSwatches" role="group" aria-label="Color de pelaje">
+          <button type="button" class="cat-swatch" data-cat-fur="orange" style="--sw:#db771f;--sw2:#f5dec0" aria-pressed="true" aria-label="Pelaje naranja atigrado" title="Naranja"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="tuxedo" style="--sw:#242933;--sw2:#f2f5f7" aria-pressed="false" aria-label="Pelaje tuxedo" title="Tuxedo"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="calico" style="--sw:#f3ede2;--sw2:#c9681c" aria-pressed="false" aria-label="Pelaje calicó" title="Calicó"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="siamese" style="--sw:#efe1cc;--sw2:#563c2d" aria-pressed="false" aria-label="Pelaje siamés" title="Siamés"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="black" style="--sw:#1b1f27;--sw2:#2c3240" aria-pressed="false" aria-label="Pelaje negro" title="Negro"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="white" style="--sw:#f3f5f8;--sw2:#cbd3de" aria-pressed="false" aria-label="Pelaje blanco" title="Blanco"></button>
+          <button type="button" class="cat-swatch" data-cat-fur="gray" style="--sw:#8692a2;--sw2:#dde4ec" aria-pressed="false" aria-label="Pelaje gris" title="Gris"></button>
+          <button type="button" class="cat-swatch cat-swatch--neon" data-cat-fur="neon" style="--sw:#10161d;--sw2:var(--accent)" aria-pressed="false" aria-label="Pelaje neón CRT" title="Neón CRT"></button>
+          <label class="cat-swatch-picker" title="Color personalizado">
+            <input type="color" id="catCustomFurInput" value="#db771f" aria-label="Color de pelaje personalizado" />
+            <span aria-hidden="true">+</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="cat-cust-section cat-cust-two-col">
+        <div>
+          <span class="cat-cust-label" data-t="catCustEyes">Ojos</span>
+          <div class="cat-cust-mini-swatches" id="catEyeSwatches" role="group" aria-label="Color de ojos">
+            <button type="button" class="cat-mini-sw cat-mini-sw--auto" data-cat-eye="auto" aria-pressed="true" aria-label="Ojos automáticos" title="Auto">A</button>
+            <button type="button" class="cat-mini-sw" data-cat-eye="#8fe04a" style="--sw:#8fe04a" aria-pressed="false" aria-label="Ojos verdes" title="Verde"></button>
+            <button type="button" class="cat-mini-sw" data-cat-eye="#63e6ff" style="--sw:#63e6ff" aria-pressed="false" aria-label="Ojos cyan" title="Cyan"></button>
+            <button type="button" class="cat-mini-sw" data-cat-eye="#ffbe42" style="--sw:#ffbe42" aria-pressed="false" aria-label="Ojos ámbar" title="Ámbar"></button>
+            <button type="button" class="cat-mini-sw" data-cat-eye="#c77dff" style="--sw:#c77dff" aria-pressed="false" aria-label="Ojos violeta" title="Violeta"></button>
+            <button type="button" class="cat-mini-sw" data-cat-eye="#ff6b9d" style="--sw:#ff6b9d" aria-pressed="false" aria-label="Ojos rosa" title="Rosa"></button>
+          </div>
+        </div>
+        <div>
+          <span class="cat-cust-label" data-t="catCustCollar">Collar</span>
+          <div class="cat-cust-mini-swatches" id="catCollarSwatches" role="group" aria-label="Color del collar">
+            <button type="button" class="cat-mini-sw cat-mini-sw--auto" data-cat-collar="theme" aria-pressed="true" aria-label="Collar sincronizado al tema" title="Tema">T</button>
+            <button type="button" class="cat-mini-sw" data-cat-collar="#ff5c8a" style="--sw:#ff5c8a" aria-pressed="false" aria-label="Collar rosa" title="Rosa"></button>
+            <button type="button" class="cat-mini-sw" data-cat-collar="#7beeff" style="--sw:#7beeff" aria-pressed="false" aria-label="Collar cyan" title="Cyan"></button>
+            <button type="button" class="cat-mini-sw" data-cat-collar="#ffce64" style="--sw:#ffce64" aria-pressed="false" aria-label="Collar dorado" title="Dorado"></button>
+            <button type="button" class="cat-mini-sw" data-cat-collar="#a855f7" style="--sw:#a855f7" aria-pressed="false" aria-label="Collar púrpura" title="Púrpura"></button>
+            <button type="button" class="cat-mini-sw cat-mini-sw--none" data-cat-collar="none" aria-pressed="false" aria-label="Sin collar" title="Sin collar">∅</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-cust-section">
+        <span class="cat-cust-label" data-t="catCustAccessories">Accesorios 3D</span>
+        <div class="cat-cust-chips cat-cust-acc-grid" id="catAccessoryGroup" role="group" aria-label="Accesorios 3D">
+          <button type="button" class="cat-cust-btn" data-cat-acc="none" aria-pressed="true" data-t="catAccNone">Ninguno</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="visor" aria-pressed="false" data-t="catAccVisor">Visor Cyber</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="crown" aria-pressed="false" data-t="catAccCrown">Corona 👑</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="wizard" aria-pressed="false" data-t="catAccWizard">Mago 🎩</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="glasses" aria-pressed="false" data-t="catAccGlasses">Lentes 🕶</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="bowtie" aria-pressed="false" data-t="catAccBowtie">Moño 🎀</button>
+          <button type="button" class="cat-cust-btn" data-cat-acc="halo" aria-pressed="false" data-t="catAccHalo">Halo ✨</button>
+        </div>
+      </div>
+
+      <div class="cat-cust-section">
+        <span class="cat-cust-label" data-t="catCustTweaks">Ajustes</span>
+        <label class="cat-cust-slider-row">
+          <span data-t="catCustSize">Tamaño</span>
+          <input type="range" id="catSizeRange" min="75" max="135" step="5" value="100" />
+          <output id="catSizeVal" for="catSizeRange">100%</output>
+        </label>
+        <label class="cat-cust-slider-row">
+          <span data-t="catCustSpeed">Velocidad</span>
+          <input type="range" id="catSpeedRange" min="60" max="180" step="10" value="100" />
+          <output id="catSpeedVal" for="catSpeedRange">1.0x</output>
+        </label>
+        <div class="cat-cust-toggles">
+          <button type="button" class="cat-cust-toggle" id="catFollowToggle" aria-pressed="true">
+            <span data-t="catCustFollow">Seguir mouse</span>
+            <span class="cat-cust-pill" id="catFollowState">ON</span>
+          </button>
+          <button type="button" class="cat-cust-toggle" id="catBaseToggle" aria-pressed="false">
+            <span data-t="catCustBase">Pedestal neón</span>
+            <span class="cat-cust-pill" id="catBaseState">OFF</span>
+          </button>
+          <button type="button" class="cat-cust-toggle" id="catSoundToggle" aria-pressed="true">
+            <span data-t="catCustSound">Sonido</span>
+            <span class="cat-cust-pill" id="catSoundState">ON</span>
+          </button>
+        </div>
+        <label class="cat-cust-name-row">
+          <span data-t="catCustName">Nombre</span>
+          <input type="text" id="catNameInput" maxlength="20" placeholder="Michi / RobCo..." autocomplete="off" />
+        </label>
+      </div>
+    </div>
+    <div class="cat-cust-footer">
+      <button type="button" class="cat-cust-lab-btn" id="catExpandBtn">
+        <span data-t="catCustOpenLab">Lab 3D completo</span> ⛶
+      </button>
+      <button type="button" class="cat-cust-hide-btn" id="catCustToggleVisBtn" data-t="catCustHide">Ocultar gato</button>
+    </div>
+  </dialog>
+  <dialog id="catModal" class="cosmos-modal" closedby="any" aria-labelledby="catModalTitle">
     <div class="cosmos-modal-box">
       <div class="cosmos-modal-header">
         <div class="circles"><i></i><i></i><i></i></div>

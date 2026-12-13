@@ -1,7 +1,9 @@
 /*
  * Cat 3D Mini — High-Fidelity Procedural Cat (Three.js r128).
- * Replicates the exact anatomy, Toon cel-shading, materials, dais platform,
- * and GLSL ASCII post-processing shader from prototypes/cat3d.html.
+ * Supports Toon cel-shading, GLSL ASCII & Hybrid post-processing,
+ * procedural fur coats + custom hex tint, eye & collar colors,
+ * 3D procedural accessories, optional neon dais, gaze tracking,
+ * blinking, purr micro-vibration, and synthesized Web Audio.
  */
 (function (global) {
   'use strict';
@@ -17,9 +19,72 @@
     }
   }
 
+  function themeBgHex() {
+    try {
+      var th = (global.document && global.document.body && global.document.body.dataset)
+        ? global.document.body.dataset.theme
+        : '';
+      if (th === 'amber') return 0x0c0803;
+      if (th === 'cyan') return 0x04080c;
+      return 0x05070a;
+    } catch (e) {
+      return 0x05070a;
+    }
+  }
+
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
   }
+
+  function isValidHex(str) {
+    return typeof str === 'string' && /^#[0-9a-fA-F]{6}$/.test(str.trim());
+  }
+
+  // Fur coat presets (synchronized with CLI & customizer)
+  var FUR_PRESETS = {
+    orange: {
+      fur: '#db771f', furDark: '#73380e', belly: '#f5dec0',
+      eye: '#8fe04a', nose: '#e4849b', earIn: '#d98f9e',
+      stripes: true, neon: false
+    },
+    tuxedo: {
+      fur: '#242933', furDark: '#12151c', belly: '#f2f5f7',
+      eye: '#7beeff', nose: '#e895a8', earIn: '#cf8c9a',
+      stripes: false, neon: false
+    },
+    calico: {
+      fur: '#f3ede2', furDark: '#c9681c', belly: '#ffffff',
+      eye: '#ffbe42', nose: '#e68ea0', earIn: '#e2a3b0',
+      stripes: true, neon: false
+    },
+    siamese: {
+      fur: '#efe1cc', furDark: '#563c2d', belly: '#faf2e6',
+      eye: '#67d8ff', nose: '#563c2d', earIn: '#876654',
+      stripes: false, neon: false
+    },
+    black: {
+      fur: '#1b1f27', furDark: '#0c0f14', belly: '#2c3240',
+      eye: '#ffce64', nose: '#434b59', earIn: '#4e5563',
+      stripes: false, neon: false
+    },
+    white: {
+      fur: '#f3f5f8', furDark: '#cbd3de', belly: '#ffffff',
+      eye: '#63c7ff', nose: '#f09fb0', earIn: '#f2b8c4',
+      stripes: false, neon: false
+    },
+    gray: {
+      fur: '#8692a2', furDark: '#4f5966', belly: '#dde4ec',
+      eye: '#c9ff62', nose: '#d8889b', earIn: '#cc94a2',
+      stripes: true, neon: false
+    },
+    neon: {
+      fur: '#10161d', furDark: '#070b10', belly: '#18242e',
+      eye: 'accent', nose: 'accent', earIn: 'accent',
+      stripes: true, neon: true
+    }
+  };
+  var FUR_KEYS = Object.keys(FUR_PRESETS);
+  var ACCESSORY_KEYS = ['none', 'visor', 'crown', 'wizard', 'glasses', 'bowtie', 'halo'];
 
   // Toon 4-band luminance ramp texture
   function createToonMap() {
@@ -33,18 +98,18 @@
 
   // ASCII Ramp & Glyph Atlas for GLSL Post-Process
   var ASCII_RAMP = ' .`-\':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@\\';
-  var EDGE_GLYPHS = new THREE.Vector4(
+  var EDGE_GLYPHS = THREE ? new THREE.Vector4(
     ASCII_RAMP.indexOf('|'),
     ASCII_RAMP.indexOf('/'),
     ASCII_RAMP.indexOf('-'),
     ASCII_RAMP.indexOf('\\')
-  );
+  ) : null;
   var GLYPH_COLS = 16;
   var GLYPH_ROWS = Math.ceil(ASCII_RAMP.length / GLYPH_COLS);
   var GLYPH_PX = 32;
 
   function createGlyphAtlas() {
-    if (!global.document) return null;
+    if (!global.document || !THREE) return null;
     var canvas = global.document.createElement('canvas');
     canvas.width = GLYPH_COLS * GLYPH_PX;
     canvas.height = GLYPH_ROWS * GLYPH_PX;
@@ -72,6 +137,8 @@
   // Web Audio Synthesized Meow & Purr
   var AC = null;
   var audioUnlocked = false;
+  var soundEnabled = true;
+
   function hasAudioGesture() {
     if (audioUnlocked) return true;
     try {
@@ -105,7 +172,7 @@
     global.addEventListener('click', unlockCatAudio, { capture: true, passive: true });
   }
   function getAudioCtx() {
-    if (!hasAudioGesture()) return null;
+    if (!soundEnabled || !hasAudioGesture()) return null;
     var Ctx = global.AudioContext || global.webkitAudioContext;
     if (!Ctx) return null;
     if (!AC) AC = new Ctx();
@@ -119,6 +186,7 @@
   }
 
   function playMeow() {
+    if (!soundEnabled) return;
     try {
       var ac = getAudioCtx();
       if (!ac) return;
@@ -145,25 +213,23 @@
   }
 
   function playPurr(duration) {
+    if (!soundEnabled) return;
     try {
       var ac = getAudioCtx();
       if (!ac) return;
       var t0 = ac.currentTime;
       var dur = duration || 1.8;
 
-      // Carrier: vibración cálida de pecho a ~68Hz
       var carrier = ac.createOscillator();
       carrier.type = 'triangle';
       carrier.frequency.setValueAtTime(68, t0);
       carrier.frequency.linearRampToValueAtTime(72, t0 + dur * 0.5);
       carrier.frequency.linearRampToValueAtTime(66, t0 + dur);
 
-      // Armónico sutil ~136Hz
       var overtone = ac.createOscillator();
       overtone.type = 'sine';
       overtone.frequency.setValueAtTime(136, t0);
 
-      // Modulador de Amplitud (LFO) a ~25Hz (ritmo laríngeo felino)
       var lfo = ac.createOscillator();
       lfo.type = 'sine';
       lfo.frequency.setValueAtTime(25, t0);
@@ -178,13 +244,11 @@
       lfo.connect(lfoGain);
       lfoGain.connect(amGain.gain);
 
-      // Filtro paso-bajo para timbre suave y retumbante
       var filt = ac.createBiquadFilter();
       filt.type = 'lowpass';
       filt.frequency.setValueAtTime(260, t0);
       filt.Q.value = 1.4;
 
-      // Envolvente de volumen maestro
       var master = ac.createGain();
       master.gain.setValueAtTime(0.0001, t0);
       master.gain.exponentialRampToValueAtTime(0.18, t0 + 0.15);
@@ -223,38 +287,41 @@
       renderer.setClearColor(0x000000, 0);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.0;
+      renderer.toneMappingExposure = 1.02;
 
       // ---------------------------------------------------------------
-      // Scene, Camera & Three-Quarter Framing
+      // Scene, Camera & Three-Quarter Framing (headroom for accessories)
       // ---------------------------------------------------------------
       var scene = new THREE.Scene();
-      // Three-quarter isometric-like perspective that frames head, ears, tail, and dais
-      var camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-      camera.position.set(4.5, 3.2, 5.8);
-      camera.lookAt(0, 1.35, 0);
+      var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+      camera.position.set(4.7, 3.35, 6.1);
+      camera.lookAt(0, 1.55, 0);
 
       // ---------------------------------------------------------------
-      // Lighting (Calibrated Cel-Shading)
+      // Lighting (Calibrated Cel-Shading with LERP Theme Accent)
       // ---------------------------------------------------------------
-      var hemi = new THREE.HemisphereLight(0xfff2e0, 0x080c10, 0.58);
+      var hemi = new THREE.HemisphereLight(0xfff2e0, 0x080c10, 0.62);
       scene.add(hemi);
 
       var key = new THREE.DirectionalLight(0xffffff, 1.25);
       key.position.set(5.5, 9.0, 5.5);
       scene.add(key);
 
-      var fill = new THREE.DirectionalLight(0x86b0d8, 0.32);
+      var fill = new THREE.DirectionalLight(0x86b0d8, 0.34);
       fill.position.set(-6, 3, -3);
       scene.add(fill);
 
       var accentColor = new THREE.Color(cssAccent());
-      var rim = new THREE.PointLight(accentColor, 1.35, 16, 2);
+      var targetAccentColor = accentColor.clone();
+      var targetBgColor = new THREE.Color(themeBgHex());
+      var currentBgColor = targetBgColor.clone();
+
+      var rim = new THREE.PointLight(accentColor.clone(), 1.35, 16, 2);
       rim.position.set(-2.5, 2.8, -4.0);
       scene.add(rim);
 
       // ---------------------------------------------------------------
-      // Materials & Toon Ramp (Matches prototypes/cat3d.html)
+      // Materials & Toon Ramp
       // ---------------------------------------------------------------
       var TOON = createToonMap();
 
@@ -274,41 +341,44 @@
       var earInMat = new THREE.MeshToonMaterial({ color: 0xd98f9e, gradientMap: TOON });
       var whiskMat = new THREE.MeshStandardMaterial({ color: 0xf3f6f2, roughness: 0.45, metalness: 0.1 });
       var collarMat = new THREE.MeshStandardMaterial({
-        color: accentColor,
-        emissive: accentColor,
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
         emissiveIntensity: 0.55,
         roughness: 0.3,
         metalness: 0.6
       });
       var bellMat = new THREE.MeshStandardMaterial({ color: 0xffe9a8, roughness: 0.22, metalness: 0.95 });
       var yarnMat = new THREE.MeshStandardMaterial({
-        color: accentColor,
-        emissive: accentColor,
-        emissiveIntensity: 0.32,
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
+        emissiveIntensity: 0.35,
         roughness: 0.85
       });
 
-      // Dais Platform & Cyber Neon Ring
+      // Optional Dais Platform & Cyber Neon Ring (OFF by default to keep cat clean)
       var daisMat = new THREE.MeshStandardMaterial({ color: 0x0d1218, roughness: 0.38, metalness: 0.72 });
-      var dais = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.5, 0.2, 40), daisMat);
+      var dais = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.35, 0.2, 40), daisMat);
       dais.position.y = 0.1;
+      dais.visible = false;
       scene.add(dais);
 
-      var ringMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.88 });
-      var ring = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.03, 8, 56), ringMat);
+      var ringMat = new THREE.MeshBasicMaterial({ color: accentColor.clone(), transparent: true, opacity: 0.88 });
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(2.23, 0.03, 8, 56), ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.21;
+      ring.visible = false;
       scene.add(ring);
 
       var floorHalo = new THREE.Mesh(
-        new THREE.RingGeometry(2.45, 3.2, 48),
-        new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.RingGeometry(2.3, 3.0, 48),
+        new THREE.MeshBasicMaterial({ color: accentColor.clone(), transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
       );
       floorHalo.rotation.x = -Math.PI / 2;
       floorHalo.position.y = 0.02;
+      floorHalo.visible = false;
       scene.add(floorHalo);
 
-      // Contact shadow for free-roaming mode on webpage
+      // Soft Contact Shadow beneath paws
       var shadowCanvas = global.document ? global.document.createElement('canvas') : null;
       var shadowTex = null;
       if (shadowCanvas) {
@@ -316,8 +386,8 @@
         var sCtx = shadowCanvas.getContext('2d');
         if (sCtx) {
           var grad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
-          grad.addColorStop(0, 'rgba(0,0,0,0.52)');
-          grad.addColorStop(0.45, 'rgba(0,0,0,0.24)');
+          grad.addColorStop(0, 'rgba(0,0,0,0.44)');
+          grad.addColorStop(0.5, 'rgba(0,0,0,0.18)');
           grad.addColorStop(1, 'rgba(0,0,0,0)');
           sCtx.fillStyle = grad;
           sCtx.fillRect(0, 0, 128, 128);
@@ -325,22 +395,25 @@
         }
       }
       var contactShadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.0, 3.0),
-        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.75, depthWrite: false })
+        new THREE.PlaneGeometry(2.7, 2.7),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.72, depthWrite: false })
       );
       contactShadow.rotation.x = -Math.PI / 2;
       contactShadow.position.y = 0.02;
-      contactShadow.visible = false;
+      contactShadow.visible = true;
       scene.add(contactShadow);
 
       // ---------------------------------------------------------------
       // Cat Procedural Hierarchy
       // ---------------------------------------------------------------
       var DAIS_H = 0.2;
+      var HEAD_HOME_Y = 2.38;
+      var HEAD_HOME_Z = 0.68;
+
       var root = new THREE.Group();
       scene.add(root);
       var rig = new THREE.Group();
-      rig.position.y = DAIS_H;
+      rig.position.y = 0;
       root.add(rig);
 
       function mesh(geo, mat, parent) {
@@ -349,7 +422,7 @@
         return m;
       }
 
-      // --- Body (Torso, Chest, Haunches, Spine Bridge, Scapulae & Stripes) ---
+      // --- Body ---
       var bodyG = new THREE.Group();
       bodyG.position.set(0, 1.42, 0);
       rig.add(bodyG);
@@ -380,28 +453,33 @@
       // Back Tabby Stripes
       var stripes = new THREE.Group();
       bodyG.add(stripes);
+      var stripeMeshes = [];
       for (var si = 0; si < 5; si++) {
         var st = mesh(new THREE.BoxGeometry(1.15, 0.08, 0.09), furDarkMat, stripes);
         st.position.set(0, 0.44 - si * 0.04, 0.44 - si * 0.3);
         st.scale.set(0.86 - si * 0.05, 1, 1);
         st.rotation.x = -0.2 + si * 0.07;
+        stripeMeshes.push(st);
       }
 
-      // --- Neck, Collar & Golden Bell ---
-      var neck = mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.32, 14), furMat, rig);
+      // --- Neck, Collar & Golden Bell (grouped so they follow sleep/pet/sit postures!) ---
+      var neckGroup = new THREE.Group();
+      rig.add(neckGroup);
+
+      var neck = mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.34, 14), furMat, neckGroup);
       neck.position.set(0, 1.95, 0.46);
       neck.rotation.x = 0.32;
 
-      var collar = mesh(new THREE.TorusGeometry(0.27, 0.038, 8, 24), collarMat, rig);
+      var collar = mesh(new THREE.TorusGeometry(0.27, 0.038, 8, 24), collarMat, neckGroup);
       collar.position.set(0, 2.02, 0.52);
       collar.rotation.x = Math.PI / 2 - 0.32;
 
-      var bell = mesh(new THREE.SphereGeometry(0.065, 10, 8), bellMat, rig);
+      var bell = mesh(new THREE.SphereGeometry(0.065, 10, 8), bellMat, neckGroup);
       bell.position.set(0, 1.88, 0.74);
 
       // --- Head & Face ---
       var head = new THREE.Group();
-      head.position.set(0, 2.38, 0.68);
+      head.position.set(0, HEAD_HOME_Y, HEAD_HOME_Z);
       rig.add(head);
 
       var skull = mesh(new THREE.SphereGeometry(0.62, 20, 16), furMat, head);
@@ -433,16 +511,17 @@
         inner.rotation.y = Math.PI / 4;
         inner.scale.set(1, 1, 0.4);
 
-        // Tufts
         for (var k = 0; k < 2; k++) {
           var tuft = mesh(new THREE.ConeGeometry(0.024, 0.14, 4), whiskMat, earG);
           tuft.position.set(k ? 0.04 : -0.04, 0.54, 0.03);
           tuft.rotation.set(-0.25, 0, side * 0.2);
         }
-        return earG;
+        return { group: earG, outer: outer };
       }
-      var earL = buildEar(1);
-      var earR = buildEar(-1);
+      var earLObj = buildEar(1);
+      var earRObj = buildEar(-1);
+      var earL = earLObj.group;
+      var earR = earRObj.group;
 
       // Eyes with Slit Pupil & Glint
       function buildEye(side) {
@@ -460,7 +539,7 @@
         var gl = mesh(new THREE.SphereGeometry(0.032, 8, 6), glintMat, g);
         gl.position.set(0.04 * side, 0.05, 0.13);
 
-        return { group: g, pupil: pup, ball: ball };
+        return { group: g, pupil: pup, ball: ball, side: side };
       }
       var eyeL = buildEye(1);
       var eyeR = buildEye(-1);
@@ -473,7 +552,7 @@
       mouth.position.set(0, -0.23, 0.67);
       mouth.rotation.set(-0.28, 0, Math.PI);
 
-      // Whiskers (3 on each cheek)
+      // Whiskers
       function buildWhiskers(side) {
         var g = new THREE.Group();
         g.position.set(0.22 * side, -0.14, 0.62);
@@ -491,7 +570,152 @@
       buildWhiskers(1);
       buildWhiskers(-1);
 
-      // --- Legs (3 bones with paws and toes) ---
+      // ---------------------------------------------------------------
+      // Procedural 3D Accessories (attached to head / neckGroup)
+      // ---------------------------------------------------------------
+      var accessories = {};
+
+      // 1. Cyber Visor
+      var visorGroup = new THREE.Group();
+      var visorGlassMat = new THREE.MeshStandardMaterial({
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
+        emissiveIntensity: 0.9,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.12,
+        metalness: 0.6
+      });
+      var visorFrameMat = new THREE.MeshStandardMaterial({ color: 0x111720, roughness: 0.3, metalness: 0.8 });
+      var visorShield = mesh(new THREE.BoxGeometry(0.92, 0.24, 0.14), visorGlassMat, visorGroup);
+      visorShield.position.set(0, 0.05, 0.63);
+      var visorFrameTop = mesh(new THREE.BoxGeometry(0.96, 0.045, 0.18), visorFrameMat, visorGroup);
+      visorFrameTop.position.set(0, 0.17, 0.61);
+      var visorStrapL = mesh(new THREE.BoxGeometry(0.06, 0.06, 0.72), visorFrameMat, visorGroup);
+      visorStrapL.position.set(0.49, 0.06, 0.26);
+      var visorStrapR = mesh(new THREE.BoxGeometry(0.06, 0.06, 0.72), visorFrameMat, visorGroup);
+      visorStrapR.position.set(-0.49, 0.06, 0.26);
+      visorGroup.visible = false;
+      head.add(visorGroup);
+      accessories.visor = visorGroup;
+
+      // 2. Royal Golden Crown
+      var crownGroup = new THREE.Group();
+      crownGroup.position.set(0, 0.6, 0.02);
+      var goldMat = new THREE.MeshStandardMaterial({
+        color: 0xffd24c,
+        emissive: 0x7a5100,
+        emissiveIntensity: 0.25,
+        roughness: 0.22,
+        metalness: 0.88
+      });
+      var crownGemMat = new THREE.MeshStandardMaterial({
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
+        emissiveIntensity: 0.85,
+        roughness: 0.15,
+        metalness: 0.3
+      });
+      var crownBand = mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.16, 12), goldMat, crownGroup);
+      crownBand.position.y = 0.06;
+      for (var cp = 0; cp < 4; cp++) {
+        var ang = (cp / 4) * Math.PI * 2 + Math.PI / 4;
+        var tip = mesh(new THREE.ConeGeometry(0.075, 0.22, 4), goldMat, crownGroup);
+        tip.position.set(Math.sin(ang) * 0.18, 0.23, Math.cos(ang) * 0.18);
+      }
+      var crownGem = mesh(new THREE.SphereGeometry(0.05, 8, 8), crownGemMat, crownGroup);
+      crownGem.position.set(0, 0.08, 0.23);
+      crownGroup.visible = false;
+      head.add(crownGroup);
+      accessories.crown = crownGroup;
+
+      // 3. Cyber Wizard Hat
+      var wizardGroup = new THREE.Group();
+      wizardGroup.position.set(0, 0.56, -0.02);
+      wizardGroup.rotation.x = -0.14;
+      var wizMat = new THREE.MeshToonMaterial({ color: 0x261f47, gradientMap: TOON });
+      var wizBandMat = new THREE.MeshStandardMaterial({
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
+        emissiveIntensity: 0.75,
+        roughness: 0.3
+      });
+      var wizBrim = mesh(new THREE.CylinderGeometry(0.62, 0.65, 0.06, 18), wizMat, wizardGroup);
+      wizBrim.position.y = 0.03;
+      var wizCone = mesh(new THREE.ConeGeometry(0.36, 0.92, 14), wizMat, wizardGroup);
+      wizCone.position.set(0, 0.48, -0.03);
+      wizCone.rotation.x = -0.15;
+      var wizBand = mesh(new THREE.TorusGeometry(0.34, 0.04, 8, 22), wizBandMat, wizardGroup);
+      wizBand.rotation.x = Math.PI / 2;
+      wizBand.position.y = 0.1;
+      wizardGroup.visible = false;
+      head.add(wizardGroup);
+      accessories.wizard = wizardGroup;
+
+      // 4. Cool Retro Glasses
+      var glassesGroup = new THREE.Group();
+      var lensMat = new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.1, metalness: 0.85 });
+      var frameMat = new THREE.MeshStandardMaterial({
+        color: 0xe6eef2,
+        roughness: 0.25,
+        metalness: 0.5
+      });
+      var lensL = mesh(new THREE.BoxGeometry(0.32, 0.2, 0.06), lensMat, glassesGroup);
+      lensL.position.set(0.24, 0.04, 0.65);
+      var lensR = mesh(new THREE.BoxGeometry(0.32, 0.2, 0.06), lensMat, glassesGroup);
+      lensR.position.set(-0.24, 0.04, 0.65);
+      var bridge = mesh(new THREE.BoxGeometry(0.18, 0.045, 0.05), frameMat, glassesGroup);
+      bridge.position.set(0, 0.08, 0.65);
+      var rimTopL = mesh(new THREE.BoxGeometry(0.35, 0.035, 0.07), frameMat, glassesGroup);
+      rimTopL.position.set(0.24, 0.145, 0.65);
+      var rimTopR = mesh(new THREE.BoxGeometry(0.35, 0.035, 0.07), frameMat, glassesGroup);
+      rimTopR.position.set(-0.24, 0.145, 0.65);
+      var armL = mesh(new THREE.BoxGeometry(0.035, 0.035, 0.58), frameMat, glassesGroup);
+      armL.position.set(0.41, 0.1, 0.36);
+      var armR = mesh(new THREE.BoxGeometry(0.035, 0.035, 0.58), frameMat, glassesGroup);
+      armR.position.set(-0.41, 0.1, 0.36);
+      glassesGroup.visible = false;
+      head.add(glassesGroup);
+      accessories.glasses = glassesGroup;
+
+      // 5. Dapper Bowtie (attached to neckGroup)
+      var bowtieGroup = new THREE.Group();
+      bowtieGroup.position.set(0, 1.9, 0.77);
+      var bowMat = new THREE.MeshStandardMaterial({
+        color: accentColor.clone(),
+        emissive: accentColor.clone(),
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+        metalness: 0.2
+      });
+      var bowWingL = mesh(new THREE.ConeGeometry(0.12, 0.24, 4), bowMat, bowtieGroup);
+      bowWingL.rotation.z = Math.PI / 2;
+      bowWingL.position.x = 0.11;
+      bowWingL.scale.set(1, 1, 0.5);
+      var bowWingR = mesh(new THREE.ConeGeometry(0.12, 0.24, 4), bowMat, bowtieGroup);
+      bowWingR.rotation.z = -Math.PI / 2;
+      bowWingR.position.x = -0.11;
+      bowWingR.scale.set(1, 1, 0.5);
+      var bowKnot = mesh(new THREE.SphereGeometry(0.065, 10, 8), bowMat, bowtieGroup);
+      bowtieGroup.visible = false;
+      neckGroup.add(bowtieGroup);
+      accessories.bowtie = bowtieGroup;
+
+      // 6. Floating Neon Halo
+      var haloGroup = new THREE.Group();
+      haloGroup.position.set(0, 1.02, -0.02);
+      var haloMat = new THREE.MeshBasicMaterial({
+        color: accentColor.clone(),
+        transparent: true,
+        opacity: 0.92
+      });
+      var haloTorus = mesh(new THREE.TorusGeometry(0.44, 0.036, 10, 32), haloMat, haloGroup);
+      haloTorus.rotation.x = Math.PI / 2;
+      haloGroup.visible = false;
+      head.add(haloGroup);
+      accessories.halo = haloGroup;
+
+      // --- Legs ---
       function buildLeg(x, z, front) {
         var hip = new THREE.Group();
         hip.position.set(x, front ? 1.45 : 1.32, z);
@@ -520,7 +744,6 @@
         paw.position.set(0, -len2 - 0.02, 0.04);
         paw.scale.set(1.05, 0.72, 1.3);
 
-        // 3 Toes
         for (var td = -1; td <= 1; td++) {
           var toe = mesh(new THREE.SphereGeometry(0.055, 8, 6), furDarkMat, knee);
           toe.position.set(td * 0.07, -len2 - 0.065, 0.22 + (td === 0 ? 0.02 : 0));
@@ -536,7 +759,7 @@
       var legBR = buildLeg(-0.44, -0.55, false);
       var legs = [legFL, legFR, legBL, legBR];
 
-      // --- Tail (Articulated with 12 segments) ---
+      // --- Tail ---
       var tailRoot = new THREE.Group();
       tailRoot.position.set(0, 1.62, -0.88);
       rig.add(tailRoot);
@@ -557,20 +780,22 @@
       var tailTip = mesh(new THREE.SphereGeometry(0.06, 8, 6), furDarkMat, curParent);
       tailTip.position.z = -0.18;
 
-      // --- Yarn Ball (Toy) with Winding Rings ---
+      // --- Yarn Ball (Toy — shown during play or when spawned!) ---
       var yarn = new THREE.Group();
-      yarn.position.set(1.45, 0.44, 1.05);
+      yarn.position.set(1.35, 0.24, 1.0);
+      yarn.visible = false;
       scene.add(yarn);
       mesh(new THREE.SphereGeometry(0.24, 16, 12), yarnMat, yarn);
       for (var yi = 0; yi < 4; yi++) {
         var yRing = mesh(new THREE.TorusGeometry(0.245, 0.012, 5, 24), yarnMat, yarn);
         yRing.rotation.set(yi * 0.85, yi * 0.62, yi * 0.4);
       }
-      var yarnHome = yarn.position.clone();
+      var yarnHome = new THREE.Vector3(1.35, 0.24, 1.0);
       var yarnVelocity = new THREE.Vector3();
+      var yarnActiveTimer = 0;
 
       // ---------------------------------------------------------------
-      // Post-Processing ASCII Shader Pipeline (Optional GLSL Quad)
+      // Post-Processing ASCII Shader Pipeline
       // ---------------------------------------------------------------
       var glyphTex = createGlyphAtlas();
       var rtColor = null;
@@ -579,6 +804,7 @@
       var asciiCamera = null;
       var asciiUniforms = null;
       var renderMode = '3d'; // '3d' | 'ascii' | 'hybrid'
+      var asciiCellSize = 8.0;
 
       if (glyphTex) {
         rtColor = new THREE.WebGLRenderTarget(256, 256, {
@@ -595,11 +821,11 @@
           tDepth:     { value: rtColor.depthTexture },
           tGlyph:     { value: glyphTex },
           resolution: { value: new THREE.Vector2(256, 256) },
-          cell:       { value: 8.0 },
+          cell:       { value: asciiCellSize },
           glyphGrid:  { value: new THREE.Vector2(GLYPH_COLS, GLYPH_ROWS) },
           glyphCount: { value: ASCII_RAMP.length },
-          accent:     { value: accentColor },
-          bg:         { value: new THREE.Color(0x05070a) },
+          accent:     { value: accentColor.clone() },
+          bg:         { value: currentBgColor.clone() },
           tint:       { value: 0.0 },
           edgeMix:    { value: 1.0 },
           edgeGlyphs: { value: EDGE_GLYPHS },
@@ -654,7 +880,6 @@
             '  if (gAlpha < 0.09) {',
             '    discard;',
             '  }',
-            '  // Colores atigrados cálidos modulados por los glifos de texto ASCII',
             '  vec3 charCol = sceneCol * (0.68 + gAlpha * 0.72);',
             '  if (tint > 0.05) {',
             '    charCol = mix(charCol, accent * gAlpha, tint);',
@@ -671,23 +896,209 @@
       }
 
       // ---------------------------------------------------------------
-      // Theme Observer
+      // Customization State (Fur, Eyes, Collar, Accessory, Base)
       // ---------------------------------------------------------------
-      var accentObserver = null;
-      function setAccent(colorStr) {
-        accentColor.set(colorStr || cssAccent());
-        collarMat.color.copy(accentColor);
-        collarMat.emissive.copy(accentColor);
-        yarnMat.color.copy(accentColor);
-        yarnMat.emissive.copy(accentColor);
+      var currentFur = 'orange';
+      var customFurHex = '#db771f';
+      var currentEyeColor = 'auto';
+      var currentCollarColor = 'theme';
+      var currentAccessory = 'none';
+      var showBase = false;
+
+      function applyThemeSync(immediate) {
+        if (immediate) {
+          accentColor.copy(targetAccentColor);
+          currentBgColor.copy(targetBgColor);
+        } else {
+          accentColor.lerp(targetAccentColor, 0.08);
+          currentBgColor.lerp(targetBgColor, 0.08);
+        }
         ringMat.color.copy(accentColor);
         floorHalo.material.color.copy(accentColor);
         rim.color.copy(accentColor);
-        if (asciiUniforms) asciiUniforms.accent.value.copy(accentColor);
+        yarnMat.color.copy(accentColor);
+        yarnMat.emissive.copy(accentColor);
+        visorGlassMat.color.copy(accentColor);
+        visorGlassMat.emissive.copy(accentColor);
+        crownGemMat.color.copy(accentColor);
+        crownGemMat.emissive.copy(accentColor);
+        wizBandMat.color.copy(accentColor);
+        wizBandMat.emissive.copy(accentColor);
+        haloMat.color.copy(accentColor);
+        if (currentCollarColor === 'theme') {
+          collarMat.color.copy(accentColor);
+          collarMat.emissive.copy(accentColor);
+          bowMat.color.copy(accentColor);
+          bowMat.emissive.copy(accentColor);
+        }
+        if (currentFur === 'neon') {
+          if (currentEyeColor === 'auto') {
+            eyeMat.color.copy(accentColor);
+            eyeMat.emissive.copy(accentColor);
+          }
+          noseMat.color.copy(accentColor);
+          earInMat.color.copy(accentColor);
+          furDarkMat.color.copy(accentColor).multiplyScalar(0.55);
+        }
+        if (asciiUniforms) {
+          asciiUniforms.accent.value.copy(accentColor);
+          asciiUniforms.bg.value.copy(currentBgColor);
+        }
+      }
+
+      function applyEyeColor() {
+        var preset = FUR_PRESETS[currentFur] || FUR_PRESETS.orange;
+        if (currentEyeColor && currentEyeColor !== 'auto' && isValidHex(currentEyeColor)) {
+          eyeMat.color.set(currentEyeColor);
+          eyeMat.emissive.set(currentEyeColor);
+          eyeMat.emissiveIntensity = 0.92;
+        } else if (preset.eye === 'accent') {
+          eyeMat.color.copy(accentColor);
+          eyeMat.emissive.copy(accentColor);
+          eyeMat.emissiveIntensity = 1.15;
+        } else {
+          eyeMat.color.set(preset.eye);
+          eyeMat.emissive.set(preset.eye);
+          eyeMat.emissiveIntensity = 0.85;
+        }
+      }
+
+      function applyCollarColor() {
+        if (currentCollarColor === 'none') {
+          collar.visible = false;
+          bell.visible = false;
+        } else {
+          collar.visible = true;
+          bell.visible = (currentAccessory !== 'bowtie');
+          if (currentCollarColor === 'theme') {
+            collarMat.color.copy(accentColor);
+            collarMat.emissive.copy(accentColor);
+            bowMat.color.copy(accentColor);
+            bowMat.emissive.copy(accentColor);
+          } else if (isValidHex(currentCollarColor)) {
+            collarMat.color.set(currentCollarColor);
+            collarMat.emissive.set(currentCollarColor);
+            bowMat.color.set(currentCollarColor);
+            bowMat.emissive.set(currentCollarColor);
+          }
+        }
+      }
+
+      function setFur(furName) {
+        if (!furName) return currentFur;
+        var key = String(furName).toLowerCase().trim();
+        if (key === 'tabby') key = 'orange';
+        if (key === 'gris') key = 'gray';
+        if (key === 'negro') key = 'black';
+        if (key === 'blanco') key = 'white';
+        if (key === 'siames') key = 'siamese';
+
+        if (isValidHex(key)) {
+          return setCustomFur(key);
+        }
+        var p = FUR_PRESETS[key];
+        if (!p) return currentFur;
+        currentFur = key;
+        furMat.color.set(p.fur);
+        bellyMat.color.set(p.belly);
+        if (p.neon) {
+          furDarkMat.color.copy(accentColor).multiplyScalar(0.55);
+          noseMat.color.copy(accentColor);
+          earInMat.color.copy(accentColor);
+        } else {
+          furDarkMat.color.set(p.furDark);
+          noseMat.color.set(p.nose);
+          earInMat.color.set(p.earIn);
+        }
+        stripes.visible = !!p.stripes;
+        // Siamese dark ears look super recognizable
+        earLObj.outer.material = (key === 'siamese') ? furDarkMat : furMat;
+        earRObj.outer.material = (key === 'siamese') ? furDarkMat : furMat;
+        applyEyeColor();
+        return currentFur;
+      }
+
+      function setCustomFur(hex) {
+        if (!isValidHex(hex)) return currentFur;
+        currentFur = 'custom';
+        customFurHex = hex.trim();
+        var base = new THREE.Color(customFurHex);
+        var dark = base.clone().multiplyScalar(0.52);
+        var light = base.clone().lerp(new THREE.Color(0xffffff), 0.56);
+        furMat.color.copy(base);
+        furDarkMat.color.copy(dark);
+        bellyMat.color.copy(light);
+        noseMat.color.set(0xe4849b);
+        earInMat.color.set(0xd98f9e);
+        stripes.visible = true;
+        earLObj.outer.material = furMat;
+        earRObj.outer.material = furMat;
+        applyEyeColor();
+        return currentFur;
+      }
+
+      function setEyeColor(val) {
+        if (!val || val === 'auto') {
+          currentEyeColor = 'auto';
+        } else if (isValidHex(val)) {
+          currentEyeColor = val.trim();
+        }
+        applyEyeColor();
+        return currentEyeColor;
+      }
+
+      function setCollarColor(val) {
+        if (!val || val === 'theme') {
+          currentCollarColor = 'theme';
+        } else if (val === 'none') {
+          currentCollarColor = 'none';
+        } else if (isValidHex(val)) {
+          currentCollarColor = val.trim();
+        }
+        applyCollarColor();
+        return currentCollarColor;
+      }
+
+      function setAccessory(acc) {
+        var key = String(acc || 'none').toLowerCase().trim();
+        if (ACCESSORY_KEYS.indexOf(key) === -1) key = 'none';
+        currentAccessory = key;
+        Object.keys(accessories).forEach(function (k) {
+          accessories[k].visible = (k === key);
+        });
+        applyCollarColor();
+        return currentAccessory;
+      }
+
+      function syncBaseVisibility() {
+        var daisVisible = showBase && !isRoaming;
+        dais.visible = daisVisible;
+        ring.visible = showBase;
+        ring.position.y = daisVisible ? 0.21 : 0.04;
+        floorHalo.visible = showBase;
+        contactShadow.visible = !daisVisible;
+        rig.position.y = daisVisible ? DAIS_H : 0;
+        var floorY = daisVisible ? 0.44 : 0.24;
+        yarnHome.y = floorY;
+        if (yarn.position.y < floorY) yarn.position.y = floorY;
+        yarn.visible = (currentPose === 'play' || yarnActiveTimer > 0) && !isRoaming;
+      }
+
+      function setShowBase(bool) {
+        showBase = !!bool;
+        syncBaseVisibility();
+        return showBase;
+      }
+
+      // Theme Observer
+      var accentObserver = null;
+      function setAccent(colorStr) {
+        targetAccentColor.set(colorStr || cssAccent());
+        targetBgColor.set(themeBgHex());
       }
 
       // ---------------------------------------------------------------
-      // Animation & Locomotion State Loop
+      // Animation, Gaze, Blink & Locomotion Loop
       // ---------------------------------------------------------------
       var isVisible = false;
       var isPaused = false;
@@ -698,13 +1109,23 @@
       var frameId = null;
       var disposed = false;
 
-      // Locomotion & Gait Variables
-      var currentPose = 'play'; // 'play' | 'walk' | 'sit'
+      var currentPose = 'play'; // 'play' | 'walk' | 'sit' | 'pet' | 'sleep'
       var isRoaming = false;
       var walkSpeed = 1.0;
       var gaitPhase = 0;
       var currentHeading = 0;
       var targetHeading = 0;
+
+      // Gaze tracking & blink & bounce
+      var gazeTargetX = 0;
+      var gazeTargetY = 0;
+      var gazeX = 0;
+      var gazeY = 0;
+      var gazeIdleTimer = 0;
+      var blinkTimer = 2.8;
+      var blinkProgress = 0;
+      var bounceY = 0;
+      var bounceVel = 0;
 
       function wrapAngle(a) {
         while (a < -Math.PI) a += Math.PI * 2;
@@ -714,37 +1135,56 @@
 
       function resize() {
         if (disposed) return;
-        var width = canvas.clientWidth || stage.clientWidth || 240;
-        var height = canvas.clientHeight || stage.clientHeight || 185;
+        var width = canvas.clientWidth || stage.clientWidth || 195;
+        var height = canvas.clientHeight || stage.clientHeight || 180;
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
         if (rtColor) {
-          rtColor.setSize(width * (global.devicePixelRatio || 1), height * (global.devicePixelRatio || 1));
+          var dpr = Math.min(global.devicePixelRatio || 1, 1.75);
+          var rw = Math.max(1, Math.round(width * dpr));
+          var rh = Math.max(1, Math.round(height * dpr));
+          rtColor.setSize(rw, rh);
           if (asciiUniforms) {
-            asciiUniforms.resolution.value.set(width * (global.devicePixelRatio || 1), height * (global.devicePixelRatio || 1));
+            asciiUniforms.resolution.value.set(rw, rh);
           }
         }
       }
 
       function hitYarn() {
-        yarnVelocity.set(-0.7 - Math.random() * 0.35, 1.1, -0.2 + Math.random() * 0.4);
-        hitCooldown = 0.38;
+        yarnVelocity.set(-0.7 - Math.random() * 0.35, 1.15, -0.2 + Math.random() * 0.4);
+        hitCooldown = 0.42;
+      }
+
+      function spawnYarn() {
+        yarnActiveTimer = 6.5;
+        if (isRoaming) {
+          triggerBounce();
+          playMeow();
+          return;
+        }
+        currentPose = 'play';
+        playing = true;
+        yarn.position.copy(yarnHome);
+        syncBaseVisibility();
+        hitYarn();
+        playMeow();
+      }
+
+      function triggerBounce() {
+        bounceVel = 2.85;
+      }
+
+      function trackPointer(nx, ny) {
+        if (typeof nx === 'number' && !isNaN(nx)) gazeTargetX = clamp(nx, -1, 1);
+        if (typeof ny === 'number' && !isNaN(ny)) gazeTargetY = clamp(ny, -1, 1);
+        gazeIdleTimer = 2.2;
       }
 
       function setRoaming(bool) {
         isRoaming = !!bool;
-        dais.visible = !isRoaming;
-        ring.visible = !isRoaming;
-        yarn.visible = !isRoaming;
-        floorHalo.visible = !isRoaming;
-        contactShadow.visible = isRoaming;
-        if (isRoaming) {
-          rig.position.y = 0;
-        } else {
-          rig.position.y = DAIS_H;
-        }
+        syncBaseVisibility();
       }
 
       function setPose(p) {
@@ -752,10 +1192,21 @@
           currentPose = p;
           playing = (p === 'play');
           if (p === 'walk') {
-            // Restore leg vertical home
             legs.forEach(function (l) { l.hip.position.y = l.home.y; });
           }
+          syncBaseVisibility();
         }
+      }
+
+      function sleep() {
+        setPose('sleep');
+        targetHeading = 0;
+      }
+
+      function petCat() {
+        setPose('pet');
+        triggerBounce();
+        playPurr(2.2);
       }
 
       function setHeading(h) {
@@ -765,17 +1216,79 @@
       }
 
       function setWalkSpeed(spd) {
-        walkSpeed = Math.max(0.2, Math.min(3.0, +spd || 1.0));
+        walkSpeed = clamp(+spd || 1.0, 0.3, 3.0);
       }
 
       function update(dt) {
         time += dt;
         hitCooldown -= dt;
+        if (yarnActiveTimer > 0) {
+          yarnActiveTimer = Math.max(0, yarnActiveTimer - dt);
+          if (yarnActiveTimer === 0 && currentPose !== 'play') {
+            syncBaseVisibility();
+          }
+        }
+
+        // Smooth chromatic theme LERP
+        applyThemeSync(false);
+
+        // Bounce spring
+        if (bounceY > 0 || bounceVel !== 0) {
+          bounceY += bounceVel * dt;
+          bounceVel -= 14.0 * dt;
+          if (bounceY <= 0) {
+            bounceY = 0;
+            bounceVel = 0;
+          }
+        }
+        root.position.y = bounceY;
+
+        // Floating Halo subtle bob
+        if (haloGroup.visible) {
+          haloGroup.position.y = 1.02 + Math.sin(time * 3.2) * 0.055;
+          haloGroup.rotation.y = time * 0.8;
+        }
 
         // Smooth heading orientation towards target
         var diffH = wrapAngle(targetHeading - currentHeading);
         currentHeading += diffH * Math.min(1, dt * 9.5);
         rig.rotation.y = currentHeading;
+
+        // Smooth gaze tracking with idle decay
+        if (gazeIdleTimer > 0) {
+          gazeIdleTimer = Math.max(0, gazeIdleTimer - dt);
+        } else {
+          gazeTargetX = 0;
+          gazeTargetY = 0;
+        }
+        var gazeK = 1 - Math.exp(-8.5 * dt);
+        gazeX += (gazeTargetX - gazeX) * gazeK;
+        gazeY += (gazeTargetY - gazeY) * gazeK;
+
+        // Natural eye blinking + pose expressions
+        var targetEyeScaleY = 1.0;
+        if (currentPose === 'sleep') {
+          targetEyeScaleY = 0.08;
+        } else if (currentPose === 'pet') {
+          targetEyeScaleY = 0.24;
+        } else {
+          blinkTimer -= dt;
+          if (blinkTimer <= 0) {
+            blinkProgress = 0.16;
+            blinkTimer = 2.6 + Math.random() * 2.8;
+          }
+          if (blinkProgress > 0) {
+            blinkProgress = Math.max(0, blinkProgress - dt);
+            targetEyeScaleY = 0.12;
+          }
+        }
+        var eyeLerp = Math.min(1, dt * 18);
+        eyeL.group.scale.y += (targetEyeScaleY - eyeL.group.scale.y) * eyeLerp;
+        eyeR.group.scale.y += (targetEyeScaleY - eyeR.group.scale.y) * eyeLerp;
+        eyeL.pupil.position.x = gazeX * 0.032;
+        eyeL.pupil.position.y = -gazeY * 0.022;
+        eyeR.pupil.position.x = gazeX * 0.032;
+        eyeR.pupil.position.y = -gazeY * 0.022;
 
         // Common breathing cycle
         var breathe = Math.sin(time * 2.2) * 0.024;
@@ -784,6 +1297,8 @@
         // Subtle Ear twitching
         earL.rotation.z = -0.28 + Math.sin(time * 2.5) * 0.04;
         earR.rotation.z = 0.28 - Math.sin(time * 2.1) * 0.04;
+
+        var poseLerp = Math.min(1, dt * 7.5);
 
         if (currentPose === 'walk') {
           // --- Quadrupedal Walk / Trot Gait ---
@@ -818,85 +1333,100 @@
           legBL.hip.position.y = legBL.home.y + liftBL * 0.09;
 
           // Dynamic torso sway and vertical bobbing
-          bodyG.position.y = 1.40 + Math.abs(Math.sin(gaitPhase * 2)) * 0.06;
+          bodyG.position.y += ((1.40 + Math.abs(Math.sin(gaitPhase * 2)) * 0.06) - bodyG.position.y) * poseLerp;
           bodyG.rotation.z = Math.sin(gaitPhase) * 0.04;
           bodyG.rotation.x = -0.02 + Math.sin(gaitPhase * 2) * 0.02;
           spine.rotation.x = Math.sin(gaitPhase * 2) * 0.025;
+          neckGroup.position.y += (0 - neckGroup.position.y) * poseLerp;
 
-          // Head harmonic bobbing
-          head.position.y = 1.68 + Math.sin(gaitPhase * 2) * 0.03;
-          head.rotation.x = Math.cos(gaitPhase * 2) * 0.035;
-          head.rotation.y = Math.sin(gaitPhase) * 0.06;
+          // Head properly perched on neck (HEAD_HOME_Y ~2.36) with harmonic bobbing + gaze
+          head.position.y += ((2.36 + Math.sin(gaitPhase * 2) * 0.035) - head.position.y) * poseLerp;
+          head.position.z += (0.70 - head.position.z) * poseLerp;
+          head.rotation.x = Math.cos(gaitPhase * 2) * 0.035 + gazeY * 0.12;
+          head.rotation.y = Math.sin(gaitPhase) * 0.06 + gazeX * 0.22;
 
           // Harmonic tail balance
           tailRoot.rotation.y = Math.sin(gaitPhase) * 0.26;
-          tailRoot.rotation.x = 0.06 + Math.cos(gaitPhase * 2) * 0.05;
+          tailRoot.rotation.x = 0.18 + Math.cos(gaitPhase * 2) * 0.05;
           for (var tw = 0; tw < tailSegs.length; tw++) {
             tailSegs[tw].rotation.y = Math.sin(gaitPhase + tw * 0.3) * 0.12;
             tailSegs[tw].rotation.x = 0.08 + Math.cos(gaitPhase + tw * 0.2) * 0.06;
           }
         } else if (currentPose === 'sit') {
-          // --- Sitting / Resting Pose ---
+          // --- Alert Sitting Pose (breathing, gazing, blinking, swaying tail) ---
           var sitLerp = Math.min(1, dt * 6.5);
-          bodyG.position.y += (1.28 - bodyG.position.y) * sitLerp;
-          bodyG.rotation.x += (-0.20 - bodyG.rotation.x) * sitLerp;
+          bodyG.position.y += ((1.30 + breathe * 0.3) - bodyG.position.y) * sitLerp;
+          bodyG.rotation.x += (-0.18 - bodyG.rotation.x) * sitLerp;
           bodyG.rotation.z += (0 - bodyG.rotation.z) * sitLerp;
+          spine.rotation.x += (0 - spine.rotation.x) * sitLerp;
+          neckGroup.position.y += (-0.06 - neckGroup.position.y) * sitLerp;
 
           // Back legs tucked forward
-          legBL.hip.rotation.x += (-0.68 - legBL.hip.rotation.x) * sitLerp;
-          legBL.knee.rotation.x += (0.92 - legBL.knee.rotation.x) * sitLerp;
-          legBL.hip.position.y += ((legBL.home.y - 0.15) - legBL.hip.position.y) * sitLerp;
+          legBL.hip.rotation.x += (-0.66 - legBL.hip.rotation.x) * sitLerp;
+          legBL.knee.rotation.x += (0.90 - legBL.knee.rotation.x) * sitLerp;
+          legBL.hip.position.y += ((legBL.home.y - 0.14) - legBL.hip.position.y) * sitLerp;
 
-          legBR.hip.rotation.x += (-0.68 - legBR.hip.rotation.x) * sitLerp;
-          legBR.knee.rotation.x += (0.92 - legBR.knee.rotation.x) * sitLerp;
-          legBR.hip.position.y += ((legBR.home.y - 0.15) - legBR.hip.position.y) * sitLerp;
+          legBR.hip.rotation.x += (-0.66 - legBR.hip.rotation.x) * sitLerp;
+          legBR.knee.rotation.x += (0.90 - legBR.knee.rotation.x) * sitLerp;
+          legBR.hip.position.y += ((legBR.home.y - 0.14) - legBR.hip.position.y) * sitLerp;
 
           // Front legs straight
-          legFL.hip.rotation.x += (0.05 - legFL.hip.rotation.x) * sitLerp;
+          legFL.hip.rotation.x += (0.04 - legFL.hip.rotation.x) * sitLerp;
           legFL.knee.rotation.x += (0.02 - legFL.knee.rotation.x) * sitLerp;
           legFL.hip.position.y += (legFL.home.y - legFL.hip.position.y) * sitLerp;
 
-          legFR.hip.rotation.x += (0.05 - legFR.hip.rotation.x) * sitLerp;
+          legFR.hip.rotation.x += (0.04 - legFR.hip.rotation.x) * sitLerp;
           legFR.knee.rotation.x += (0.02 - legFR.knee.rotation.x) * sitLerp;
           legFR.hip.position.y += (legFR.home.y - legFR.hip.position.y) * sitLerp;
 
-          // Head looks around gently
-          head.rotation.y = Math.sin(time * 0.6) * 0.16;
-          head.rotation.x = Math.cos(time * 0.9) * 0.05;
+          // Head upright, gently looking around + tracking pointer
+          head.position.y += ((2.32 + breathe * 0.5) - head.position.y) * sitLerp;
+          head.position.z += (0.66 - head.position.z) * sitLerp;
+          head.rotation.y = Math.sin(time * 0.75) * 0.14 + gazeX * 0.34;
+          head.rotation.x = Math.cos(time * 0.95) * 0.045 + gazeY * 0.18;
 
-          // Tail wrapped quietly around paws
-          tailRoot.rotation.y += (0.64 - tailRoot.rotation.y) * sitLerp;
-          tailRoot.rotation.x += (-0.28 - tailRoot.rotation.x) * sitLerp;
+          // Tail wrapped smoothly & swaying tip
+          tailRoot.rotation.y += (0.58 - tailRoot.rotation.y) * sitLerp;
+          tailRoot.rotation.x += (-0.24 - tailRoot.rotation.x) * sitLerp;
           for (var tsi = 0; tsi < tailSegs.length; tsi++) {
-            tailSegs[tsi].rotation.y = Math.sin(time * 1.5 + tsi * 0.4) * 0.08;
+            tailSegs[tsi].rotation.y = Math.sin(time * 1.8 + tsi * 0.4) * 0.1;
             tailSegs[tsi].rotation.x = 0.10;
           }
         } else if (currentPose === 'pet') {
-          // --- Petting / Arched Happy Back Pose ---
+          // --- Petting / Arched Happy Back Pose + ~48Hz Purr Vibration ---
           var petLerp = Math.min(1, dt * 7.0);
-          bodyG.position.y += (1.48 - bodyG.position.y) * petLerp;
+          var purrVib = reducedMotion ? 0 : Math.sin(time * 48.0) * 0.011;
+          bodyG.position.y += ((1.48 + purrVib) - bodyG.position.y) * petLerp;
           bodyG.rotation.x += (-0.12 - bodyG.rotation.x) * petLerp;
-          bodyG.rotation.z = Math.sin(time * 3.5) * 0.03;
-          spine.rotation.x += (-0.22 - spine.rotation.x) * petLerp;
+          bodyG.rotation.z = Math.sin(time * 3.5) * 0.03 + purrVib;
+          spine.rotation.x += (-0.20 - spine.rotation.x) * petLerp;
+          neckGroup.position.y += (0.05 - neckGroup.position.y) * petLerp;
 
-          // Front legs pushed firmly down, back legs flexing slightly
           legFL.hip.rotation.x += (0.02 - legFL.hip.rotation.x) * petLerp;
           legFL.knee.rotation.x += (0.01 - legFL.knee.rotation.x) * petLerp;
+          legFL.hip.position.y += (legFL.home.y - legFL.hip.position.y) * petLerp;
+
           legFR.hip.rotation.x += (0.02 - legFR.hip.rotation.x) * petLerp;
           legFR.knee.rotation.x += (0.01 - legFR.knee.rotation.x) * petLerp;
-          legBL.hip.rotation.x += (-0.3 - legBL.hip.rotation.x) * petLerp;
-          legBR.hip.rotation.x += (-0.3 - legBR.hip.rotation.x) * petLerp;
+          legFR.hip.position.y += (legFR.home.y - legFR.hip.position.y) * petLerp;
 
-          // Head tilted up happily frotándose
-          head.position.y += (1.74 - head.position.y) * petLerp;
-          head.rotation.x = -0.30 + Math.sin(time * 3.0) * 0.05;
-          head.rotation.y = Math.sin(time * 2.2) * 0.12;
+          legBL.hip.rotation.x += (-0.26 - legBL.hip.rotation.x) * petLerp;
+          legBL.knee.rotation.x += (0.28 - legBL.knee.rotation.x) * petLerp;
+          legBL.hip.position.y += (legBL.home.y - legBL.hip.position.y) * petLerp;
 
-          // Ears flattened slightly in delight
+          legBR.hip.rotation.x += (-0.26 - legBR.hip.rotation.x) * petLerp;
+          legBR.knee.rotation.x += (0.28 - legBR.knee.rotation.x) * petLerp;
+          legBR.hip.position.y += (legBR.home.y - legBR.hip.position.y) * petLerp;
+
+          // Head tilted up happily
+          head.position.y += (2.44 - head.position.y) * petLerp;
+          head.position.z += (0.72 - head.position.z) * petLerp;
+          head.rotation.x = -0.26 + Math.sin(time * 3.0) * 0.05;
+          head.rotation.y = Math.sin(time * 2.2) * 0.14;
+
           earL.rotation.z = -0.38 + Math.sin(time * 3.0) * 0.03;
           earR.rotation.z = 0.38 - Math.sin(time * 3.0) * 0.03;
 
-          // Tail high with rapid cheerful wagging
           tailRoot.rotation.x += (0.52 - tailRoot.rotation.x) * petLerp;
           tailRoot.rotation.y = Math.sin(time * 6.0) * 0.42;
           for (var tpi = 0; tpi < tailSegs.length; tpi++) {
@@ -907,19 +1437,19 @@
           // --- Sleeping / Catloaf Nap Pose ---
           var sleepLerp = Math.min(1, dt * 5.0);
           var slowBreathe = Math.sin(time * 1.15) * 0.018;
-          bodyG.position.y += (1.16 + slowBreathe - bodyG.position.y) * sleepLerp;
+          bodyG.position.y += (1.12 + slowBreathe - bodyG.position.y) * sleepLerp;
           bodyG.rotation.x += (-0.04 - bodyG.rotation.x) * sleepLerp;
           bodyG.rotation.z += (0 - bodyG.rotation.z) * sleepLerp;
           spine.rotation.x += (0.05 - spine.rotation.x) * sleepLerp;
+          neckGroup.position.y += (-0.42 + slowBreathe * 0.4 - neckGroup.position.y) * sleepLerp;
 
-          // Legs tucked flat
           legFL.hip.rotation.x += (0.48 - legFL.hip.rotation.x) * sleepLerp;
           legFL.knee.rotation.x += (0.65 - legFL.knee.rotation.x) * sleepLerp;
-          legFL.hip.position.y += ((legFL.home.y - 0.2) - legFL.hip.position.y) * sleepLerp;
+          legFL.hip.position.y += ((legFL.home.y - 0.22) - legFL.hip.position.y) * sleepLerp;
 
           legFR.hip.rotation.x += (0.48 - legFR.hip.rotation.x) * sleepLerp;
           legFR.knee.rotation.x += (0.65 - legFR.knee.rotation.x) * sleepLerp;
-          legFR.hip.position.y += ((legFR.home.y - 0.2) - legFR.hip.position.y) * sleepLerp;
+          legFR.hip.position.y += ((legFR.home.y - 0.22) - legFR.hip.position.y) * sleepLerp;
 
           legBL.hip.rotation.x += (-0.82 - legBL.hip.rotation.x) * sleepLerp;
           legBL.knee.rotation.x += (1.08 - legBL.knee.rotation.x) * sleepLerp;
@@ -929,12 +1459,12 @@
           legBR.knee.rotation.x += (1.08 - legBR.knee.rotation.x) * sleepLerp;
           legBR.hip.position.y += ((legBR.home.y - 0.24) - legBR.hip.position.y) * sleepLerp;
 
-          // Head rested low near paws
-          head.position.y += (1.38 + slowBreathe * 0.6 - head.position.y) * sleepLerp;
-          head.rotation.x += (0.16 - head.rotation.x) * sleepLerp;
+          // Head rested snugly low near paws
+          head.position.y += (1.68 + slowBreathe * 0.6 - head.position.y) * sleepLerp;
+          head.position.z += (0.86 - head.position.z) * sleepLerp;
+          head.rotation.x += (0.20 - head.rotation.x) * sleepLerp;
           head.rotation.y += (0.18 - head.rotation.y) * sleepLerp;
 
-          // Tail curled close around body
           tailRoot.rotation.y += (0.92 - tailRoot.rotation.y) * sleepLerp;
           tailRoot.rotation.x += (-0.42 - tailRoot.rotation.x) * sleepLerp;
           for (var tsi2 = 0; tsi2 < tailSegs.length; tsi2++) {
@@ -942,37 +1472,42 @@
             tailSegs[tsi2].rotation.x = -0.05;
           }
         } else {
-          // --- Default: Playing with Yarn on Dais ---
-          bodyG.position.y = 1.42 + breathe * 0.4;
-          bodyG.rotation.x = 0;
-          bodyG.rotation.z = 0;
+          // --- Playing with Yarn Pose ---
+          bodyG.position.y += ((1.42 + breathe * 0.4) - bodyG.position.y) * poseLerp;
+          bodyG.rotation.x += (-0.04 - bodyG.rotation.x) * poseLerp;
+          bodyG.rotation.z += (0 - bodyG.rotation.z) * poseLerp;
+          spine.rotation.x += (-0.05 - spine.rotation.x) * poseLerp;
+          neckGroup.position.y += (0 - neckGroup.position.y) * poseLerp;
 
-          // Reset legs toward home
           legFL.hip.rotation.x *= 0.85; legFL.knee.rotation.x *= 0.85; legFL.hip.position.y = legFL.home.y;
           legBL.hip.rotation.x *= 0.85; legBL.knee.rotation.x *= 0.85; legBL.hip.position.y = legBL.home.y;
           legBR.hip.rotation.x *= 0.85; legBR.knee.rotation.x *= 0.85; legBR.hip.position.y = legBR.home.y;
 
-          head.rotation.y = Math.sin(time * 0.7) * 0.12;
-          head.rotation.x = Math.cos(time * 1.1) * 0.04;
+          head.position.y += ((2.35 + breathe * 0.4) - head.position.y) * poseLerp;
+          head.position.z += (0.70 - head.position.z) * poseLerp;
+          head.rotation.y = Math.sin(time * 1.1) * 0.14 + gazeX * 0.25;
+          head.rotation.x = 0.06 + Math.cos(time * 1.4) * 0.04 + gazeY * 0.15;
 
-          for (var ti = 0; ti < tailSegs.length; ti++) {
-            var curl = Math.sin(time * 2.8 + ti * 0.45) * 0.16;
-            tailSegs[ti].rotation.x = 0.14 + Math.sin(time * 1.8 + ti * 0.3) * 0.08;
-            tailSegs[ti].rotation.y = curl;
+          tailRoot.rotation.y += (Math.sin(time * 3.0) * 0.25 - tailRoot.rotation.y) * poseLerp;
+          tailRoot.rotation.x += (0.28 - tailRoot.rotation.x) * poseLerp;
+          for (var ti2 = 0; ti2 < tailSegs.length; ti2++) {
+            var curl = Math.sin(time * 3.2 + ti2 * 0.45) * 0.18;
+            tailSegs[ti2].rotation.x = 0.14 + Math.sin(time * 2.0 + ti2 * 0.3) * 0.08;
+            tailSegs[ti2].rotation.y = curl;
           }
 
           if (playing) {
             var pawLift = Math.max(0, Math.sin(time * 4.2)) * 0.22;
             legFR.hip.position.y = legFR.home.y + pawLift;
-            legFR.hip.rotation.x = -pawLift * 0.8;
-            legFR.knee.rotation.x = pawLift * 0.5;
+            legFR.hip.rotation.x = -pawLift * 0.85;
+            legFR.knee.rotation.x = pawLift * 0.55;
 
-            // Yarn physics
+            var floorY = dais.visible ? 0.44 : 0.24;
             if (yarnVelocity.lengthSq() > 0.001) {
               yarn.position.addScaledVector(yarnVelocity, dt * 2.2);
               yarnVelocity.y -= 9.8 * dt * 0.35;
-              if (yarn.position.y < 0.44) {
-                yarn.position.y = 0.44;
+              if (yarn.position.y < floorY) {
+                yarn.position.y = floorY;
                 yarnVelocity.y = -yarnVelocity.y * 0.4;
                 yarnVelocity.x *= 0.7;
                 yarnVelocity.z *= 0.7;
@@ -1017,7 +1552,9 @@
           asciiUniforms.tint.value = 0.45;
           renderer.render(asciiScene, asciiCamera);
         } else {
-          // Default: Crisp Cel-Shaded 3D (Matches prototype reference)
+          renderer.setRenderTarget(null);
+          renderer.setClearColor(0x000000, 0);
+          renderer.clear();
           renderer.render(scene, camera);
         }
 
@@ -1036,13 +1573,13 @@
         isVisible = true;
         isPaused = false;
         setAccent(cssAccent());
+        applyThemeSync(true);
         resize();
         start();
       }
 
       function hide() {
         isVisible = false;
-        playing = false;
         if (frameId !== null) {
           global.cancelAnimationFrame(frameId);
           frameId = null;
@@ -1051,7 +1588,7 @@
 
       function play() {
         if (disposed) return;
-        playing = true;
+        playing = (currentPose === 'play');
         playMeow();
         show();
       }
@@ -1075,11 +1612,35 @@
         if (mode === 'ascii' || mode === 'hybrid' || mode === '3d') {
           renderMode = mode;
         }
+        return renderMode;
       }
+
+      function setAsciiCell(px) {
+        asciiCellSize = clamp(+px || 8, 5, 14);
+        if (asciiUniforms) {
+          asciiUniforms.cell.value = asciiCellSize;
+        }
+        return asciiCellSize;
+      }
+
+      function setSoundEnabled(bool) {
+        soundEnabled = !!bool;
+        return soundEnabled;
+      }
+
+      function onContextLost(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        pause();
+        if (typeof global.__onCatWebGLContextLost === 'function') {
+          global.__onCatWebGLContextLost();
+        }
+      }
+      canvas.addEventListener('webglcontextlost', onContextLost, false);
 
       function destroy() {
         disposed = true;
         hide();
+        canvas.removeEventListener('webglcontextlost', onContextLost, false);
         global.removeEventListener('resize', resize);
         if (accentObserver) accentObserver.disconnect();
         renderer.dispose();
@@ -1091,17 +1652,11 @@
         accentObserver.observe(global.document.body, { attributes: true, attributeFilter: ['data-theme'] });
       }
 
-      // Click to play and trigger sound
-      canvas.addEventListener('click', function (e) {
-        if (isRoaming) {
-          // Permite que el manejador de caricias de roaming en script.js reciba el clic
-          return;
-        }
-        e.stopPropagation();
-        if (currentPose === 'play') {
+      // Click on canvas hits yarn if playing, letting stage handler handle petting cleanly
+      canvas.addEventListener('click', function () {
+        if (!isRoaming && currentPose === 'play') {
           hitYarn();
         }
-        playMeow();
       });
 
       canvas.__cat3dMini = {
@@ -1112,22 +1667,71 @@
         resume: resume,
         resize: resize,
         setMode: setMode,
+        getMode: function () { return renderMode; },
+        setAsciiCell: setAsciiCell,
+        getAsciiCell: function () { return asciiCellSize; },
         setPose: setPose,
         getPose: function () { return currentPose; },
         setHeading: setHeading,
         setWalkSpeed: setWalkSpeed,
         setRoaming: setRoaming,
         isRoaming: function () { return isRoaming; },
+        setShowBase: setShowBase,
+        getShowBase: function () { return showBase; },
+        setFur: setFur,
+        getFur: function () { return currentFur; },
+        getFurs: function () { return FUR_KEYS.slice(); },
+        setCustomFur: setCustomFur,
+        setEyeColor: setEyeColor,
+        getEyeColor: function () { return currentEyeColor; },
+        setCollarColor: setCollarColor,
+        getCollarColor: function () { return currentCollarColor; },
+        setAccessory: setAccessory,
+        getAccessory: function () { return currentAccessory; },
+        getAccessories: function () { return ACCESSORY_KEYS.slice(); },
+        setSoundEnabled: setSoundEnabled,
+        isSoundEnabled: function () { return soundEnabled; },
+        sleep: sleep,
+        spawnYarn: spawnYarn,
+        petCat: petCat,
+        trackPointer: trackPointer,
+        triggerBounce: triggerBounce,
         playMeow: playMeow,
         playPurr: playPurr,
         destroy: destroy,
         scene: scene,
         root: root,
+        getConfig: function () {
+          return {
+            mode: renderMode,
+            asciiCell: asciiCellSize,
+            fur: currentFur,
+            customFur: customFurHex,
+            eyeColor: currentEyeColor,
+            collarColor: currentCollarColor,
+            accessory: currentAccessory,
+            showBase: showBase,
+            sound: soundEnabled,
+            pose: currentPose,
+            roaming: isRoaming
+          };
+        },
         state: function () {
-          return { visible: isVisible, playing: playing, mode: renderMode, pose: currentPose, roaming: isRoaming };
+          return {
+            visible: isVisible,
+            playing: playing,
+            mode: renderMode,
+            pose: currentPose,
+            roaming: isRoaming,
+            fur: currentFur,
+            accessory: currentAccessory,
+            showBase: showBase
+          };
         }
       };
 
+      applyThemeSync(true);
+      syncBaseVisibility();
       resize();
       renderer.render(scene, camera);
       return canvas.__cat3dMini;
@@ -1137,5 +1741,12 @@
     }
   }
 
-  global.Cat3DMini = { mount: mount };
+  global.Cat3DMini = {
+    mount: mount,
+    playMeow: playMeow,
+    playPurr: playPurr,
+    setSoundEnabled: function (bool) { soundEnabled = !!bool; return soundEnabled; },
+    FUR_KEYS: FUR_KEYS.slice(),
+    ACCESSORY_KEYS: ACCESSORY_KEYS.slice()
+  };
 })(window);

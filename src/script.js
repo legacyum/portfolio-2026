@@ -213,7 +213,40 @@ const T = {
     cosmosDaySec: '1 DÍA / SEG',
     cosmosYear10s: '1 AÑO / 10S',
     cosmosPause: 'PAUSA',
-    cosmosNow: 'AHORA'
+    cosmosNow: 'AHORA',
+    catCustTitle: 'Personalizar Gatito 3D',
+    catCustActions: 'Acciones & Movimiento',
+    catCustRoamOn: 'Paseando 🐾',
+    catCustRoamOff: 'Pasear 🐾',
+    catCustPet: 'Acariciar ♥',
+    catCustYarn: 'Ovillo 🧶',
+    catCustSleep: 'Siesta Zzz',
+    catCustWake: 'Despertar ☀',
+    catCustRender: 'Estilo visual',
+    catCustHybrid: 'Híbrido',
+    catCustDensity: 'Densidad ASCII',
+    catCustFur: 'Pelaje',
+    catCustEyes: 'Ojos',
+    catCustCollar: 'Collar',
+    catCustAccessories: 'Accesorios 3D',
+    catAccNone: 'Ninguno',
+    catAccVisor: 'Visor Cyber',
+    catAccCrown: 'Corona 👑',
+    catAccWizard: 'Mago 🎩',
+    catAccGlasses: 'Lentes 🕶',
+    catAccBowtie: 'Moño 🎀',
+    catAccHalo: 'Halo ✨',
+    catCustTweaks: 'Ajustes',
+    catCustSize: 'Tamaño',
+    catCustSpeed: 'Velocidad',
+    catCustBase: 'Pedestal neón',
+    catCustFollow: 'Seguir mouse',
+    catCustSound: 'Sonido',
+    catCustName: 'Nombre',
+    catCustOpenLab: 'Lab 3D completo',
+    catCustHide: 'Ocultar gato',
+    catCustShow: 'Mostrar gato',
+    catRestoreShow: 'Sacar gatito'
   },
   en: {
     profile: '// professional profile',
@@ -419,7 +452,40 @@ const T = {
     cosmosDaySec: '1 DAY / SEC',
     cosmosYear10s: '1 YEAR / 10S',
     cosmosPause: 'PAUSE',
-    cosmosNow: 'NOW'
+    cosmosNow: 'NOW',
+    catCustTitle: 'Customize 3D Cat',
+    catCustActions: 'Actions & Movement',
+    catCustRoamOn: 'Roaming 🐾',
+    catCustRoamOff: 'Roam 🐾',
+    catCustPet: 'Pet ♥',
+    catCustYarn: 'Yarn 🧶',
+    catCustSleep: 'Nap Zzz',
+    catCustWake: 'Wake up ☀',
+    catCustRender: 'Visual style',
+    catCustHybrid: 'Hybrid',
+    catCustDensity: 'ASCII Density',
+    catCustFur: 'Fur coat',
+    catCustEyes: 'Eyes',
+    catCustCollar: 'Collar',
+    catCustAccessories: '3D Accessories',
+    catAccNone: 'None',
+    catAccVisor: 'Cyber Visor',
+    catAccCrown: 'Crown 👑',
+    catAccWizard: 'Wizard 🎩',
+    catAccGlasses: 'Shades 🕶',
+    catAccBowtie: 'Bowtie 🎀',
+    catAccHalo: 'Halo ✨',
+    catCustTweaks: 'Tweaks',
+    catCustSize: 'Size',
+    catCustSpeed: 'Speed',
+    catCustBase: 'Neon dais',
+    catCustFollow: 'Follow mouse',
+    catCustSound: 'Sound',
+    catCustName: 'Name',
+    catCustOpenLab: 'Full 3D Lab',
+    catCustHide: 'Hide cat',
+    catCustShow: 'Show cat',
+    catRestoreShow: 'Summon cat'
   }
 };
 
@@ -1380,8 +1446,11 @@ function runCommand(raw) {
         '<li><code class="green">cat home</code> / <code class="green">gato base</code> : ' + (isEs ? 'Regresa al gato a su pedestal neón en la esquina.' : 'Returns cat to its corner dais.') + '</li>' +
         '<li><code class="green">cat sleep</code> / <code class="green">gato dormir</code> : ' + (isEs ? 'Hace que se acurruque a dormir la siesta (Zzz).' : 'Puts cat to nap (catloaf pose + Zzz).') + '</li>' +
         '<li><code class="green">cat wake</code> / <code class="green">gato despertar</code> : ' + (isEs ? 'Despierta al gato de su siesta.' : 'Wakes cat up from sleep.') + '</li>' +
-        '<li><code class="green">cat fur &lt;tuxedo|orange|calico|siamese|black|neon&gt;</code> : ' + (isEs ? 'Cambia el pelaje procedural.' : 'Changes procedural fur coat.') + '</li>' +
+        '<li><code class="green">cat fur &lt;orange|tuxedo|calico|siamese|black|white|gray|neon&gt;</code> : ' + (isEs ? 'Cambia el pelaje procedural.' : 'Changes procedural fur coat.') + '</li>' +
+        '<li><code class="green">cat acc &lt;none|visor|crown|wizard|glasses|bowtie|halo&gt;</code> : ' + (isEs ? 'Equipa un accesorio 3D procedural.' : 'Equips a procedural 3D accessory.') + '</li>' +
         '<li><code class="green">cat style &lt;3d|ascii|hybrid&gt;</code> : ' + (isEs ? 'Cambia el motor de renderizado.' : 'Toggles 3D / ASCII rendering style.') + '</li>' +
+        '<li><code class="green">cat follow &lt;on|off&gt;</code> : ' + (isEs ? 'Activa o desactiva perseguir el cursor.' : 'Toggles mouse cursor chasing.') + '</li>' +
+        '<li><code class="green">cat custom</code> / <code class="green">gato personalizar</code> : ' + (isEs ? 'Abre el panel interactivo de personalización.' : 'Opens the interactive customization panel.') + '</li>' +
       '</ul>' +
     '</div>';
     addOutput(cmd, html);
@@ -1431,21 +1500,60 @@ function runCommand(raw) {
   if (cmd.startsWith('cat fur') || cmd.startsWith('gato pelaje')) {
     const parts = cmd.split(/\s+/);
     const furName = (parts[2] || '').toLowerCase();
-    const validFurs = ['tuxedo', 'orange', 'calico', 'siamese', 'black', 'neon'];
-    if (validFurs.includes(furName)) {
+    const validFurs = ['orange', 'tuxedo', 'calico', 'siamese', 'black', 'white', 'gray', 'neon'];
+    if (validFurs.includes(furName) || /^#[0-9a-f]{6}$/i.test(furName)) {
       if (typeof window.__summonCat === 'function') window.__summonCat();
       if (typeof window.__setCatFur === 'function') window.__setCatFur(furName);
       addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'PELAJE ACTUALIZADO' : 'COAT UPDATED') + '</p><p><span class="green">' + (lang === 'es' ? '🎨 Pelaje cambiado a: ' : '🎨 Coat changed to: ') + '<strong>' + furName.toUpperCase() + '</strong></span></p>');
     } else {
-      addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'PELAJES DISPONIBLES' : 'AVAILABLE COATS') + '</p><p>' + (lang === 'es' ? 'Uso:' : 'Usage:') + ' <code>cat fur &lt;tuxedo|orange|calico|siamese|black|neon&gt;</code></p><p style="margin-top:6px;">' +
-        '<button class="quick-run" type="button" data-run="cat fur tuxedo">tuxedo</button> · ' +
+      addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'PELAJES DISPONIBLES' : 'AVAILABLE COATS') + '</p><p>' + (lang === 'es' ? 'Uso:' : 'Usage:') + ' <code>cat fur &lt;orange|tuxedo|calico|siamese|black|white|gray|neon&gt;</code></p><p style="margin-top:6px;">' +
         '<button class="quick-run" type="button" data-run="cat fur orange">orange</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat fur tuxedo">tuxedo</button> · ' +
         '<button class="quick-run" type="button" data-run="cat fur calico">calico</button> · ' +
         '<button class="quick-run" type="button" data-run="cat fur siamese">siamese</button> · ' +
         '<button class="quick-run" type="button" data-run="cat fur black">black</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat fur white">white</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat fur gray">gray</button> · ' +
         '<button class="quick-run" type="button" data-run="cat fur neon">neon</button>' +
       '</p>');
     }
+    return;
+  }
+
+  if (cmd.startsWith('cat acc') || cmd.startsWith('gato acc') || cmd.startsWith('cat accessory')) {
+    const parts = cmd.split(/\s+/);
+    const accName = (parts[2] || '').toLowerCase();
+    const validAcc = ['none', 'visor', 'crown', 'wizard', 'glasses', 'bowtie', 'halo'];
+    if (validAcc.includes(accName)) {
+      if (typeof window.__summonCat === 'function') window.__summonCat();
+      if (typeof window.__setCatAccessory === 'function') window.__setCatAccessory(accName);
+      addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'ACCESORIO 3D' : '3D ACCESSORY') + '</p><p><span class="green">' + (lang === 'es' ? '✨ Accesorio equipado: ' : '✨ Accessory equipped: ') + '<strong>' + accName.toUpperCase() + '</strong></span></p>');
+    } else {
+      addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'ACCESORIOS 3D' : '3D ACCESSORIES') + '</p><p>' + (lang === 'es' ? 'Uso:' : 'Usage:') + ' <code>cat acc &lt;none|visor|crown|wizard|glasses|bowtie|halo&gt;</code></p><p style="margin-top:6px;">' +
+        '<button class="quick-run" type="button" data-run="cat acc visor">visor</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc crown">crown</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc wizard">wizard</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc glasses">glasses</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc bowtie">bowtie</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc halo">halo</button> · ' +
+        '<button class="quick-run" type="button" data-run="cat acc none">none</button>' +
+      '</p>');
+    }
+    return;
+  }
+
+  if (cmd === 'cat custom' || cmd === 'cat customize' || cmd === 'gato personalizar' || cmd === 'gato custom') {
+    if (typeof window.__openCatCustomizer === 'function') window.__openCatCustomizer();
+    addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'PERSONALIZADOR 3D' : '3D CUSTOMIZER') + '</p><p><span class="green">' + (lang === 'es' ? '⚙ Panel de personalización del gatito 3D abierto en tiempo real.' : '⚙ Live 3D cat customization panel opened.') + '</span></p>');
+    return;
+  }
+
+  if (cmd.startsWith('cat follow') || cmd.startsWith('gato seguir')) {
+    const parts = cmd.split(/\s+/);
+    const val = (parts[2] || '').toLowerCase();
+    const enable = val === 'off' || val === 'false' || val === '0' ? false : true;
+    if (typeof window.__setCatFollowMouse === 'function') window.__setCatFollowMouse(enable);
+    addOutput(cmd, '<p class="output-title">// ROBCO FELINE · ' + (lang === 'es' ? 'SEGUIMIENTO DE CURSOR' : 'MOUSE FOLLOW') + '</p><p><span class="green">' + (enable ? (lang === 'es' ? '🖱 El gatito perseguirá tu cursor.' : '🖱 Cat will chase your cursor.') : (lang === 'es' ? '🐾 Seguimiento al cursor desactivado.' : '🐾 Mouse chasing disabled.')) + '</span></p>');
     return;
   }
 
@@ -1498,6 +1606,7 @@ function runCommand(raw) {
         '<tr><td style="padding:2px 10px 2px 0; color:var(--text-muted);">' + (lang === 'es' ? 'Estado / Pose:' : 'Pose / State:') + '</td><td><strong>' + curPose.toUpperCase() + (isRoam ? (lang === 'es' ? ' (Paseando)' : ' (Roaming)') : (lang === 'es' ? ' (Base)' : ' (Dais)')) + '</strong></td></tr>' +
       '</table>' +
       '<p style="margin-top:6px; font-size:12px;">' + (lang === 'es' ? 'Acciones:' : 'Actions:') + ' ' +
+        '<button class="quick-run" type="button" data-run="cat custom">' + (lang === 'es' ? 'personalizar ⚙' : 'customize ⚙') + '</button> · ' +
         '<button class="quick-run" type="button" data-run="cat pet">cat pet</button> · ' +
         '<button class="quick-run" type="button" data-run="cat play">cat play</button> · ' +
         '<button class="quick-run" type="button" data-run="cat roam">cat roam</button> · ' +
@@ -1712,6 +1821,7 @@ function translate() {
   }
   syncCredentialModalLanguage();
   if (typeof syncTurnstileLanguage === 'function') syncTurnstileLanguage();
+  if (typeof window.__syncCatCustomizerLang === 'function') window.__syncCatCustomizerLang();
 }
 
 // --- CV Modal Control & ThreeDPaper Integration ---
@@ -7467,6 +7577,64 @@ function initCat3D() {
     }
     cat3DInitialized = true;
 
+    const CAT_PREFS_KEY = 'cat3d_prefs_v1';
+    const DEFAULT_CAT_PREFS = {
+      mode: 'ascii',
+      asciiCell: 8,
+      fur: 'orange',
+      customFur: '#db771f',
+      eyeColor: 'auto',
+      collarColor: 'theme',
+      accessory: 'none',
+      size: 100,
+      speed: 100,
+      showBase: false,
+      followMouse: true,
+      sound: true,
+      name: ''
+    };
+
+    function loadCatPrefs() {
+      const merged = Object.assign({}, DEFAULT_CAT_PREFS);
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem) {
+          const raw = localStorage.getItem(CAT_PREFS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (['3d', 'ascii', 'hybrid'].includes(parsed.mode)) merged.mode = parsed.mode;
+              if (typeof parsed.asciiCell === 'number' && !isNaN(parsed.asciiCell)) merged.asciiCell = clampVal(Math.round(parsed.asciiCell), 5, 13);
+              if (typeof parsed.fur === 'string' && parsed.fur) merged.fur = parsed.fur;
+              if (typeof parsed.customFur === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.customFur)) merged.customFur = parsed.customFur;
+              if (typeof parsed.eyeColor === 'string' && (parsed.eyeColor === 'auto' || /^#[0-9a-f]{6}$/i.test(parsed.eyeColor))) merged.eyeColor = parsed.eyeColor;
+              if (typeof parsed.collarColor === 'string' && (parsed.collarColor === 'theme' || parsed.collarColor === 'none' || /^#[0-9a-f]{6}$/i.test(parsed.collarColor))) merged.collarColor = parsed.collarColor;
+              if (typeof parsed.accessory === 'string' && ['none', 'visor', 'crown', 'wizard', 'glasses', 'bowtie', 'halo'].includes(parsed.accessory)) merged.accessory = parsed.accessory;
+              if (typeof parsed.size === 'number' && !isNaN(parsed.size)) merged.size = clampVal(Math.round(parsed.size), 75, 135);
+              if (typeof parsed.speed === 'number' && !isNaN(parsed.speed)) merged.speed = clampVal(Math.round(parsed.speed), 60, 180);
+              if (typeof parsed.showBase === 'boolean') merged.showBase = parsed.showBase;
+              if (typeof parsed.followMouse === 'boolean') merged.followMouse = parsed.followMouse;
+              if (typeof parsed.sound === 'boolean') merged.sound = parsed.sound;
+              if (typeof parsed.name === 'string') merged.name = parsed.name.slice(0, 20);
+            }
+          }
+        }
+      } catch (_) {}
+      return merged;
+    }
+
+    function saveCatPrefs() {
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage.setItem) {
+          localStorage.setItem(CAT_PREFS_KEY, JSON.stringify(catPrefs));
+        }
+      } catch (_) {}
+    }
+
+    function clampVal(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    let catPrefs = loadCatPrefs();
     let mini = null;
     let cat3DMountAttempted = false;
 
@@ -7474,6 +7642,12 @@ function initCat3D() {
     let isVisible = false;
     let isRoaming = false;
     let isReturningHome = false;
+    let userDismissedCat = false;
+    let isPointerOnStage = false;
+    let isPointerOnCustomizer = false;
+    let hoverHoldUntil = 0;
+    let hoverReleaseTimer = null;
+    let followSide = 1;
     let roamFrameId = null;
     let arrivalIntervalId = null;
     let roamState = 'idle'; // 'idle' | 'walking'
@@ -7485,11 +7659,22 @@ function initCat3D() {
     let targetX = 0;
     let targetY = 0;
     let initialDist = 0;
-    const walkSpeedPx = 135; // Pixels per second
+    const BASE_WALK_SPEED_PX = 135;
     let lastRoamTime = 0;
 
-    function clampVal(v, min, max) {
-      return Math.max(min, Math.min(max, v));
+    function getWalkSpeedPx() {
+      return BASE_WALK_SPEED_PX * (catPrefs.speed / 100);
+    }
+
+    function applyStageScale() {
+      const factor = clampVal(catPrefs.size, 75, 135) / 100;
+      const baseW = (typeof window !== 'undefined' && window.innerWidth <= 600) ? 185 : 195;
+      const baseH = (typeof window !== 'undefined' && window.innerWidth <= 600) ? 162 : 180;
+      stage.style.width = Math.round(baseW * factor) + 'px';
+      stage.style.height = Math.round(baseH * factor) + 'px';
+      if (mini && typeof mini.resize === 'function') {
+        mini.resize();
+      }
     }
 
     function setStageRoamPosition(x, y) {
@@ -7508,6 +7693,14 @@ function initCat3D() {
         top: pr.top,
         width: parent.clientWidth || pr.width || window.innerWidth,
         height: parent.clientHeight || pr.height || window.innerHeight
+      };
+    }
+
+    function getStageSize() {
+      const sr = stage.getBoundingClientRect();
+      return {
+        w: stage.offsetWidth || sr.width || 195,
+        h: stage.offsetHeight || sr.height || 180
       };
     }
 
@@ -7544,7 +7737,8 @@ function initCat3D() {
         '.case-btn',
         '.case-link',
         '.quick-run',
-        '.action-btn'
+        '.action-btn',
+        '#catCustomizer[open]'
       ];
       for (let i = 0; i < criticalSelectors.length; i++) {
         const els = document.querySelectorAll(criticalSelectors[i]);
@@ -7568,27 +7762,83 @@ function initCat3D() {
       return false;
     }
 
-    const petBtn = stage.querySelector('#catPetBtn');
-    const yarnBtn = stage.querySelector('#catYarnBtn');
-    const furBtn = stage.querySelector('#catFurBtn');
-    const sleepBtn = stage.querySelector('#catSleepBtn');
-    const walkBtn = stage.querySelector('#catWalkBtn');
-    const modeBtn = stage.querySelector('#catModeBtn');
-    const expandBtn = stage.querySelector('#catExpandBtn');
-    const closeStageBtn = stage.querySelector('#catCloseStageBtn');
+    // Stage quick toolbar & customizer DOM references
+    const miniToolbar = document.getElementById('catMiniToolbar');
+    const customizeBtn = document.getElementById('catCustomizeBtn');
+    const walkBtn = document.getElementById('catWalkBtn');
+    const followBtn = document.getElementById('catFollowBtn');
+    const modeBtn = document.getElementById('catModeBtn');
+    const closeStageBtn = document.getElementById('catCloseStageBtn');
+    const restorePill = document.getElementById('catRestorePill');
+    const restoreBtn = document.getElementById('catRestoreBtn');
+    const restoreCustomizeBtn = document.getElementById('catRestoreCustomizeBtn');
+
+    const customizer = document.getElementById('catCustomizer');
+    const closeCustomizerBtn = document.getElementById('closeCatCustomizerBtn');
+    const randomBtn = document.getElementById('catRandomBtn');
+    const resetBtn = document.getElementById('catResetBtn');
+    const custRoamBtn = document.getElementById('catCustRoamBtn');
+    const petBtn = document.getElementById('catPetBtn');
+    const yarnBtn = document.getElementById('catYarnBtn');
+    const sleepBtn = document.getElementById('catSleepBtn');
+    const asciiDensityRow = document.getElementById('catAsciiDensityRow');
+    const asciiCellRange = document.getElementById('catAsciiCellRange');
+    const asciiCellVal = document.getElementById('catAsciiCellVal');
+    const furCurrentLabel = document.getElementById('catFurCurrentLabel');
+    const customFurInput = document.getElementById('catCustomFurInput');
+    const sizeRange = document.getElementById('catSizeRange');
+    const sizeVal = document.getElementById('catSizeVal');
+    const speedRange = document.getElementById('catSpeedRange');
+    const speedVal = document.getElementById('catSpeedVal');
+    const followToggle = document.getElementById('catFollowToggle');
+    const followStateEl = document.getElementById('catFollowState');
+    const baseToggle = document.getElementById('catBaseToggle');
+    const baseStateEl = document.getElementById('catBaseState');
+    const soundToggle = document.getElementById('catSoundToggle');
+    const soundStateEl = document.getElementById('catSoundState');
+    const nameInput = document.getElementById('catNameInput');
+    const expandBtn = document.getElementById('catExpandBtn');
+    const toggleVisBtn = document.getElementById('catCustToggleVisBtn');
+
     const speechBubble = stage.querySelector('#catSpeechBubble');
     const sleepBubble = stage.querySelector('#catSleepBubble');
     const heartContainer = stage.querySelector('#catHeartContainer');
     const glyphStatus = stage.querySelector('#catGlyphStatus');
 
-    const furLabels = {
-      tuxedo: 'Tuxedo 🤵',
-      orange: 'Naranja 🍊',
-      calico: 'Calicó 🎨',
-      siamese: 'Siamés ☕',
-      black: 'Negro 🐈‍⬛',
-      neon: 'Neón CRT ⚡'
+    const FUR_LABELS_I18N = {
+      es: {
+        orange: 'Naranja 🍊',
+        tuxedo: 'Tuxedo 🤵',
+        calico: 'Calicó 🎨',
+        siamese: 'Siamés ☕',
+        black: 'Negro 🐈‍⬛',
+        white: 'Blanco ❄',
+        gray: 'Gris 🌫',
+        neon: 'Neón CRT ⚡',
+        custom: 'Personalizado 🎨'
+      },
+      en: {
+        orange: 'Orange Tabby 🍊',
+        tuxedo: 'Tuxedo 🤵',
+        calico: 'Calico 🎨',
+        siamese: 'Siamese ☕',
+        black: 'Black Void 🐈‍⬛',
+        white: 'Snow White ❄',
+        gray: 'Silver Gray 🌫',
+        neon: 'CRT Neon ⚡',
+        custom: 'Custom 🎨'
+      }
     };
+
+    function getFurDisplayLabel(furKey) {
+      const dict = FUR_LABELS_I18N[lang === 'en' ? 'en' : 'es'] || FUR_LABELS_I18N.es;
+      return dict[furKey] || furKey;
+    }
+
+    function catDisplayName() {
+      const clean = (catPrefs.name || '').trim();
+      return clean ? clean : (lang === 'en' ? '3D Cat' : 'Gatito');
+    }
 
     let bubbleTimeout = null;
     function say(text, duration = 2400) {
@@ -7601,10 +7851,380 @@ function initCat3D() {
       }, duration);
     }
 
-    // Action button listeners
+    function isCustomizerOpen() {
+      return !!(customizer && (customizer.open || customizer.hasAttribute('open')));
+    }
+
+    function openCatCustomizer() {
+      if (!customizer) return;
+      if (!isVisible) {
+        showCat(true, { preserveRoaming: true });
+        if (!isRoaming) startRoaming();
+      } else {
+        ensureCat3DMounted();
+        if (mini && typeof mini.show === 'function') mini.show();
+      }
+      syncCustomizerUI();
+      if (!isCustomizerOpen()) {
+        if (typeof customizer.show === 'function') {
+          customizer.show();
+        } else {
+          customizer.setAttribute('open', '');
+        }
+      }
+      stage.classList.add('cat-toolbar-open');
+    }
+
+    function closeCatCustomizer() {
+      if (!customizer) return;
+      if (isCustomizerOpen()) {
+        if (typeof customizer.close === 'function') {
+          customizer.close();
+        } else {
+          customizer.removeAttribute('open');
+        }
+      }
+      stage.classList.remove('cat-toolbar-open');
+    }
+
+    function toggleCatCustomizer() {
+      if (isCustomizerOpen()) {
+        closeCatCustomizer();
+      } else {
+        openCatCustomizer();
+      }
+    }
+
+    function applyCatPrefsToMini() {
+      if (window.Cat3DMini && typeof window.Cat3DMini.setSoundEnabled === 'function') {
+        window.Cat3DMini.setSoundEnabled(catPrefs.sound);
+      }
+      if (!mini) return;
+      if (typeof mini.setSoundEnabled === 'function') mini.setSoundEnabled(catPrefs.sound);
+      if (typeof mini.setMode === 'function') mini.setMode(catPrefs.mode);
+      if (typeof mini.setAsciiCell === 'function') mini.setAsciiCell(catPrefs.asciiCell);
+      if (catPrefs.fur === 'custom' && typeof mini.setCustomFur === 'function') {
+        mini.setCustomFur(catPrefs.customFur);
+      } else if (typeof mini.setFur === 'function') {
+        mini.setFur(catPrefs.fur);
+      }
+      if (typeof mini.setEyeColor === 'function') mini.setEyeColor(catPrefs.eyeColor);
+      if (typeof mini.setCollarColor === 'function') mini.setCollarColor(catPrefs.collarColor);
+      if (typeof mini.setAccessory === 'function') mini.setAccessory(catPrefs.accessory);
+      if (typeof mini.setShowBase === 'function') mini.setShowBase(catPrefs.showBase);
+      if (typeof mini.setWalkSpeed === 'function') mini.setWalkSpeed(catPrefs.speed / 100);
+    }
+
+    function syncCustomizerUI() {
+      const L = T[lang === 'en' ? 'en' : 'es'] || T.es;
+      if (walkBtn) {
+        walkBtn.setAttribute('aria-pressed', String(isRoaming));
+        walkBtn.title = isRoaming
+          ? (lang === 'en' ? 'Stay in corner' : 'Quedarse en esquina')
+          : (lang === 'en' ? 'Roam freely' : 'Pasear libremente');
+      }
+      if (followBtn) {
+        followBtn.setAttribute('aria-pressed', String(catPrefs.followMouse));
+        followBtn.title = catPrefs.followMouse
+          ? (lang === 'en' ? 'Follow mouse: ON' : 'Seguir mouse: ON')
+          : (lang === 'en' ? 'Follow mouse: OFF' : 'Seguir mouse: OFF');
+      }
+      if (restorePill) {
+        if (isVisible) restorePill.setAttribute('hidden', '');
+        else restorePill.removeAttribute('hidden');
+      }
+      if (modeBtn) {
+        modeBtn.textContent = catPrefs.mode.toUpperCase();
+      }
+      if (custRoamBtn) {
+        custRoamBtn.setAttribute('aria-pressed', String(isRoaming));
+        custRoamBtn.textContent = isRoaming ? L.catCustRoamOn : L.catCustRoamOff;
+      }
+      if (sleepBtn) {
+        sleepBtn.setAttribute('aria-pressed', String(isCatSleeping));
+        sleepBtn.textContent = isCatSleeping ? L.catCustWake : L.catCustSleep;
+      }
+      if (toggleVisBtn) {
+        toggleVisBtn.textContent = isVisible ? L.catCustHide : L.catCustShow;
+      }
+      if (customizer) {
+        customizer.querySelectorAll('[data-cat-mode]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.catMode === catPrefs.mode));
+        });
+        customizer.querySelectorAll('[data-cat-fur]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.catFur === catPrefs.fur));
+        });
+        customizer.querySelectorAll('[data-cat-eye]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.catEye === catPrefs.eyeColor));
+        });
+        customizer.querySelectorAll('[data-cat-collar]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.catCollar === catPrefs.collarColor));
+        });
+        customizer.querySelectorAll('[data-cat-acc]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.catAcc === catPrefs.accessory));
+        });
+      }
+      if (furCurrentLabel) {
+        furCurrentLabel.textContent = getFurDisplayLabel(catPrefs.fur);
+      }
+      if (customFurInput) {
+        customFurInput.value = catPrefs.customFur || '#db771f';
+      }
+      if (asciiDensityRow) {
+        if (catPrefs.mode === '3d') asciiDensityRow.setAttribute('hidden', '');
+        else asciiDensityRow.removeAttribute('hidden');
+      }
+      if (asciiCellRange) asciiCellRange.value = String(catPrefs.asciiCell);
+      if (asciiCellVal) asciiCellVal.textContent = catPrefs.asciiCell + 'px';
+      if (sizeRange) sizeRange.value = String(catPrefs.size);
+      if (sizeVal) sizeVal.textContent = catPrefs.size + '%';
+      if (speedRange) speedRange.value = String(catPrefs.speed);
+      if (speedVal) speedVal.textContent = (catPrefs.speed / 100).toFixed(1) + 'x';
+      if (followToggle) followToggle.setAttribute('aria-pressed', String(catPrefs.followMouse));
+      if (followStateEl) followStateEl.textContent = catPrefs.followMouse ? 'ON' : 'OFF';
+      if (baseToggle) baseToggle.setAttribute('aria-pressed', String(catPrefs.showBase));
+      if (baseStateEl) baseStateEl.textContent = catPrefs.showBase ? 'ON' : 'OFF';
+      if (soundToggle) soundToggle.setAttribute('aria-pressed', String(catPrefs.sound));
+      if (soundStateEl) soundStateEl.textContent = catPrefs.sound ? 'ON' : 'OFF';
+      if (nameInput && nameInput.value !== catPrefs.name) {
+        nameInput.value = catPrefs.name;
+      }
+    }
+
+    // Roving-tabindex keyboard navigation fallback for #catMiniToolbar when native focusgroup is unavailable
+    if (miniToolbar && typeof HTMLElement !== 'undefined' && !('focusGroup' in HTMLElement.prototype)) {
+      const tbItems = Array.from(miniToolbar.querySelectorAll('button'));
+      tbItems.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+      miniToolbar.addEventListener('focusin', (e) => {
+        const idx = tbItems.indexOf(e.target);
+        if (idx !== -1) {
+          tbItems.forEach((b, i) => { b.tabIndex = i === idx ? 0 : -1; });
+        }
+      });
+      miniToolbar.addEventListener('keydown', (e) => {
+        const idx = tbItems.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tbItems.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tbItems.length) % tbItems.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tbItems.length - 1;
+        if (next !== -1) {
+          e.preventDefault();
+          tbItems[next].focus();
+        }
+      });
+    }
+
+    // Escape closes non-modal customizer cleanly when open
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isCustomizerOpen()) {
+          closeCatCustomizer();
+        }
+      });
+    }
+
+    // Mode helper shared across quick toolbar, customizer, CLI & window hook
+    let catMode = catPrefs.mode;
+
+    function setCatModeInternal(mode, announce) {
+      if (mode !== '3d' && mode !== 'ascii' && mode !== 'hybrid') return null;
+      catMode = mode;
+      catPrefs.mode = mode;
+      saveCatPrefs();
+      if (mode === '3d' || mode === 'hybrid') {
+        ensureCat3DMounted();
+      }
+      if (mini && typeof mini.setMode === 'function') {
+        mini.setMode(mode);
+      }
+      syncCustomizerUI();
+      if (announce) {
+        say((lang === 'en' ? 'Style: ' : 'Estilo: ') + mode.toUpperCase());
+      }
+      return mode;
+    }
+
+    function setCatFurInternal(fur, announce) {
+      if (!fur) return null;
+      const clean = String(fur).trim();
+      if (/^#[0-9a-f]{6}$/i.test(clean)) {
+        catPrefs.fur = 'custom';
+        catPrefs.customFur = clean;
+      } else {
+        catPrefs.fur = clean.toLowerCase();
+      }
+      saveCatPrefs();
+      ensureCat3DMounted();
+      if (mini) {
+        if (catPrefs.fur === 'custom' && typeof mini.setCustomFur === 'function') {
+          mini.setCustomFur(catPrefs.customFur);
+        } else if (typeof mini.setFur === 'function') {
+          mini.setFur(catPrefs.fur);
+        }
+        if (typeof mini.triggerBounce === 'function') mini.triggerBounce();
+        if (announce && typeof mini.playMeow === 'function') mini.playMeow();
+      }
+      syncCustomizerUI();
+      if (announce) {
+        say((lang === 'en' ? 'Coat: ' : 'Pelaje: ') + getFurDisplayLabel(catPrefs.fur));
+      }
+      return catPrefs.fur;
+    }
+
+    function setCatAccessoryInternal(acc, announce) {
+      const valid = ['none', 'visor', 'crown', 'wizard', 'glasses', 'bowtie', 'halo'];
+      const key = valid.includes(String(acc || '').toLowerCase()) ? String(acc).toLowerCase() : 'none';
+      catPrefs.accessory = key;
+      saveCatPrefs();
+      ensureCat3DMounted();
+      if (mini && typeof mini.setAccessory === 'function') {
+        mini.setAccessory(key);
+        if (typeof mini.triggerBounce === 'function') mini.triggerBounce();
+      }
+      syncCustomizerUI();
+      if (announce) {
+        say(key === 'none'
+          ? (lang === 'en' ? 'Accessory removed' : 'Sin accesorio')
+          : (lang === 'en' ? 'Equipped: ' : 'Accesorio: ') + key.toUpperCase());
+      }
+      return key;
+    }
+
+    function setCatShowBaseInternal(bool, announce) {
+      catPrefs.showBase = !!bool;
+      saveCatPrefs();
+      if (mini && typeof mini.setShowBase === 'function') {
+        mini.setShowBase(catPrefs.showBase);
+      }
+      syncCustomizerUI();
+      if (announce) {
+        say(catPrefs.showBase
+          ? (lang === 'en' ? 'Neon dais: ON' : 'Pedestal neón: ON')
+          : (lang === 'en' ? 'Neon dais: OFF' : 'Pedestal neón: OFF'));
+      }
+      return catPrefs.showBase;
+    }
+
+    function setCatFollowMouseInternal(bool, announce) {
+      catPrefs.followMouse = !!bool;
+      saveCatPrefs();
+      if (catPrefs.followMouse) {
+        if (!isVisible) showCat(true, { preserveRoaming: true });
+        if (!isRoaming) startRoaming();
+        lastMouseMoveTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (isCatSleeping) wakeUpCat();
+      }
+      syncCustomizerUI();
+      if (announce) {
+        say(catPrefs.followMouse
+          ? (lang === 'en' ? 'Chasing mouse: ON 🖱' : 'Seguir mouse: ON 🖱')
+          : (lang === 'en' ? 'Chasing mouse: OFF' : 'Seguir mouse: OFF'));
+      }
+      return catPrefs.followMouse;
+    }
+
+    // Wire quick toolbar buttons
+    if (customizeBtn) {
+      customizeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleCatCustomizer();
+      });
+    }
+
+    if (followBtn) {
+      followBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCatFollowMouseInternal(!catPrefs.followMouse, true);
+      });
+    }
+
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDismissedCat = false;
+        showCat(true, { preserveRoaming: true });
+        ensureCat3DMounted();
+        if (!isRoaming) startRoaming();
+        lastMouseMoveTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        syncCustomizerUI();
+      });
+    }
+
+    if (restoreCustomizeBtn) {
+      restoreCustomizeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDismissedCat = false;
+        openCatCustomizer();
+      });
+    }
+
+    if (modeBtn) {
+      modeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = catMode === 'ascii' ? '3d' : catMode === '3d' ? 'hybrid' : 'ascii';
+        setCatModeInternal(next, true);
+      });
+    }
+
+    if (closeCustomizerBtn) {
+      closeCustomizerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeCatCustomizer();
+      });
+    }
+
+    if (randomBtn) {
+      randomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const furs = ['orange', 'tuxedo', 'calico', 'siamese', 'black', 'white', 'gray', 'neon'];
+        const eyes = ['auto', '#8fe04a', '#63e6ff', '#ffbe42', '#c77dff', '#ff6b9d'];
+        const collars = ['theme', '#ff5c8a', '#7beeff', '#ffce64', '#a855f7'];
+        const accs = ['none', 'visor', 'crown', 'wizard', 'glasses', 'bowtie', 'halo'];
+        const modes = ['3d', 'ascii', 'hybrid'];
+        catPrefs.fur = furs[Math.floor(Math.random() * furs.length)];
+        catPrefs.eyeColor = eyes[Math.floor(Math.random() * eyes.length)];
+        catPrefs.collarColor = collars[Math.floor(Math.random() * collars.length)];
+        catPrefs.accessory = accs[Math.floor(Math.random() * accs.length)];
+        catPrefs.mode = modes[Math.floor(Math.random() * modes.length)];
+        catMode = catPrefs.mode;
+        saveCatPrefs();
+        ensureCat3DMounted();
+        applyCatPrefsToMini();
+        if (mini && typeof mini.triggerBounce === 'function') mini.triggerBounce();
+        if (mini && typeof mini.playMeow === 'function') mini.playMeow();
+        syncCustomizerUI();
+        say(lang === 'en' ? 'New random look! 🎲' : '¡Nuevo look aleatorio! 🎲');
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        catPrefs = Object.assign({}, DEFAULT_CAT_PREFS);
+        catMode = catPrefs.mode;
+        saveCatPrefs();
+        applyStageScale();
+        applyCatPrefsToMini();
+        syncCustomizerUI();
+        say(lang === 'en' ? 'Defaults restored ↺' : 'Valores restablecidos ↺');
+      });
+    }
+
+    if (custRoamBtn) {
+      custRoamBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!isVisible) showCat(true, { preserveRoaming: true });
+        if (isRoaming) stopRoaming(true);
+        else startRoaming();
+      });
+    }
+
     if (petBtn) {
       petBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!isVisible) showCat(true, { preserveRoaming: true });
         petCat(e);
       });
     }
@@ -7612,56 +8232,152 @@ function initCat3D() {
     if (yarnBtn) {
       yarnBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!isVisible) showCat(true, { preserveRoaming: true });
+        ensureCat3DMounted();
         if (mini && typeof mini.spawnYarn === 'function') {
           mini.spawnYarn();
-          say('¡Pateé el ovillo! 🧶');
         }
-      });
-    }
-
-    if (furBtn) {
-      furBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (mini && typeof mini.getFurs === 'function' && typeof mini.setFur === 'function') {
-          const furs = mini.getFurs();
-          const current = mini.getFur();
-          const idx = furs.indexOf(current);
-          const next = furs[(idx + 1) % furs.length];
-          mini.setFur(next);
-          say('Pelaje: ' + (furLabels[next] || next));
-          if (mini.playMeow) mini.playMeow();
-        }
+        say(lang === 'en' ? 'Yarn ball launched! 🧶' : '¡Pateé el ovillo! 🧶');
       });
     }
 
     if (sleepBtn) {
       sleepBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (!isVisible) showCat(true, { preserveRoaming: true });
         if (isCatSleeping) {
           wakeUpCat();
         } else {
-          isCatSleeping = true;
-          currentCardSurface = null;
-          if (mini) mini.sleep();
-          if (sleepBubble) sleepBubble.classList.add('is-active');
-          if (glyphStatus) glyphStatus.textContent = 'SLEEP // Zzz';
-          say('Zzz... siesta 🐾');
-          zzzTimer = 0.4;
+          putCatToSleep();
         }
       });
     }
 
-    // Mode Toggle (3D / ASCII / Hybrid)
-    let catMode = '3d';
-    if (modeBtn) {
-      modeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        catMode = catMode === '3d' ? 'ascii' : catMode === 'ascii' ? 'hybrid' : '3d';
-        if (catMode === '3d' || catMode === 'hybrid') {
+    if (customizer) {
+      customizer.querySelectorAll('[data-cat-mode]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setCatModeInternal(btn.dataset.catMode, true);
+        });
+      });
+
+      customizer.querySelectorAll('[data-cat-fur]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setCatFurInternal(btn.dataset.catFur, true);
+        });
+      });
+
+      customizer.querySelectorAll('[data-cat-eye]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          catPrefs.eyeColor = btn.dataset.catEye || 'auto';
+          saveCatPrefs();
           ensureCat3DMounted();
+          if (mini && typeof mini.setEyeColor === 'function') mini.setEyeColor(catPrefs.eyeColor);
+          syncCustomizerUI();
+        });
+      });
+
+      customizer.querySelectorAll('[data-cat-collar]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          catPrefs.collarColor = btn.dataset.catCollar || 'theme';
+          saveCatPrefs();
+          ensureCat3DMounted();
+          if (mini && typeof mini.setCollarColor === 'function') mini.setCollarColor(catPrefs.collarColor);
+          syncCustomizerUI();
+        });
+      });
+
+      customizer.querySelectorAll('[data-cat-acc]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setCatAccessoryInternal(btn.dataset.catAcc, true);
+        });
+      });
+    }
+
+    if (customFurInput) {
+      customFurInput.addEventListener('input', (e) => {
+        setCatFurInternal(e.target.value, false);
+      });
+    }
+
+    if (asciiCellRange) {
+      asciiCellRange.addEventListener('input', (e) => {
+        catPrefs.asciiCell = clampVal(parseInt(e.target.value, 10) || 8, 5, 13);
+        saveCatPrefs();
+        if (mini && typeof mini.setAsciiCell === 'function') mini.setAsciiCell(catPrefs.asciiCell);
+        syncCustomizerUI();
+      });
+    }
+
+    if (sizeRange) {
+      sizeRange.addEventListener('input', (e) => {
+        catPrefs.size = clampVal(parseInt(e.target.value, 10) || 100, 75, 135);
+        saveCatPrefs();
+        applyStageScale();
+        syncCustomizerUI();
+      });
+    }
+
+    if (speedRange) {
+      speedRange.addEventListener('input', (e) => {
+        catPrefs.speed = clampVal(parseInt(e.target.value, 10) || 100, 60, 180);
+        saveCatPrefs();
+        if (mini && typeof mini.setWalkSpeed === 'function') mini.setWalkSpeed(catPrefs.speed / 100);
+        syncCustomizerUI();
+      });
+    }
+
+    if (followToggle) {
+      followToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCatFollowMouseInternal(!catPrefs.followMouse, true);
+      });
+    }
+
+    if (baseToggle) {
+      baseToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCatShowBaseInternal(!catPrefs.showBase, true);
+      });
+    }
+
+    if (soundToggle) {
+      soundToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        catPrefs.sound = !catPrefs.sound;
+        saveCatPrefs();
+        if (window.Cat3DMini && typeof window.Cat3DMini.setSoundEnabled === 'function') {
+          window.Cat3DMini.setSoundEnabled(catPrefs.sound);
         }
-        if (mini && typeof mini.setMode === 'function') mini.setMode(catMode);
-        modeBtn.textContent = catMode.toUpperCase();
+        if (mini && typeof mini.setSoundEnabled === 'function') {
+          mini.setSoundEnabled(catPrefs.sound);
+        }
+        syncCustomizerUI();
+        if (catPrefs.sound && mini && typeof mini.playMeow === 'function') mini.playMeow();
+      });
+    }
+
+    if (nameInput) {
+      nameInput.addEventListener('input', (e) => {
+        catPrefs.name = String(e.target.value || '').slice(0, 20);
+        saveCatPrefs();
+      });
+    }
+
+    if (toggleVisBtn) {
+      toggleVisBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isVisible) {
+          hideCat();
+        } else {
+          showCat(true, { preserveRoaming: true });
+          startRoaming();
+        }
+        syncCustomizerUI();
       });
     }
 
@@ -7677,46 +8393,28 @@ function initCat3D() {
     if (closeCatBtn) closeCatBtn.addEventListener('click', closeCatModal);
     const catModal = document.getElementById('catModal');
     if (catModal) {
-      catModal.addEventListener('click', (e) => {
-        if (e.target === catModal) closeCatModal();
-      });
-    }
-
-    function getCardTargets() {
-      return Array.from(document.querySelectorAll('.case, .credential-card, .education'));
-    }
-
-    function positionNearRandomCard() {
-      const cards = getCardTargets();
-      if (!cards.length) return;
-      const inView = cards.filter(c => {
-        const r = c.getBoundingClientRect();
-        return r.top < window.innerHeight * 0.92 && r.bottom > 80;
-      });
-      const pool = inView.length ? inView : cards;
-      const card = pool[Math.floor(Math.random() * pool.length)];
-      const rect = card.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const stageW = stageRect.width || 252;
-      const stageH = stageRect.height || 196;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      let left = rect.right - 40;
-      let top = rect.top - 22;
-      if (left + stageW > vw - 8) left = Math.max(8, rect.left + rect.width * 0.35);
-      if (left < 8) left = 8;
-      if (top < 8 || top + stageH > vh - 8) {
-        top = rect.top - stageH + 14;
-        if (top < 8) top = Math.min(vh - stageH - 10, rect.bottom + 6);
+      const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
+      if (!supportsClosedBy) {
+        let pressedOutsideCatModal = false;
+        const isOutsideDialog = (ev) => {
+          const r = catModal.getBoundingClientRect();
+          return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+        };
+        catModal.addEventListener('pointerdown', (ev) => {
+          pressedOutsideCatModal = ev.target === catModal && isOutsideDialog(ev);
+        });
+        catModal.addEventListener('pointerup', (ev) => {
+          if (pressedOutsideCatModal && ev.target === catModal && isOutsideDialog(ev)) {
+            closeCatModal();
+          }
+          pressedOutsideCatModal = false;
+        });
       }
-      left += (Math.random() - 0.5) * 12;
-      top += (Math.random() - 0.5) * 10;
-      currentX = Math.round(left);
-      currentY = Math.round(top);
-      stage.style.left = currentX + 'px';
-      stage.style.right = 'auto';
-      stage.style.top = currentY + 'px';
-      stage.style.bottom = 'auto';
+      catModal.addEventListener('close', () => {
+        const iframe = document.getElementById('catModalIframe');
+        if (iframe && iframe.getAttribute('src')) iframe.setAttribute('src', '');
+        catModal.classList.remove('show');
+      });
     }
 
     let currentCardSurface = null;
@@ -7728,6 +8426,21 @@ function initCat3D() {
     let isCatPetting = false;
     let petTimer = 0;
     let zzzTimer = 0;
+
+    function putCatToSleep() {
+      isCatSleeping = true;
+      currentCardSurface = null;
+      if (mini) {
+        if (typeof mini.sleep === 'function') mini.sleep();
+        else if (typeof mini.setPose === 'function') mini.setPose('sleep');
+      }
+      updateFallbackPose('sleep');
+      if (sleepBubble) sleepBubble.classList.add('is-active');
+      if (glyphStatus) glyphStatus.textContent = 'SLEEP // Zzz';
+      say('Zzz... ' + (lang === 'en' ? 'cat nap 🐾' : 'siesta gatuna 🐾'));
+      zzzTimer = 0.4;
+      syncCustomizerUI();
+    }
 
     function wakeUpCat() {
       if (!isCatSleeping) return;
@@ -7742,8 +8455,9 @@ function initCat3D() {
       }
       updateFallbackPose(isRoaming ? 'walk' : 'sit');
       if (glyphStatus) glyphStatus.textContent = isRoaming ? 'ROAM // ASCII' : 'PLAY // 3D';
-      say('¡Desperté! 🐾');
+      say(lang === 'en' ? 'Awake! 🐾' : '¡Desperté! 🐾');
       idleWaitTimer = 0.8;
+      syncCustomizerUI();
     }
 
     if (typeof window !== 'undefined' && window.addEventListener) {
@@ -7817,6 +8531,7 @@ function initCat3D() {
         }
       }
       updateFallbackPose('pet');
+      if (fallback && !mini) fallback.classList.add('fallback-happy');
       if (glyphStatus) glyphStatus.textContent = 'PURR // ♥';
       const rect = stage.getBoundingClientRect();
       const px = rect.left + rect.width * 0.5;
@@ -7827,45 +8542,72 @@ function initCat3D() {
         const heartEl = document.createElement('span');
         heartEl.className = 'cat-heart-pop';
         heartEl.textContent = '♥';
-        heartEl.style.left = (Math.random() * 60 + 90) + 'px';
-        heartEl.style.top = (Math.random() * 40 + 30) + 'px';
+        heartEl.style.left = (Math.random() * 60 + 70) + 'px';
+        heartEl.style.top = (Math.random() * 40 + 24) + 'px';
         heartContainer.appendChild(heartEl);
         setTimeout(() => {
           if (heartEl.parentNode) heartEl.parentNode.removeChild(heartEl);
         }, 1400);
       }
 
-      const sweetPhrases = [
-        '¡Prrr! Nivel de cariño: 100% ♥',
-        '¡Purr purr! Gracias por las caricias 🐾',
-        '¡Miau! Modo ronroneo activado ♥',
-        'Ronroneando de felicidad ~⋆',
-        '¡Acariciaste al gato de Alessandro!'
-      ];
+      const petName = catDisplayName();
+      const sweetPhrases = lang === 'en'
+        ? [
+            `Prrr! ${petName} affection: 100% ♥`,
+            `Purr purr! Thanks for the pets 🐾`,
+            `Meow! Purr mode active ♥`,
+            `${petName} is purring happily ~⋆`
+          ]
+        : [
+            `¡Prrr! Cariño de ${petName}: 100% ♥`,
+            '¡Purr purr! Gracias por las caricias 🐾',
+            '¡Miau! Modo ronroneo activado ♥',
+            `${petName} ronronea feliz ~⋆`
+          ];
       say(sweetPhrases[Math.floor(Math.random() * sweetPhrases.length)]);
+      try {
+        if (typeof window.__triggerRipple === 'function') {
+          window.__triggerRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.72);
+        }
+      } catch (_) {}
+
+      // If docked (not roaming), gracefully return to alert sit after petting finishes
+      if (!isRoaming) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          isCatPetting = false;
+          if (!isRoaming && !isCatSleeping) {
+            if (mini && typeof mini.setPose === 'function') mini.setPose('sit');
+            updateFallbackPose('sit');
+            if (fallback) fallback.classList.remove('fallback-happy');
+          }
+        }, 2400);
+      }
     }
 
     function getVisibleCards() {
       const cards = Array.from(document.querySelectorAll('.case, .credential-card, .education, #terminalWindow'));
       const vh = window.innerHeight;
-      const vw = window.innerWidth;
       return cards.filter(c => {
         const r = c.getBoundingClientRect();
         return r.top >= -40 && r.top < vh - 100 && r.bottom > 100 && r.width >= 120;
       });
     }
 
-    function pickNextWaypoint() {
-      const pb = getParentBounds();
-      const stageW = stage.offsetWidth || 252;
-      const stageH = stage.offsetHeight || 196;
+    function getRoamBounds(pb, stageW, stageH) {
       const minX = 12;
       const maxX = Math.max(minX, pb.width - stageW - 12);
-      const minY = 12;
+      const minY = pb.height > stageH + 64 ? 44 : 12;
       const maxY = Math.max(minY, pb.height - stageH - 12);
+      return { minX, maxX, minY, maxY };
+    }
+
+    function pickNextWaypoint() {
+      const pb = getParentBounds();
+      const { w: stageW, h: stageH } = getStageSize();
+      const { minX, maxX, minY, maxY } = getRoamBounds(pb, stageW, stageH);
       const visibleCards = getVisibleCards();
 
-      // 68% de probabilidad de trepar/posarse sobre el borde de una tarjeta visible
       if (visibleCards.length && Math.random() < 0.68) {
         let pool = visibleCards;
         if (currentCardSurface && visibleCards.length > 1) {
@@ -7876,7 +8618,6 @@ function initCat3D() {
         currentCardSurface = card;
         const rect = card.getBoundingClientRect();
 
-        // Techo / borde superior de la tarjeta normalizado respecto al contenedor CRT
         const cardRelLeft = rect.left - pb.left;
         const cardRelTop = rect.top - pb.top;
         const cardRelRight = rect.right - pb.left;
@@ -7892,7 +8633,6 @@ function initCat3D() {
           chosenX = clampVal(cardRelLeft + (rect.width - stageW) * 0.5, minX, maxX);
         }
 
-        // Evasión de controles críticos (.rail, .utilities, #terminalHeader, botones de tarjetas)
         if (isOverlappingCritical(chosenX, shelfY, stageW, stageH, pb)) {
           chosenX = clampVal(cardRelRight + 12, minX, maxX);
         }
@@ -7904,9 +8644,8 @@ function initCat3D() {
         roamState = 'walking';
         if (mini) mini.setPose('walk');
         updateFallbackPose('walk', 0);
-        if (glyphStatus) glyphStatus.textContent = 'CLIMB // ASCII';
+        if (glyphStatus) glyphStatus.textContent = 'CLIMB // ' + catMode.toUpperCase();
       } else {
-        // Paseo a nivel del suelo normalizado dentro del contenedor CRT
         currentCardSurface = null;
         isClimbing = false;
         const groundX = minX + Math.random() * (maxX - minX);
@@ -7919,8 +8658,22 @@ function initCat3D() {
         roamState = 'walking';
         if (mini) mini.setPose('walk');
         updateFallbackPose('walk', 0);
-        if (glyphStatus) glyphStatus.textContent = 'ROAM // ASCII';
+        if (glyphStatus) glyphStatus.textContent = 'ROAM // ' + catMode.toUpperCase();
       }
+    }
+
+    function isMouseInCatInteractionZone(mouseRelX, mouseRelY, stageW, stageH) {
+      if (isPointerOnStage || isPointerOnCustomizer) return true;
+      if (mouseX <= 0 && mouseY <= 0) return false;
+      const padX = 18;
+      const padTop = 48;
+      const padBottom = 14;
+      return (
+        mouseRelX >= currentX - padX &&
+        mouseRelX <= currentX + stageW + padX &&
+        mouseRelY >= currentY - padTop &&
+        mouseRelY <= currentY + stageH + padBottom
+      );
     }
 
     function roamLoop(now) {
@@ -7931,7 +8684,12 @@ function initCat3D() {
       const dt = lastRoamTime ? Math.min((now - lastRoamTime) / 1000, 0.05) : 0.016;
       lastRoamTime = now;
 
-      // 1. Manejo de estado de caricias activo
+      if (isDraggingCat) {
+        stage.classList.remove('cat-hover-lock');
+        roamFrameId = requestAnimationFrame(roamLoop);
+        return;
+      }
+
       if (isCatPetting) {
         petTimer -= dt;
         if (mini) mini.setPose('pet');
@@ -7945,20 +8703,9 @@ function initCat3D() {
         return;
       }
 
-      // 2. Siesta inteligente tras 6 segundos sin movimiento de mouse ni scroll
       const idleMs = now - lastMouseMoveTime;
       if (idleMs > 6000 && !isCatSleeping) {
-        isCatSleeping = true;
-        currentCardSurface = null;
-        if (mini) {
-          mini.setPose('sleep');
-          mini.setHeading(0);
-        }
-        updateFallbackPose('sleep');
-        if (glyphStatus) glyphStatus.textContent = 'SLEEP // Zzz';
-        if (sleepBubble) sleepBubble.classList.add('is-active');
-        say('Zzz... siesta gatuna 🐾');
-        zzzTimer = 0.4;
+        putCatToSleep();
       }
 
       if (isCatSleeping) {
@@ -7966,59 +8713,75 @@ function initCat3D() {
         if (zzzTimer <= 0) {
           zzzTimer = 1.6 + Math.random() * 0.8;
           const pb = getParentBounds();
-          spawnAsciiParticles('sleep', 1, currentX + pb.left + 110, currentY + pb.top + 45);
+          spawnAsciiParticles('sleep', 1, currentX + pb.left + 100, currentY + pb.top + 40);
         }
         roamFrameId = requestAnimationFrame(roamLoop);
         return;
       }
 
-      // 3. Modo reactivo con el cursor (< 260px) acotado a coordenadas CRT
       const pb = getParentBounds();
-      const stageW = stage.offsetWidth || 252;
-      const stageH = stage.offsetHeight || 196;
-      const minX = 12;
-      const maxX = Math.max(minX, pb.width - stageW - 12);
-      const minY = 12;
-      const maxY = Math.max(minY, pb.height - stageH - 12);
+      const { w: stageW, h: stageH } = getStageSize();
+      const { minX, maxX, minY, maxY } = getRoamBounds(pb, stageW, stageH);
 
       const catCenterX = currentX + stageW * 0.5;
       const catCenterY = currentY + stageH * 0.5;
       const mouseRelX = mouseX - pb.left;
       const mouseRelY = mouseY - pb.top;
+
+      // Freeze cat locomotion while cursor is over the cat, its floating toolbar corridor, or customizer
+      const inCatZone = isMouseInCatInteractionZone(mouseRelX, mouseRelY, stageW, stageH);
+      if (inCatZone) {
+        hoverHoldUntil = now + 320;
+      }
+      const hoverLocked = !isReturningHome && (inCatZone || now < hoverHoldUntil);
+      stage.classList.toggle('cat-hover-lock', hoverLocked);
+
+      if (hoverLocked) {
+        roamState = 'idle';
+        targetX = currentX;
+        targetY = currentY;
+        const lookAngle = clampVal((mouseRelX - catCenterX) / 140, -0.65, 0.65);
+        if (mini) {
+          mini.setHeading(lookAngle);
+          mini.setPose('sit');
+        }
+        updateFallbackPose('sit');
+        if (glyphStatus) glyphStatus.textContent = 'READY // UI';
+        roamFrameId = requestAnimationFrame(roamLoop);
+        return;
+      }
+
       let isFollowingMouse = false;
 
-      if (!isReturningHome && mouseX > 0 && mouseY > 0) {
-        const distToMouse = Math.hypot(mouseRelX - catCenterX, mouseRelY - catCenterY);
-        if (distToMouse < 260) {
-          isFollowingMouse = true;
-          // Comprobar si el cursor está sobre un elemento interactivo para no estorbar
-          let isInteractive = false;
-          if (typeof document !== 'undefined' && typeof document.elementFromPoint === 'function') {
-            try {
-              const elUnder = document.elementFromPoint(mouseX, mouseY);
-              if (elUnder && elUnder.closest && elUnder.closest('button, a, input, textarea, select, .interactive, .terminal-tab, .portfolio-filter-btn, .theme-btn')) {
-                isInteractive = true;
-              }
-            } catch (e) {}
-          }
+      if (catPrefs.followMouse && !isReturningHome && mouseX > 0 && mouseY > 0 && idleMs < 3500) {
+        // Chase cursor anywhere in viewport, stopping cleanly beside the stage box so clicks & hover never jitter
+        isFollowingMouse = true;
+        const followOffset = Math.round(stageW * 0.5) + 28;
+        if (catCenterX - mouseRelX > 36) followSide = 1;
+        else if (mouseRelX - catCenterX > 36) followSide = -1;
+        if (mouseRelX + followSide * followOffset + stageW * 0.5 > pb.width - 12) followSide = -1;
+        else if (mouseRelX + followSide * followOffset - stageW * 0.5 < 12) followSide = 1;
 
-          if (isInteractive) {
-            // Guardar distancia respetuosa (~60px) para dejar al usuario hacer click libremente
-            const headingAngle = mouseRelX >= catCenterX ? 0.7 : -0.7;
-            if (mini) {
-              mini.setHeading(headingAngle);
-              mini.setPose('sit');
-            }
-            updateFallbackPose('sit');
-            if (glyphStatus) glyphStatus.textContent = 'WATCH // CURSOR';
-          } else {
-            // Seguir al cursor acotado dentro del contenedor CRT
-            targetX = clampVal(mouseRelX - stageW * 0.5, minX, maxX);
-            targetY = clampVal(mouseRelY - stageH * 0.5, minY, maxY);
-            initialDist = Math.hypot(targetX - currentX, targetY - currentY);
-            roamState = 'walking';
-            if (glyphStatus) glyphStatus.textContent = 'FOLLOW // MOUSE';
+        const desiredCenterX = mouseRelX + followSide * followOffset;
+        const desiredCenterY = mouseRelY + 12;
+        const nextTX = clampVal(desiredCenterX - stageW * 0.5, minX, maxX);
+        const nextTY = clampVal(desiredCenterY - stageH * 0.5, minY, maxY);
+        const followDist = Math.hypot(nextTX - currentX, nextTY - currentY);
+        if (followDist > 18) {
+          targetX = nextTX;
+          targetY = nextTY;
+          initialDist = Math.max(followDist, 1);
+          roamState = 'walking';
+          if (glyphStatus) glyphStatus.textContent = 'FOLLOW // MOUSE';
+        } else {
+          roamState = 'idle';
+          const lookAngle = clampVal((mouseRelX - catCenterX) / 140, -0.65, 0.65);
+          if (mini) {
+            mini.setHeading(lookAngle);
+            mini.setPose('sit');
           }
+          updateFallbackPose('sit');
+          if (glyphStatus) glyphStatus.textContent = 'WATCH // CURSOR';
         }
       }
 
@@ -8031,25 +8794,24 @@ function initCat3D() {
           const totalD = Math.max(initialDist, dist, 1);
           const progress = clampVal(1 - (dist / totalD), 0, 1);
 
-          // Curva de aceleración/desaceleración suave (ease-in-out)
-          const easeFactor = 0.38 + 0.62 * Math.sin(progress * Math.PI);
-          const currentSpeed = walkSpeedPx * easeFactor;
+          const easeFactor = isFollowingMouse
+            ? clampVal(dist / 90, 0.38, 1.0)
+            : (0.38 + 0.62 * Math.sin(progress * Math.PI));
+          const currentSpeed = getWalkSpeedPx() * easeFactor;
           const step = Math.min(dist, currentSpeed * dt);
           const nx = dx / dist;
           const ny = dy / dist;
           currentX += nx * step;
           currentY += ny * step;
 
-          // Salto dinámico en arco parabólico proporcional a la distancia y desnivel
           let arcOffset = 0;
-          if (Math.abs(dy) > 18) {
+          if (!isFollowingMouse && isClimbing && Math.abs(dy) > 18) {
             const maxArc = Math.min(48, Math.max(20, Math.abs(dy) * 0.55));
             arcOffset = -Math.sin(progress * Math.PI) * maxArc;
           }
 
           setStageRoamPosition(currentX, currentY + arcOffset);
 
-          // Orientación cinemática 3D según vector real de avance
           const headingAngle = Math.atan2(dx, dy * 0.5);
           const targetHeading = clampVal(headingAngle, -0.82, 0.82);
           if (mini) {
@@ -8058,7 +8820,6 @@ function initCat3D() {
           }
           updateFallbackPose('walk', progress);
         } else {
-          // Llegada al destino / cornisa
           currentX = targetX;
           currentY = targetY;
           setStageRoamPosition(currentX, currentY);
@@ -8069,22 +8830,20 @@ function initCat3D() {
             mini.setHeading(0);
           }
           updateFallbackPose('sit');
-          if (glyphStatus) glyphStatus.textContent = isClimbing ? 'CARD // TOP' : 'REST // ASCII';
-          
+          if (glyphStatus) glyphStatus.textContent = isClimbing ? 'CARD // TOP' : 'REST // ' + catMode.toUpperCase();
+
           if (!isFollowingMouse && !isReturningHome) {
             if (isClimbing) {
-              const climbPhrases = [
-                '¡Trepé a la tarjeta! 🐾',
-                'Excelente vista desde aquí 🔭',
-                'Supervisando el portafolio...',
-                'Un gato en la cornisa 🐈‍⬛',
-                'Observando los proyectos~'
-              ];
+              const climbPhrases = lang === 'en'
+                ? ['Climbed the card! 🐾', 'Great view from here 🔭', 'Supervising the portfolio...', 'Watching the projects~']
+                : ['¡Trepé a la tarjeta! 🐾', 'Excelente vista desde aquí 🔭', 'Supervisando el portafolio...', 'Observando los proyectos~'];
               say(climbPhrases[Math.floor(Math.random() * climbPhrases.length)]);
               if (mini && Math.random() < 0.6) mini.playMeow();
               else if (!mini && window.Cat3DMini && Math.random() < 0.6) window.Cat3DMini.playMeow();
             } else if (Math.random() < 0.32) {
-              const phrases = ['¡Miau!', 'Paseando en modo ASCII...', 'Explorando código 🐾', 'Purr~', '¡Lindo portafolio!'];
+              const phrases = lang === 'en'
+                ? ['Meow!', 'Exploring code 🐾', 'Purr~', 'Nice portfolio!']
+                : ['¡Miau!', 'Explorando código 🐾', 'Purr~', '¡Lindo portafolio!'];
               say(phrases[Math.floor(Math.random() * phrases.length)]);
               if (mini) mini.playMeow();
               else if (!mini && window.Cat3DMini) window.Cat3DMini.playMeow();
@@ -8092,7 +8851,6 @@ function initCat3D() {
           }
         }
       } else {
-        // Idle descansando en la cornisa o suelo
         if (!isFollowingMouse && !isReturningHome) {
           idleWaitTimer -= dt;
           if (idleWaitTimer <= 0) {
@@ -8112,42 +8870,34 @@ function initCat3D() {
       }
       isRoaming = true;
       isReturningHome = false;
-      clearTimeout(timeoutId); // El paseo activo anula el auto-cierre
+      clearTimeout(timeoutId);
       stage.classList.add('cat-roaming', 'cat-visible');
       stage.classList.remove('cat-peeking');
       stage.setAttribute('aria-hidden', 'false');
       isVisible = true;
 
-      // Normalizar coordenadas respecto al contenedor CRT restando parentRect
       const pb = getParentBounds();
       const rect = stage.getBoundingClientRect();
-      const stageW = stage.offsetWidth || 252;
-      const stageH = stage.offsetHeight || 196;
-      currentX = clampVal(rect.left - pb.left, 12, pb.width - stageW - 12);
-      currentY = clampVal(rect.top - pb.top, 12, pb.height - stageH - 12);
+      const { w: stageW, h: stageH } = getStageSize();
+      const { minX, maxX, minY, maxY } = getRoamBounds(pb, stageW, stageH);
+      currentX = clampVal(rect.left - pb.left, minX, maxX);
+      currentY = clampVal(rect.top - pb.top, minY, maxY);
       setStageRoamPosition(currentX, currentY);
 
-      if (walkBtn) {
-        walkBtn.textContent = 'BASE 🏠';
-        walkBtn.classList.add('is-active-btn');
-        walkBtn.title = 'Regresar a la base en la esquina';
-      }
-
-      // Activar modo ASCII transparente y atigrado al pasear
-      catMode = 'ascii';
       isCatSleeping = false;
       isCatPetting = false;
+      if (sleepBubble) sleepBubble.classList.remove('is-active');
       lastMouseMoveTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      if (modeBtn) modeBtn.textContent = '3D';
       if (mini) {
-        mini.setMode('ascii');
+        mini.setMode(catPrefs.mode);
         mini.setRoaming(true);
         mini.setPose('walk');
-        mini.play();
+        mini.show();
       }
       updateFallbackPose('walk', 0);
+      syncCustomizerUI();
 
-      say('¡A explorar tarjetas! 🐾');
+      say(lang === 'en' ? 'Exploring cards! 🐾' : '¡A explorar tarjetas! 🐾');
       pickNextWaypoint();
       lastRoamTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       if (!roamFrameId) roamFrameId = requestAnimationFrame(roamLoop);
@@ -8162,19 +8912,19 @@ function initCat3D() {
       if (andDock) {
         ensureCat3DMounted();
         isReturningHome = true;
-        say('Volviendo a casa...');
+        say(lang === 'en' ? 'Heading home...' : 'Volviendo a la esquina...');
         currentCardSurface = null;
         isClimbing = false;
         const pb = getParentBounds();
-        const stageW = stage.offsetWidth || 252;
-        const stageH = stage.offsetHeight || 196;
+        const { w: stageW, h: stageH } = getStageSize();
         targetX = Math.max(12, pb.width - stageW - 24);
-        targetY = Math.max(12, pb.height - stageH - 24);
+        targetY = Math.max(12, pb.height - stageH - 22);
         initialDist = Math.hypot(targetX - currentX, targetY - currentY);
         roamState = 'walking';
         if (mini) mini.setPose('walk');
         updateFallbackPose('walk', 0);
 
+        const dockStartedAt = Date.now();
         const finishDocking = () => {
           if (arrivalIntervalId) {
             clearInterval(arrivalIntervalId);
@@ -8188,31 +8938,32 @@ function initCat3D() {
           }
           stage.classList.remove('cat-roaming');
           stage.style.left = 'auto';
-          stage.style.right = '50px';
+          stage.style.right = '24px';
           stage.style.top = 'auto';
-          stage.style.bottom = '38px';
+          stage.style.bottom = '22px';
           stage.style.transform = '';
 
-          if (walkBtn) {
-            walkBtn.textContent = 'PASEAR 🐾';
-            walkBtn.classList.remove('is-active-btn');
-            walkBtn.title = 'Hacer que camine libremente por la página';
-          }
           if (mini) {
             mini.setRoaming(false);
             mini.setHeading(0);
-            mini.setPose('play');
+            mini.setPose('sit');
+            mini.show();
           }
           updateFallbackPose('sit');
-          if (glyphStatus) glyphStatus.textContent = 'PLAY // 3D';
-          say('¡En casa!');
+          if (glyphStatus) glyphStatus.textContent = 'SIT // ' + catMode.toUpperCase();
+          syncCustomizerUI();
+          say(lang === 'en' ? 'Home! 🐾' : '¡Listo! 🐾');
         };
 
         if (initialDist <= 14) {
           finishDocking();
         } else {
           arrivalIntervalId = setInterval(() => {
-            if (Math.hypot(targetX - currentX, targetY - currentY) <= 14 || !isRoaming) {
+            if (
+              Math.hypot(targetX - currentX, targetY - currentY) <= 14 ||
+              !isRoaming ||
+              Date.now() - dockStartedAt > 2600
+            ) {
               finishDocking();
             }
           }, 120);
@@ -8226,15 +8977,12 @@ function initCat3D() {
         }
         stage.classList.remove('cat-roaming');
         stage.style.transform = '';
-        if (walkBtn) {
-          walkBtn.textContent = 'PASEAR 🐾';
-          walkBtn.classList.remove('is-active-btn');
-        }
         if (mini) {
           mini.setRoaming(false);
-          mini.setPose('play');
+          mini.setPose('sit');
         }
         updateFallbackPose('sit');
+        syncCustomizerUI();
       }
     }
 
@@ -8249,7 +8997,6 @@ function initCat3D() {
       });
     }
 
-    // Close button on stage
     if (closeStageBtn) {
       closeStageBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -8257,28 +9004,57 @@ function initCat3D() {
       });
     }
 
-    // Keep stage alive while user hovers over it
-    stage.addEventListener('mouseenter', () => {
+    const handleStageEnter = () => {
+      clearTimeout(hoverReleaseTimer);
+      isPointerOnStage = true;
+      const nowTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      hoverHoldUntil = nowTs + 320;
+      if (!isDraggingCat) {
+        stage.classList.add('cat-hover-lock');
+      }
+      if (isRoaming && !isReturningHome && !isDraggingCat) {
+        roamState = 'idle';
+        targetX = currentX;
+        targetY = currentY;
+      }
       if (!isRoaming) clearTimeout(timeoutId);
-    });
-    stage.addEventListener('mouseleave', () => {
+    };
+    const handleStageLeave = () => {
+      isPointerOnStage = false;
+      const nowTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      hoverHoldUntil = nowTs + 280;
+      clearTimeout(hoverReleaseTimer);
+      hoverReleaseTimer = setTimeout(() => {
+        if (!isPointerOnStage && !isRoaming) {
+          stage.classList.remove('cat-hover-lock');
+        }
+      }, 280);
       if (isVisible && !isRoaming) {
         clearTimeout(timeoutId);
       }
-    });
+    };
+    stage.addEventListener('pointerenter', handleStageEnter);
+    stage.addEventListener('pointerleave', handleStageLeave);
+    stage.addEventListener('mouseenter', handleStageEnter);
+    stage.addEventListener('mouseleave', handleStageLeave);
+    if (customizer) {
+      customizer.addEventListener('pointerenter', () => { isPointerOnCustomizer = true; });
+      customizer.addEventListener('pointerleave', () => { isPointerOnCustomizer = false; });
+      customizer.addEventListener('mouseenter', () => { isPointerOnCustomizer = true; });
+      customizer.addEventListener('mouseleave', () => { isPointerOnCustomizer = false; });
+    }
 
-    stage.addEventListener('click', (e) => {
-      if (e.target && (e.target.closest('.cat3d-top-bar') || e.target.closest('button'))) return;
-      petCat(e);
-    });
-
-    function showCat(isManual) {
-      if (isRoaming) stopRoaming(false);
-      stage.style.left = 'auto';
-      stage.style.right = '24px';
-      stage.style.top = 'auto';
-      stage.style.bottom = '22px';
-      stage.style.transform = '';
+    function showCat(isManual, opts) {
+      userDismissedCat = false;
+      const keepRoaming = isRoaming && !(opts && opts.forceDock);
+      if (!keepRoaming) {
+        if (isRoaming) stopRoaming(false);
+        stage.style.left = 'auto';
+        stage.style.right = '24px';
+        stage.style.top = 'auto';
+        stage.style.bottom = '22px';
+        stage.style.transform = '';
+      }
       isVisible = true;
       stage.classList.add('cat-visible');
       stage.setAttribute('aria-hidden', 'false');
@@ -8287,10 +9063,14 @@ function initCat3D() {
         fallback.classList.add('is-active');
       }
       if (mini) {
-        mini.setRoaming(false);
-        mini.setPose('sit');
+        mini.setRoaming(keepRoaming);
+        if (!keepRoaming) {
+          mini.setPose(isCatSleeping ? 'sleep' : 'sit');
+        }
+        mini.show();
       }
-      updateFallbackPose('sit');
+      if (!keepRoaming) updateFallbackPose(isCatSleeping ? 'sleep' : 'sit');
+      syncCustomizerUI();
       try {
         const r = stage.getBoundingClientRect();
         if (typeof window.__triggerRipple === 'function') {
@@ -8302,37 +9082,36 @@ function initCat3D() {
 
     function hideCat() {
       if (!isVisible) return;
+      userDismissedCat = true;
+      isPointerOnStage = false;
+      hoverHoldUntil = 0;
+      clearTimeout(hoverReleaseTimer);
       if (isRoaming) stopRoaming(false);
       isVisible = false;
-      stage.classList.remove('cat-visible', 'cat-peeking', 'cat-roaming');
+      stage.classList.remove('cat-visible', 'cat-peeking', 'cat-roaming', 'cat-toolbar-open', 'cat-hover-lock');
       stage.setAttribute('aria-hidden', 'true');
       if (box) box.setAttribute('tabindex', '-1');
       if (mini) mini.hide();
       if (fallback) fallback.classList.remove('is-active', 'fallback-happy');
+      syncCustomizerUI();
     }
 
-    box.addEventListener('click', () => {
-      if (!isVisible) showCat(true);
-      if (mini) {
-        mini.playMeow();
-        if (!isRoaming) {
-          if (typeof mini.triggerBounce === 'function') mini.triggerBounce();
-          mini.play();
-          say('¡Miau! ❤️', 1800);
-        } else {
-          say('¡Miau! ❤️');
-        }
-      } else if (window.Cat3DMini && typeof window.Cat3DMini.playMeow === 'function') {
-        window.Cat3DMini.playMeow();
-        say('¡Miau! ❤️', 1800);
+    // Unified click & double-click on cat box (guarded against drags and toolbar buttons)
+    let suppressNextCatClick = false;
+    box.addEventListener('click', (e) => {
+      if (suppressNextCatClick) {
+        suppressNextCatClick = false;
+        return;
       }
-      if (fallback && !mini) fallback.classList.add('fallback-happy');
-      try {
-        const r = stage.getBoundingClientRect();
-        if (typeof window.__triggerRipple === 'function') {
-          window.__triggerRipple(r.left + r.width * 0.5, r.top + r.height * 0.5, 0.85);
-        }
-      } catch (e) {}
+      if (e && e.target && e.target.closest && e.target.closest('.cat3d-mini-toolbar, button')) return;
+      if (!isVisible) showCat(true);
+      petCat(e);
+    });
+
+    box.addEventListener('dblclick', (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('.cat3d-mini-toolbar, button')) return;
+      e.stopPropagation();
+      openCatCustomizer();
     });
 
     box.addEventListener('keydown', (e) => {
@@ -8345,28 +9124,29 @@ function initCat3D() {
     if (fallback) {
       fallback.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (suppressNextCatClick) {
+          suppressNextCatClick = false;
+          return;
+        }
         petCat(e);
-        if (window.Cat3DMini && typeof window.Cat3DMini.playPurr === 'function') {
-          window.Cat3DMini.playPurr(2.2);
-        }
-        if (window.Cat3DMini && typeof window.Cat3DMini.playMeow === 'function') {
-          setTimeout(() => window.Cat3DMini.playMeow(), 280);
-        }
       });
     }
 
     window.__onCatWebGLContextLost = function () {
+      stage.classList.remove('cat-loading-3d');
       if (fallback) {
         fallback.classList.add('is-active');
         updateFallbackPose(isCatSleeping ? 'sleep' : isCatPetting ? 'pet' : isRoaming ? 'walk' : 'sit');
       }
-      say('Modo ASCII activo 🐾');
+      say(lang === 'en' ? 'ASCII mode active 🐾' : 'Modo ASCII activo 🐾');
     };
 
     // Drag & Drop interaction for repositioning the cat (Pointer + Touch + Mouse)
     let isDraggingCat = false;
     let didDragCatMove = false;
     let activeDragPointerId = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
 
@@ -8386,11 +9166,13 @@ function initCat3D() {
     function onDragStart(e) {
       if (isDraggingCat) return;
       if (e && e.type !== 'touchstart' && e.button !== undefined && e.button !== 0) return;
-      if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('.cat3d-btn, button')) return;
+      if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('.cat3d-mini-toolbar, .cat3d-mini-btn, button')) return;
       isDraggingCat = true;
       didDragCatMove = false;
       activeDragPointerId = e && e.pointerId !== undefined ? e.pointerId : null;
       const pt = getDragPoint(e);
+      dragStartX = pt.x;
+      dragStartY = pt.y;
       const pb = getParentBounds();
       const rect = stage.getBoundingClientRect();
       dragOffsetX = pt.x - rect.left;
@@ -8406,13 +9188,14 @@ function initCat3D() {
     function onDragMove(e) {
       if (!isDraggingCat) return;
       if (activeDragPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activeDragPointerId) return;
-      didDragCatMove = true;
       const pt = getDragPoint(e);
+      if (!didDragCatMove && Math.hypot(pt.x - dragStartX, pt.y - dragStartY) < 5) return;
+      didDragCatMove = true;
       const pb = getParentBounds();
-      const stageW = stage.offsetWidth || 252;
-      const stageH = stage.offsetHeight || 196;
-      currentX = clampVal(pt.x - pb.left - dragOffsetX, 12, pb.width - stageW - 12);
-      currentY = clampVal(pt.y - pb.top - dragOffsetY, 12, pb.height - stageH - 12);
+      const { w: stageW, h: stageH } = getStageSize();
+      const { minX, maxX, minY, maxY } = getRoamBounds(pb, stageW, stageH);
+      currentX = clampVal(pt.x - pb.left - dragOffsetX, minX, maxX);
+      currentY = clampVal(pt.y - pb.top - dragOffsetY, minY, maxY);
       targetX = currentX;
       targetY = currentY;
       setStageRoamPosition(currentX, currentY);
@@ -8433,6 +9216,8 @@ function initCat3D() {
         } catch (_) {}
       }
       if (didDragCatMove) {
+        suppressNextCatClick = true;
+        setTimeout(() => { suppressNextCatClick = false; }, 120);
         if (mini && typeof mini.playMeow === 'function') mini.playMeow();
         else if (window.Cat3DMini && typeof window.Cat3DMini.playMeow === 'function') window.Cat3DMini.playMeow();
       }
@@ -8467,8 +9252,20 @@ function initCat3D() {
       }
     });
 
+    // Footer "gatito 3D" button: keeps cat moving/alive AND opens live customization panel!
     const summonBtn = document.getElementById('summonCatBtn');
-    if (summonBtn) summonBtn.addEventListener('click', () => showCat(true));
+    if (summonBtn) {
+      summonBtn.addEventListener('click', () => {
+        if (!isVisible) {
+          showCat(true, { preserveRoaming: true });
+          startRoaming();
+        } else {
+          ensureCat3DMounted();
+          if (mini && typeof mini.show === 'function') mini.show();
+        }
+        toggleCatCustomizer();
+      });
+    }
 
     let cat3DLoading = false;
 
@@ -8480,14 +9277,13 @@ function initCat3D() {
       mini = window.Cat3DMini.mount(stage);
       window.__catMini = mini;
       if (mini) {
-        if (typeof mini.setMode === 'function') {
-          mini.setMode(catMode);
-        }
+        stage.classList.remove('cat-loading-3d');
+        applyCatPrefsToMini();
         if (typeof mini.setRoaming === 'function') {
           mini.setRoaming(isRoaming);
         }
         if (typeof mini.setPose === 'function') {
-          mini.setPose(isCatSleeping ? 'sleep' : isCatPetting ? 'pet' : isRoaming ? (roamState === 'walking' ? 'walk' : 'sit') : 'play');
+          mini.setPose(isCatSleeping ? 'sleep' : isCatPetting ? 'pet' : isRoaming ? (roamState === 'walking' ? 'walk' : 'sit') : 'sit');
         }
         if (isVisible) {
           if (typeof mini.show === 'function') mini.show();
@@ -8500,6 +9296,9 @@ function initCat3D() {
         if (fallback) {
           fallback.classList.remove('is-active', 'fallback-happy');
         }
+        syncCustomizerUI();
+      } else {
+        stage.classList.remove('cat-loading-3d');
       }
       return mini;
     }
@@ -8519,7 +9318,7 @@ function initCat3D() {
         })
         .catch(() => {
           cat3DLoading = false;
-          // Keep #cat3DFallback ASCII companion active when 3D scripts fail to load
+          stage.classList.remove('cat-loading-3d');
         });
       return mini;
     }
@@ -8529,11 +9328,11 @@ function initCat3D() {
       if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
         window.requestIdleCallback(() => {
           ensureCat3DMounted();
-        }, { timeout: 2000 });
+        }, { timeout: 60 });
       } else {
         setTimeout(() => {
           ensureCat3DMounted();
-        }, 120);
+        }, 20);
       }
     }
 
@@ -8547,62 +9346,49 @@ function initCat3D() {
         stopRoaming(true);
         return false;
       }
-      showCat(true);
+      showCat(true, { forceDock: true });
       startRoaming();
       return true;
     };
     window.__isCatRoaming = () => isRoaming;
     window.__petCat = petCat;
     window.__wakeUpCat = wakeUpCat;
-    window.__sleepCat = () => {
-      isCatSleeping = true;
-      currentCardSurface = null;
-      if (mini) mini.sleep();
-      if (sleepBubble) sleepBubble.classList.add('is-active');
-      if (glyphStatus) glyphStatus.textContent = 'SLEEP // Zzz';
-      say('Zzz... siesta 🐾');
-    };
+    window.__sleepCat = putCatToSleep;
     window.__spawnYarn = () => {
+      ensureCat3DMounted();
       if (mini && typeof mini.spawnYarn === 'function') {
         mini.spawnYarn();
-        say('¡Pateé el ovillo! 🧶');
       }
+      say(lang === 'en' ? 'Yarn ball launched! 🧶' : '¡Pateé el ovillo! 🧶');
     };
-    window.__setCatFur = (fur) => {
-      if (mini && typeof mini.setFur === 'function') {
-        mini.setFur(fur);
-        say('Pelaje: ' + (furLabels[fur] || fur));
-        if (mini.playMeow) mini.playMeow();
-        return fur;
-      }
-      return null;
-    };
-    window.__setCatMode = (mode) => {
-      catMode = mode;
-      if (mode === '3d' || mode === 'hybrid') {
-        ensureCat3DMounted();
-      }
-      if (mini && typeof mini.setMode === 'function') {
-        mini.setMode(mode);
-        if (modeBtn) modeBtn.textContent = mode.toUpperCase();
-        say('Render: ' + mode.toUpperCase());
-        return mode;
-      }
-      return null;
-    };
+    window.__setCatFur = (fur) => setCatFurInternal(fur, true);
+    window.__setCatMode = (mode) => setCatModeInternal(mode, true);
+    window.__setCatAccessory = (acc) => setCatAccessoryInternal(acc, true);
+    window.__setCatShowBase = (bool) => setCatShowBaseInternal(bool, true);
+    window.__setCatFollowMouse = (bool) => setCatFollowMouseInternal(bool, true);
+    window.__openCatCustomizer = openCatCustomizer;
+    window.__closeCatCustomizer = closeCatCustomizer;
+    window.__getCatConfig = () => Object.assign({}, catPrefs, { roaming: isRoaming, visible: isVisible });
+    window.__syncCatCustomizerLang = syncCustomizerUI;
 
     if (typeof IntersectionObserver !== 'undefined') {
       const obs = new IntersectionObserver((entries) => {
         entries.forEach(en => {
-          if (en.isIntersecting && Math.random() < 0.22 && !isVisible) {
-            setTimeout(showCat, 650);
+          if (en.isIntersecting && Math.random() < 0.22 && !isVisible && !userDismissedCat) {
+            setTimeout(() => {
+              if (!isVisible && !userDismissedCat) {
+                showCat(false, { preserveRoaming: true });
+                startRoaming();
+              }
+            }, 650);
           }
         });
       }, { threshold: 0.55 });
       document.querySelectorAll('.case, .credential-card').forEach(c => obs.observe(c));
     }
 
-    // El compañero abre siempre en recorrido ASCII, no en la pose 3D estática.
+    applyStageScale();
+    syncCustomizerUI();
     showCat(true);
     startRoaming();
     onPreloaderComplete(scheduleIdleCat3DMount);
